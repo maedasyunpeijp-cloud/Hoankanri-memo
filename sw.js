@@ -1,12 +1,9 @@
-// 保安管理メモ 完全オフライン起動用 Service Worker
-const CACHE_NAME = 'hoan-memo-offline-cache-v1';
-const PRECACHE_URLS = ['./', './index.html'];
+const CACHE_NAME = 'hoan-kanri-memo-v1';
+const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
   );
 });
 
@@ -20,22 +17,13 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  const reqUrl = new URL(event.request.url);
-  if (reqUrl.origin !== self.location.origin) return;
-
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         return res;
       })
-      .catch(() =>
-        caches.match(event.request).then((cached) =>
-          cached || caches.match('./index.html') || caches.match('./')
-        )
-      )
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
   );
 });
