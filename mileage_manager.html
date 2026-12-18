@@ -476,212 +476,6 @@
       font-weight: 600;
     }
 
-    /* 行先別グラフ */
-    .dest-chart-section {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--card-sub);
-      border: 1px solid var(--border);
-    }
-
-    .dest-chart-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    .dest-chart-title {
-      font-size: 0.88rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .seg-group {
-      display: inline-flex;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 2px;
-      gap: 2px;
-    }
-
-    .seg-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-sub);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    .seg-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .dest-stacked-bar {
-      height: 16px;
-      border-radius: 999px;
-      overflow: hidden;
-      display: flex;
-      background: var(--card);
-      border: 1px solid var(--border);
-      margin-bottom: 10px;
-    }
-
-    .dest-bar-seg {
-      height: 100%;
-      cursor: pointer;
-      transition: opacity 0.15s ease;
-    }
-
-    .dest-bar-seg:hover {
-      opacity: 0.85;
-    }
-
-    .dest-legend-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 8px;
-    }
-
-    .dest-legend-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 7px 9px;
-      border-radius: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      font-size: 0.78rem;
-      transition: border-color 0.15s ease, transform 0.08s ease;
-    }
-
-    .dest-legend-item:hover {
-      border-color: var(--accent);
-    }
-
-    .dest-legend-item.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.28);
-    }
-
-    .dest-legend-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .color-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .dest-legend-name {
-      font-weight: 700;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .dest-legend-val {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.2;
-      flex-shrink: 0;
-    }
-
-    .dest-legend-km {
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .dest-legend-sub {
-      font-size: 0.68rem;
-      color: var(--text-sub);
-    }
-
-    /* 簡易按分計算機 */
-    .calc-details {
-      margin-top: 14px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: var(--card-sub);
-      overflow: hidden;
-    }
-
-    .calc-details summary {
-      padding: 11px 14px;
-      font-size: 0.88rem;
-      font-weight: 800;
-      cursor: pointer;
-      user-select: none;
-      list-style: none;
-    }
-
-    .calc-details summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .calc-body {
-      padding: 12px 14px 14px;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    @media (min-width: 680px) {
-      .calc-body {
-        grid-template-columns: 240px 1fr;
-        align-items: end;
-      }
-    }
-
-    .calc-result-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .calc-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .calc-box-label {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--text-sub);
-    }
-
-    .calc-box-val {
-      font-size: 1.05rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: var(--biz);
-    }
-
-    .calc-box-val.priv {
-      color: var(--text-sub);
-    }
-
     /* 新規登録フォーム */
     .form-grid {
       display: grid;
@@ -1157,97 +951,7 @@
   </header>
 
   <main class="container">
-    <!-- 1. 家事按分ダッシュボード -->
-    <section class="card">
-      <div class="card-header">
-        <h2 class="card-title">📊 家事按分ダッシュボード</h2>
-        <select id="periodFilter" class="select" style="width:auto; min-width:150px; padding:7px 10px; font-size:0.84rem;" aria-label="集計期間"></select>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi-card biz">
-          <span class="kpi-label">事業 走行距離 / 比率</span>
-          <span class="kpi-val" id="kpiBizRatio">0.00%</span>
-          <span class="kpi-sub" id="kpiBizKm">0 km</span>
-        </div>
-        <div class="kpi-card priv">
-          <span class="kpi-label">私事 走行距離 / 比率</span>
-          <span class="kpi-val" id="kpiPrivRatio">0.00%</span>
-          <span class="kpi-sub" id="kpiPrivKm">0 km</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">期間 合計走行距離</span>
-          <span class="kpi-val" id="kpiTotalKm">0 km</span>
-          <span class="kpi-sub" id="kpiCount">0 件</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">最新オドメーター</span>
-          <span class="kpi-val" id="kpiLatestOdo">- km</span>
-          <span class="kpi-sub" id="kpiLatestDate">-</span>
-        </div>
-      </div>
-
-      <div class="ratio-wrap">
-        <div class="ratio-labels">
-          <span style="color:var(--biz);" id="barBizLabel">事業 0.00%</span>
-          <span style="color:var(--priv);" id="barPrivLabel">私事 0.00%</span>
-        </div>
-        <div class="ratio-bar">
-          <div class="ratio-bar-biz" id="barBiz" style="width:0%;"></div>
-          <div class="ratio-bar-priv" id="barPriv" style="width:0%;"></div>
-        </div>
-      </div>
-
-      <!-- ⛽ 給油サマリー（選択期間） -->
-      <div class="fuel-summary-section">
-        <div class="fuel-summary-header">
-          <div class="fuel-summary-title">⛽ 給油サマリー（選択期間）</div>
-          <span class="fuel-empty-msg" id="fuelSummaryCountBadge"></span>
-        </div>
-        <div id="fuelSummaryBody"></div>
-      </div>
-
-      <!-- 行先別の走行距離・凡例グラフ -->
-      <div class="dest-chart-section">
-        <div class="dest-chart-head">
-          <div class="dest-chart-title">📍 行先別の走行距離・凡例（タップで一覧絞り込み）</div>
-          <div class="seg-group" id="destChartModeGroup">
-            <button type="button" class="seg-btn active" data-mode="事業">事業のみ</button>
-            <button type="button" class="seg-btn" data-mode="all">すべて</button>
-          </div>
-        </div>
-        <div class="dest-stacked-bar" id="destStackedBar"></div>
-        <div class="dest-legend-grid" id="destLegendGrid"></div>
-      </div>
-
-      <!-- 簡易按分計算機 -->
-      <details class="calc-details">
-        <summary>🧮 簡易 家事按分 金額計算機（ガソリン代・駐車場・保険料など）</summary>
-        <div class="calc-body">
-          <div class="field">
-            <label for="calcAmount">支払金額（円）</label>
-            <input type="number" id="calcAmount" class="input" inputmode="numeric" placeholder="例: 5000" min="0">
-            <button type="button" class="btn btn-outline btn-sm" id="btnSetPeriodFuel" style="margin-top:4px;">⛽ 期間の給油合計額をセット</button>
-          </div>
-          <div class="calc-result-grid">
-            <div class="calc-box">
-              <span class="calc-box-label">事業按分（切捨て）</span>
-              <span class="calc-box-val" id="calcBizFloor">¥0</span>
-            </div>
-            <div class="calc-box">
-              <span class="calc-box-label">事業按分（四捨五入）</span>
-              <span class="calc-box-val" id="calcBizRound">¥0</span>
-            </div>
-            <div class="calc-box">
-              <span class="calc-box-label">私事分（参考）</span>
-              <span class="calc-box-val priv" id="calcPrivVal">¥0</span>
-            </div>
-          </div>
-        </div>
-      </details>
-    </section>
-
-    <!-- 2. 新規登録フォーム -->
+    <!-- 1. 新規登録フォーム（最上部へ移動） -->
     <section class="card">
       <div class="card-header">
         <h2 class="card-title">✍️ 走行記録を追加</h2>
@@ -1276,13 +980,9 @@
 
         <!-- 行先 -->
         <div class="field form-full">
-          <label>行先（兵庫県は市単位・他府県は府県単位）</label>
+          <label for="inDest">行先</label>
           <div class="chips" id="destChips"></div>
-          <div class="dest-input-row" style="margin-top:6px;">
-            <select id="inDestSelect" class="select" aria-label="地域プルダウン"></select>
-            <input type="text" id="inDest" class="input" placeholder="自由入力（例: 神戸、加古川、大阪）">
-            <button type="button" class="btn btn-outline" id="btnNormalizeInput">凡例に揃える</button>
-          </div>
+          <input type="text" id="inDest" class="input" style="margin-top:6px;" placeholder="自由入力（例: 神戸、加古川、大阪）">
         </div>
 
         <!-- 要件 -->
@@ -1338,6 +1038,57 @@
       </form>
     </section>
 
+    <!-- 2. 家事按分ダッシュボード -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">📊 家事按分ダッシュボード</h2>
+        <select id="periodFilter" class="select" style="width:auto; min-width:150px; padding:7px 10px; font-size:0.84rem;" aria-label="集計期間"></select>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card biz">
+          <span class="kpi-label">事業 走行距離 / 比率</span>
+          <span class="kpi-val" id="kpiBizRatio">0.00%</span>
+          <span class="kpi-sub" id="kpiBizKm">0 km</span>
+        </div>
+        <div class="kpi-card priv">
+          <span class="kpi-label">私事 走行距離 / 比率</span>
+          <span class="kpi-val" id="kpiPrivRatio">0.00%</span>
+          <span class="kpi-sub" id="kpiPrivKm">0 km</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">期間 合計走行距離</span>
+          <span class="kpi-val" id="kpiTotalKm">0 km</span>
+          <span class="kpi-sub" id="kpiCount">0 件</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">最新オドメーター</span>
+          <span class="kpi-val" id="kpiLatestOdo">- km</span>
+          <span class="kpi-sub" id="kpiLatestDate">-</span>
+        </div>
+      </div>
+
+      <div class="ratio-wrap">
+        <div class="ratio-labels">
+          <span style="color:var(--biz);" id="barBizLabel">事業 0.00%</span>
+          <span style="color:var(--priv);" id="barPrivLabel">私事 0.00%</span>
+        </div>
+        <div class="ratio-bar">
+          <div class="ratio-bar-biz" id="barBiz" style="width:0%;"></div>
+          <div class="ratio-bar-priv" id="barPriv" style="width:0%;"></div>
+        </div>
+      </div>
+
+      <!-- ⛽ 給油サマリー（選択期間） -->
+      <div class="fuel-summary-section">
+        <div class="fuel-summary-header">
+          <div class="fuel-summary-title">⛽ 給油サマリー（選択期間）</div>
+          <span class="fuel-empty-msg" id="fuelSummaryCountBadge"></span>
+        </div>
+        <div id="fuelSummaryBody"></div>
+      </div>
+    </section>
+
     <!-- 3. 走行履歴一覧 -->
     <section class="card">
       <div class="card-header">
@@ -1389,10 +1140,6 @@
         <button type="button" class="btn btn-primary" id="btnExportCsv">📤 CSV抽出（Excel対応）</button>
         <button type="button" class="btn btn-outline" id="btnImportCsv">📥 CSVインポート</button>
         <input type="file" id="csvFileInput" accept=".csv,text/csv" class="hidden">
-        <label class="check-inline">
-          <input type="checkbox" id="chkNormalizeOnImport" checked>
-          <span>行先を市・府県単位へ自動正規化する</span>
-        </label>
       </div>
 
       <!-- CSVインポート 2段階確認ボックス（インライン） -->
@@ -1409,7 +1156,6 @@
       </div>
 
       <div class="admin-grid" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
-        <button type="button" class="btn btn-outline btn-sm" id="btnBulkNormalize">🧹 行先を一括で凡例に統一</button>
         <button type="button" class="btn btn-danger-outline btn-sm" id="btnClearAllTrigger">🗑️ 全データを削除</button>
       </div>
 
@@ -1445,17 +1191,13 @@
         <div class="field form-full">
           <label>区分</label>
           <div class="cat-toggle">
-            <button type="button" class="cat-btn" id="editBtnCatBiz">💼 事業</button>
+            <button type="button" class="cat-btn active-biz" id="editBtnCatBiz">💼 事業</button>
             <button type="button" class="cat-btn" id="editBtnCatPriv">🏠 私事</button>
           </div>
         </div>
         <div class="field form-full">
-          <label>行先</label>
-          <div class="dest-input-row">
-            <select id="editDestSelect" class="select"></select>
-            <input type="text" id="editDest" class="input" placeholder="行先">
-            <button type="button" class="btn btn-outline" id="btnNormalizeEdit">凡例に揃える</button>
-          </div>
+          <label for="editDest">行先</label>
+          <input type="text" id="editDest" class="input" placeholder="行先">
         </div>
         <div class="field form-full">
           <label for="editNote">要件</label>
@@ -1534,26 +1276,6 @@
         '尼崎', '宝塚', '伊丹', '三木', '大阪', '京都'
       ];
 
-      // 地域プルダウン定義（兵庫県全29市・近隣町・近畿周辺府県）
-      const REGION_GROUPS = [
-        {
-          label: '兵庫県（全29市）',
-          items: [
-            '神戸', '姫路', '尼崎', '明石', '西宮', '洲本', '芦屋', '伊丹', '相生', '豊岡',
-            '加古川', '赤穂', '西脇', '宝塚', '三木', '高砂', '川西', '小野', '三田', '加西',
-            '丹波篠山', '養父', '丹波', '南あわじ', '朝来', '淡路', '宍粟', '加東', 'たつの'
-          ]
-        },
-        {
-          label: '兵庫県（近隣の町）',
-          items: ['稲美町', '播磨町', '市川町', '福崎町', '神河町', '太子町', '上郡町', '佐用町']
-        },
-        {
-          label: '近畿・周辺府県',
-          items: ['大阪', '京都', '奈良', '滋賀', '和歌山', '岡山', '鳥取', '徳島', '香川', '三重', '福井', '広島', '愛知', '東京']
-        }
-      ];
-
       // 行先ごとの固定カラー
       const DEST_COLORS = {
         '神戸': '#3b82f6',
@@ -1578,9 +1300,6 @@
       let selectedCategory = '事業';
       let editSelectedCategory = '事業';
       let catFilter = 'all';
-      let destChartMode = '事業';
-      let currentBizRatioExact = 0;
-      let currentPeriodFuelPriceTotal = 0;
       let pendingImportRecords = null;
       let confirmCallback = null;
       let toastTimer = null;
@@ -1606,16 +1325,6 @@
         fuelSummaryCountBadge: document.getElementById('fuelSummaryCountBadge'),
         fuelSummaryBody: document.getElementById('fuelSummaryBody'),
 
-        destChartModeGroup: document.getElementById('destChartModeGroup'),
-        destStackedBar: document.getElementById('destStackedBar'),
-        destLegendGrid: document.getElementById('destLegendGrid'),
-
-        calcAmount: document.getElementById('calcAmount'),
-        btnSetPeriodFuel: document.getElementById('btnSetPeriodFuel'),
-        calcBizFloor: document.getElementById('calcBizFloor'),
-        calcBizRound: document.getElementById('calcBizRound'),
-        calcPrivVal: document.getElementById('calcPrivVal'),
-
         addForm: document.getElementById('addForm'),
         inDate: document.getElementById('inDate'),
         inOdo: document.getElementById('inOdo'),
@@ -1623,9 +1332,7 @@
         btnCatBiz: document.getElementById('btnCatBiz'),
         btnCatPriv: document.getElementById('btnCatPriv'),
         destChips: document.getElementById('destChips'),
-        inDestSelect: document.getElementById('inDestSelect'),
         inDest: document.getElementById('inDest'),
-        btnNormalizeInput: document.getElementById('btnNormalizeInput'),
         inNote: document.getElementById('inNote'),
         noteChips: document.getElementById('noteChips'),
         inFuelLiters: document.getElementById('inFuelLiters'),
@@ -1648,12 +1355,10 @@
         btnExportCsv: document.getElementById('btnExportCsv'),
         btnImportCsv: document.getElementById('btnImportCsv'),
         csvFileInput: document.getElementById('csvFileInput'),
-        chkNormalizeOnImport: document.getElementById('chkNormalizeOnImport'),
         importConfirmBox: document.getElementById('importConfirmBox'),
         importPreviewInfo: document.getElementById('importPreviewInfo'),
         btnExecImport: document.getElementById('btnExecImport'),
         btnCancelImport: document.getElementById('btnCancelImport'),
-        btnBulkNormalize: document.getElementById('btnBulkNormalize'),
         btnClearAllTrigger: document.getElementById('btnClearAllTrigger'),
         clearAllConfirmBox: document.getElementById('clearAllConfirmBox'),
         clearAllConfirmMsg: document.getElementById('clearAllConfirmMsg'),
@@ -1667,9 +1372,7 @@
         editOdo: document.getElementById('editOdo'),
         editBtnCatBiz: document.getElementById('editBtnCatBiz'),
         editBtnCatPriv: document.getElementById('editBtnCatPriv'),
-        editDestSelect: document.getElementById('editDestSelect'),
         editDest: document.getElementById('editDest'),
-        btnNormalizeEdit: document.getElementById('btnNormalizeEdit'),
         editNote: document.getElementById('editNote'),
         editNoteChips: document.getElementById('editNoteChips'),
         editFuelLiters: document.getElementById('editFuelLiters'),
@@ -1732,56 +1435,6 @@
         let hash = 0;
         for (let i = 0; i < name.length; i++) hash = ((hash << 5) - hash) + name.charCodeAt(i);
         return FALLBACK_PALETTE[Math.abs(hash) % FALLBACK_PALETTE.length];
-      }
-
-      // 行先正規化（兵庫県は市・町単位、他府県は府県単位）
-      function normalizeDestination(rawDest, rawNote) {
-        const src = String(rawDest || '').trim();
-        let note = String(rawNote || '').trim();
-        if (!src) return { dest: '', note, changed: false };
-
-        let dest = src;
-        const kobeAreas = ['三宮', '元町', '垂水', '須磨', '長田', '兵庫区', '中央区', '灘', '東灘', '北区', '西区', '舞子', '伊川谷', 'ポートアイランド'];
-        if (kobeAreas.some(k => src.includes(k)) && !src.includes('神戸')) {
-          dest = '神戸';
-          if (!note.includes(src)) note = note ? `${note} / ${src}` : src;
-          return { dest, note, changed: true };
-        }
-
-        const hyogoCities = REGION_GROUPS[0].items;
-        for (const city of hyogoCities) {
-          if (src === city || src.startsWith(city + '市') || src.includes('兵庫県' + city)) {
-            dest = city;
-            return { dest, note, changed: dest !== src };
-          }
-        }
-
-        const hyogoTowns = REGION_GROUPS[1].items;
-        for (const town of hyogoTowns) {
-          const base = town.replace(/町$/, '');
-          if (src === town || src === base || src.includes(town)) {
-            dest = town;
-            return { dest, note, changed: dest !== src };
-          }
-        }
-
-        const prefs = REGION_GROUPS[2].items;
-        for (const pref of prefs) {
-          if (src === pref || src.startsWith(pref + '府') || src.startsWith(pref + '県') || src.startsWith(pref + '都') || src.startsWith(pref + '市')) {
-            dest = pref;
-            return { dest, note, changed: dest !== src };
-          }
-        }
-
-        if (src.endsWith('市') && src.length >= 3) {
-          const stripped = src.slice(0, -1);
-          if (hyogoCities.includes(stripped) || prefs.includes(stripped)) {
-            dest = stripped;
-            return { dest, note, changed: true };
-          }
-        }
-
-        return { dest, note, changed: false };
       }
 
       // テーマ切替
@@ -1912,19 +1565,7 @@
         return true;
       }
 
-      // 地域プルダウン＆クイックチップ構築
-      function buildRegionSelect(selectEl) {
-        let html = '<option value="">地域から選択...</option>';
-        REGION_GROUPS.forEach(g => {
-          html += `<optgroup label="${esc(g.label)}">`;
-          g.items.forEach(item => {
-            html += `<option value="${esc(item)}">${esc(item)}</option>`;
-          });
-          html += '</optgroup>';
-        });
-        selectEl.innerHTML = html;
-      }
-
+      // クイック行先チップ構築
       function buildQuickDestChips() {
         el.destChips.innerHTML = QUICK_DESTS.map(d =>
           `<button type="button" class="chip" data-dest="${esc(d)}">${esc(d)}</button>`
@@ -1963,24 +1604,11 @@
         }
       }
 
-      // 簡易按分計算機更新
-      function updateProrationCalc() {
-        const amt = Number(el.calcAmount.value) || 0;
-        const exact = amt * currentBizRatioExact;
-        const floorVal = Math.floor(exact);
-        const roundVal = Math.round(exact);
-        const privVal = Math.max(0, amt - roundVal);
-        el.calcBizFloor.textContent = `¥${fmtNum(floorVal)}`;
-        el.calcBizRound.textContent = `¥${fmtNum(roundVal)}`;
-        el.calcPrivVal.textContent = `¥${fmtNum(privVal)}`;
-      }
-
-      // ダッシュボード・給油サマリー・行先別グラフ描画
+      // ダッシュボード・給油サマリー描画
       function renderDashboard(computed) {
         const periodVal = el.periodFilter.value || 'all';
         let bizKm = 0, privKm = 0, count = 0;
         let fuelCount = 0, fuelLitersTotal = 0, fuelPriceTotal = 0;
-        const destMap = new Map();
 
         computed.forEach(r => {
           const inPeriod = matchPeriod(r.date, periodVal);
@@ -1995,21 +1623,11 @@
           if (r.category === '事業') bizKm += d;
           else privKm += d;
           count++;
-
-          if (destChartMode === 'all' || r.category === '事業') {
-            const key = (r.dest && r.dest.trim()) ? r.dest.trim() : '未入力';
-            const prev = destMap.get(key) || { km: 0, count: 0 };
-            prev.km += Math.max(0, d);
-            prev.count += 1;
-            destMap.set(key, prev);
-          }
         });
 
         const totalKm = bizKm + privKm;
         const bizRatio = totalKm > 0 ? bizKm / totalKm : 0;
         const privRatio = totalKm > 0 ? privKm / totalKm : 0;
-        currentBizRatioExact = bizRatio;
-        currentPeriodFuelPriceTotal = Math.round(fuelPriceTotal);
 
         const bizPct = (bizRatio * 100).toFixed(2);
         const privPct = (privRatio * 100).toFixed(2);
@@ -2026,10 +1644,12 @@
           el.kpiLatestOdo.textContent = `${fmtNum(latest.odo)} km`;
           el.kpiLatestDate.textContent = latest.date;
           el.formLatestHint.textContent = `最新: ${fmtNum(latest.odo)} km (${latest.date})`;
+          el.inOdo.placeholder = `例: ${latest.odo}`;
         } else {
           el.kpiLatestOdo.textContent = '- km';
           el.kpiLatestDate.textContent = '-';
           el.formLatestHint.textContent = '最初の1件目が基準オドメーター(No.0)になります';
+          el.inOdo.placeholder = '例: 12345';
         }
 
         el.barBizLabel.textContent = `事業 ${bizPct}%`;
@@ -2073,44 +1693,6 @@
             </div>
           `;
         }
-
-        // 行先別グラフ
-        const entries = Array.from(destMap.entries()).sort((a, b) => b[1].km - a[1].km);
-        const destTotalKm = entries.reduce((sum, [, v]) => sum + v.km, 0);
-        const activeFilterDest = el.destFilter.value;
-
-        if (entries.length === 0 || destTotalKm === 0) {
-          el.destStackedBar.innerHTML = '';
-          el.destLegendGrid.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted);">選択期間のデータがありません</div>`;
-        } else {
-          el.destStackedBar.innerHTML = entries.map(([name, v]) => {
-            const pct = (v.km / destTotalKm) * 100;
-            const c = getDestColor(name);
-            const filterVal = name === '未入力' ? '__EMPTY__' : name;
-            return `<div class="dest-bar-seg" style="width:${pct}%; background:${c};" title="${esc(name)}: ${fmtNum(v.km)}km (${pct.toFixed(1)}%)" data-filter-dest="${esc(filterVal)}"></div>`;
-          }).join('');
-
-          el.destLegendGrid.innerHTML = entries.map(([name, v]) => {
-            const pct = ((v.km / destTotalKm) * 100).toFixed(1);
-            const c = getDestColor(name);
-            const filterVal = name === '未入力' ? '__EMPTY__' : name;
-            const isActive = activeFilterDest === filterVal;
-            return `
-              <div class="dest-legend-item ${isActive ? 'active' : ''}" data-filter-dest="${esc(filterVal)}">
-                <div class="dest-legend-left">
-                  <span class="color-dot" style="background:${c};"></span>
-                  <span class="dest-legend-name">${esc(name)}</span>
-                </div>
-                <div class="dest-legend-val">
-                  <div class="dest-legend-km">${fmtNum(v.km)} km</div>
-                  <div class="dest-legend-sub">${v.count}回 / ${pct}%</div>
-                </div>
-              </div>
-            `;
-          }).join('');
-        }
-
-        updateProrationCalc();
       }
 
       // テーブル描画
@@ -2265,7 +1847,6 @@
         saveRecords();
         el.inOdo.value = '';
         el.inDest.value = '';
-        el.inDestSelect.value = '';
         el.inNote.value = '';
         el.inFuelLiters.value = '';
         el.inFuelPrice.value = '';
@@ -2381,8 +1962,7 @@
             if (colOdo === -1) colOdo = 2;
             if (colCat === -1) colCat = 4;
 
-            const doNorm = el.chkNormalizeOnImport.checked;
-            let normCount = 0, importFuelCount = 0, importFuelPriceSum = 0;
+            let importFuelCount = 0, importFuelPriceSum = 0;
             const parsed = [];
 
             for (let i = headerIdx + 1; i < rows.length; i++) {
@@ -2392,14 +1972,8 @@
               if (!dateVal || odoVal === null) continue;
 
               const category = String(r[colCat] ?? '').includes('事業') ? '事業' : '私事';
-              let dest = colDest >= 0 ? String(r[colDest] ?? '').trim() : '';
-              let note = colNote >= 0 ? String(r[colNote] ?? '').trim() : '';
-              if (doNorm && dest) {
-                const res = normalizeDestination(dest, note);
-                if (res.changed) normCount++;
-                dest = res.dest;
-                note = res.note;
-              }
+              const dest = colDest >= 0 ? String(r[colDest] ?? '').trim() : '';
+              const note = colNote >= 0 ? String(r[colNote] ?? '').trim() : '';
               const fuelLiters = colFuelL >= 0 ? normalizeFuelNumber(r[colFuelL]) : null;
               const fuelPrice = colFuelP >= 0 ? normalizeFuelNumber(r[colFuelP]) : null;
               if (fuelLiters !== null || fuelPrice !== null) {
@@ -2420,7 +1994,7 @@
               ? `<br>給油記録：<strong>${importFuelCount}件</strong>（合計 ¥${fmtNum(Math.round(importFuelPriceSum))}）`
               : `<br>給油記録：0件`;
             el.importPreviewInfo.innerHTML = `
-              読み込み予定：<strong>${parsed.length}件</strong>${normCount > 0 ? `（うち行先正規化 ${normCount}件）` : ''}<br>
+              読み込み予定：<strong>${parsed.length}件</strong><br>
               期間：${esc(first.date)} 〜 ${esc(last.date)}<br>
               オドメーター：${fmtNum(first.odo)} km → ${fmtNum(last.odo)} km${fuelLine}
             `;
@@ -2455,38 +2029,6 @@
         });
 
         el.periodFilter.addEventListener('change', renderAll);
-        el.calcAmount.addEventListener('input', updateProrationCalc);
-        el.btnSetPeriodFuel.addEventListener('click', () => {
-          if (currentPeriodFuelPriceTotal <= 0) {
-            showToast('選択期間に給油価格の記録がありません');
-            return;
-          }
-          el.calcAmount.value = currentPeriodFuelPriceTotal;
-          updateProrationCalc();
-          showToast(`期間の給油合計 ¥${fmtNum(currentPeriodFuelPriceTotal)} をセットしました`);
-        });
-
-        // 行先グラフモード切替
-        el.destChartModeGroup.addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-mode]');
-          if (!btn) return;
-          destChartMode = btn.dataset.mode;
-          el.destChartModeGroup.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
-          renderDashboard(getComputedRecords());
-        });
-
-        // 行先グラフタップで絞り込み（再タップで解除）
-        const onDestChartClick = (e) => {
-          const item = e.target.closest('[data-filter-dest]');
-          if (!item) return;
-          const target = item.dataset.filterDest;
-          el.destFilter.value = (el.destFilter.value === target) ? 'all' : target;
-          const computed = getComputedRecords();
-          renderDashboard(computed);
-          renderTable(computed);
-        };
-        el.destStackedBar.addEventListener('click', onDestChartClick);
-        el.destLegendGrid.addEventListener('click', onDestChartClick);
 
         // 新規登録フォーム
         el.btnCatBiz.addEventListener('click', () => setCategoryToggle(false, '事業'));
@@ -2497,18 +2039,6 @@
           const chip = e.target.closest('[data-dest]');
           if (!chip) return;
           el.inDest.value = chip.dataset.dest;
-          el.inDestSelect.value = '';
-        });
-
-        el.inDestSelect.addEventListener('change', () => {
-          if (el.inDestSelect.value) el.inDest.value = el.inDestSelect.value;
-        });
-
-        el.btnNormalizeInput.addEventListener('click', () => {
-          const res = normalizeDestination(el.inDest.value, el.inNote.value);
-          el.inDest.value = res.dest;
-          el.inNote.value = res.note;
-          showToast(res.changed ? `「${res.dest}」に揃えました` : 'すでに凡例に揃っています');
         });
 
         el.noteChips.addEventListener('click', (e) => {
@@ -2556,9 +2086,7 @@
         });
 
         el.destFilter.addEventListener('change', () => {
-          const computed = getComputedRecords();
-          renderDashboard(computed);
-          renderTable(computed);
+          renderTable(getComputedRecords());
         });
 
         el.chkFuelOnly.addEventListener('change', () => {
@@ -2580,7 +2108,6 @@
             el.editOdo.value = rec.odo;
             setCategoryToggle(true, rec.category);
             el.editDest.value = rec.dest || '';
-            el.editDestSelect.value = '';
             el.editNote.value = rec.note || '';
             el.editFuelLiters.value = rec.fuelLiters !== null ? rec.fuelLiters : '';
             el.editFuelPrice.value = rec.fuelPrice !== null ? rec.fuelPrice : '';
@@ -2609,15 +2136,6 @@
         el.btnCancelEdit.addEventListener('click', closeEdit);
         el.editBtnCatBiz.addEventListener('click', () => setCategoryToggle(true, '事業'));
         el.editBtnCatPriv.addEventListener('click', () => setCategoryToggle(true, '私事'));
-        el.editDestSelect.addEventListener('change', () => {
-          if (el.editDestSelect.value) el.editDest.value = el.editDestSelect.value;
-        });
-        el.btnNormalizeEdit.addEventListener('click', () => {
-          const res = normalizeDestination(el.editDest.value, el.editNote.value);
-          el.editDest.value = res.dest;
-          el.editNote.value = res.note;
-          showToast(res.changed ? `「${res.dest}」に揃えました` : 'すでに凡例に揃っています');
-        });
         el.editNoteChips.addEventListener('click', (e) => {
           const chip = e.target.closest('[data-note]');
           if (chip) el.editNote.value = chip.dataset.note;
@@ -2674,29 +2192,13 @@
           showToast(`${records.length}件のデータをインポートしました`);
         });
 
-        // データ管理（行先一括統一・全データ削除2段階確認）
-        el.btnBulkNormalize.addEventListener('click', () => {
-          if (records.length === 0) {
-            showToast('対象となる走行記録がありません');
-            return;
-          }
-          let changedCount = 0;
-          records = records.map(r => {
-            const res = normalizeDestination(r.dest, r.note);
-            if (res.changed) changedCount++;
-            return { ...r, dest: res.dest, note: res.note };
-          });
-          saveRecords();
-          renderAll();
-          showToast(changedCount > 0 ? `${changedCount}件の行先を凡例に統一しました` : 'すべて凡例に統一済みです');
-        });
-
+        // データ管理（全データ削除2段階確認）
         el.btnClearAllTrigger.addEventListener('click', () => {
           if (records.length === 0) {
             showToast('すでにデータは0件です');
             return;
           }
-          el.clearAllConfirmMsg.innerHTML = `現在登録されている <strong>${records.length}件</strong> の走行記録をすべて削除します。この操作は元に戻せません。実行しますか？`;
+          el.clearAllConfirmMsg.textContent = `現在保存されている ${records.length} 件の走行記録をすべて削除します。この操作は取り消せません。`;
           el.clearAllConfirmBox.classList.remove('hidden');
           el.importConfirmBox.classList.add('hidden');
         });
@@ -2709,8 +2211,6 @@
           records = [];
           saveRecords();
           el.clearAllConfirmBox.classList.add('hidden');
-          el.periodFilter.value = 'all';
-          el.destFilter.value = 'all';
           renderAll();
           showToast('全データを削除しました');
         });
@@ -2719,8 +2219,18 @@
         el.btnCloseConfirm.addEventListener('click', closeConfirm);
         el.btnCancelConfirm.addEventListener('click', closeConfirm);
         el.btnExecConfirm.addEventListener('click', () => {
-          if (typeof confirmCallback === 'function') confirmCallback();
+          if (typeof confirmCallback === 'function') {
+            confirmCallback();
+          }
           closeConfirm();
+        });
+
+        // モーダル背景タップで閉じる
+        el.editModal.addEventListener('click', (e) => {
+          if (e.target === el.editModal) closeEdit();
+        });
+        el.confirmModal.addEventListener('click', (e) => {
+          if (e.target === el.confirmModal) closeConfirm();
         });
       }
 
@@ -2728,16 +2238,17 @@
       function init() {
         initTheme();
         buildQuickDestChips();
-        buildRegionSelect(el.inDestSelect);
-        buildRegionSelect(el.editDestSelect);
-        el.inDate.value = getTodayStr();
         loadRecords();
+        el.inDate.value = getTodayStr();
+        setCategoryToggle(false, '事業');
         bindEvents();
         renderAll();
 
-        // PWAオフライン用 Service Worker 登録（HTTP/HTTPS環境のみ）
-        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        // PWAオフライン用 Service Worker 登録
+        if ('serviceWorker' in navigator) {
+          try {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          } catch (e) {}
         }
       }
 
