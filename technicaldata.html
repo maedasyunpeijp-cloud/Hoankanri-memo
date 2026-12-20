@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>よく使う技術資料 | 保安管理メモ</title>
+  <style>
+    :root {
+      --bg-body: #0b1120;
+      --bg-card: #111827;
+      --bg-surface: #1e293b;
+      --bg-surface-hover: #273449;
+      --border: #334155;
+      --border-soft: #1f2937;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-bg: #0284c7;
+      --accent-hover: #0369a1;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top)) 14px 12px;
+    }
+    .header-inner {
+      max-width: 720px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px; margin: 0; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .back-home-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg-surface);
+      color: var(--text-main); font-size: 12px; font-weight: 700;
+      cursor: pointer; text-decoration: none; flex-shrink: 0;
+    }
+    .back-home-btn:hover { background: var(--bg-surface-hover); border-color: var(--accent); }
+    .app-main {
+      max-width: 720px; margin: 0 auto;
+      padding: 14px 14px 96px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .home-hero {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.22), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 14px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .home-hero-title { font-size: 16px; font-weight: 800; color: var(--text-main); }
+    .home-hero-sub { font-size: 12px; color: var(--text-sub); }
+    .main-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 14px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .diagram-block {
+      background: rgba(30, 41, 59, 0.45); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 12px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .section-label-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .section-title { font-size: 13px; font-weight: 800; color: var(--text-main); }
+    .status-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .status-pill.ready { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .status-pill.empty { background: rgba(148, 163, 184, 0.14); color: var(--text-muted); border: 1px solid rgba(148, 163, 184, 0.25); }
+    .sim-scenario-card {
+      text-align: left; background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 13px; display: flex; flex-direction: column; gap: 6px;
+      cursor: pointer; transition: all 0.15s ease; width: 100%;
+    }
+    .sim-scenario-card:hover { border-color: var(--accent); background: #162032; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-label { font-size: 12px; font-weight: 700; color: var(--text-sub); }
+    .form-input, .form-select {
+      width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg-body);
+      color: var(--text-main); font-size: 14px; font-family: inherit; outline: none;
+    }
+    .form-input:focus, .form-select:focus { border-color: var(--accent); }
+    .fuse-quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .fuse-quick-chip {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-surface); color: var(--text-sub); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .fuse-quick-chip:hover { border-color: var(--accent); color: #ffffff; }
+    .fuse-result-box {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: var(--radius-md); padding: 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .fuse-result-box.warn {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(15, 23, 42, 0.92));
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+    .fuse-result-box.danger {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(15, 23, 42, 0.94));
+      border-color: rgba(239, 68, 68, 0.65);
+    }
+    .fuse-result-main { font-size: 20px; font-weight: 900; color: #6ee7b7; line-height: 1.25; }
+    .fuse-result-box.warn .fuse-result-main { color: #fcd34d; }
+    .fuse-result-box.danger .fuse-result-main { color: #fca5a5; }
+    .fuse-note-list { margin: 0; padding-left: 18px; font-size: 12px; color: var(--text-sub); display: flex; flex-direction: column; gap: 4px; }
+    .fuse-mini-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .fuse-mini-table th, .fuse-mini-table td { border: 1px solid var(--border); padding: 7px 8px; text-align: center; }
+    .fuse-mini-table th { background: rgba(30, 41, 59, 0.75); color: var(--accent); font-weight: 800; }
+    .techdoc-item-card {
+      background: rgba(15, 23, 42, 0.82); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .techdoc-item-card.status-over { border-color: rgba(239, 68, 68, 0.65); background: rgba(127, 29, 29, 0.16); }
+    .techdoc-item-card.status-near { border-color: rgba(245, 158, 11, 0.6); background: rgba(120, 53, 15, 0.16); }
+    .techdoc-item-card.status-ok { border-color: rgba(16, 185, 129, 0.5); }
+    .techdoc-years-badge {
+      font-size: 12px; font-weight: 800; color: #fde68a;
+      background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    }
+    .techdoc-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .techdoc-meta-box {
+      background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border-soft);
+      border-radius: 6px; padding: 7px 9px; font-size: 11.5px; line-height: 1.45;
+    }
+    .techdoc-meta-label { font-size: 10.5px; font-weight: 800; color: var(--accent); margin-bottom: 2px; }
+    .notes-box {
+      background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 12px; font-size: 13px; color: var(--text-sub);
+    }
+    .pdf-open-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+      padding: 12px 14px; border-radius: var(--radius-sm);
+      background: #dc2626; color: #ffffff; font-size: 14px; font-weight: 800; text-decoration: none;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid transparent;
+      font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap;
+    }
+    .btn-sm { padding: 8px 11px; font-size: 12px; }
+    .btn-primary { background: var(--accent-bg); color: #ffffff; }
+    .btn-secondary { background: var(--bg-surface); color: var(--text-main); border-color: var(--border); }
+    .btn-danger { background: var(--danger-bg); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
+      background: rgba(11, 17, 32, 0.95); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    }
+    .bottom-bar-inner { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .toast {
+      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%) translateY(20px);
+      z-index: 95; background: #0f172a; color: #f8fafc; border: 1px solid var(--accent);
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: all 0.2s ease; max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 480px) {
+      .form-row-2, .techdoc-meta-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+        <a href="index.html" class="back-home-btn">← メニュー</a>
+        <div style="min-width:0;">
+          <h1 class="brand-title">📚 よく使う技術資料</h1>
+          <div class="brand-sub">technicaldata.html（完全オフライン対応・独立版）</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- サブメニュー一覧（ハブ画面） -->
+    <div id="techDocsHubPanel" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="home-hero">
+        <div class="home-hero-title">📚 よく使う技術資料(試験環境)</div>
+        <div class="home-hero-sub">現場点検・更新提案・お客様説明ですぐ開ける公的指針・早見表まとめ</div>
+      </div>
+
+      <button type="button" class="sim-scenario-card" id="openTechDocLifespanBtn">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span style="font-size:15px; font-weight:800; color:#7dd3fc;">⏳ 機器ごとの更新推奨時期（耐用年数）</span>
+          <span class="status-pill ready">▶ 開く</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-sub);">
+          JEMA「汎用電気機器 更新のおすすめ」（産5216）＋ 日本電線工業会「技資第107号A」＋ 電池工業会「IPS/TS-007a」全32区分・略称検索・製造年チェッカー収録
+        </div>
+      </button>
+
+      <button type="button" class="sim-scenario-card" id="openTechDocCableAmpBtn">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span style="font-size:15px; font-weight:800; color:#6ee7b7;">🔌 電線・ケーブル許容電流(試験環境)（内線規程）</span>
+          <span class="status-pill ready">▶ 開く</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-sub);">
+          高圧CV/CVT・600V CV/CVD/CVT・IV・HIV・VV・VVF・EM-EEF・制御ケーブル（CVV/CEE/CCV）の許容電流検索・周囲温度補正・多条低減・最小サイズ逆引き
+        </div>
+      </button>
+
+      <button type="button" class="sim-scenario-card" id="openTechDocPcbBtn">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span style="font-size:15px; font-weight:800; color:#fca5a5;">☣️ 低濃度PCB 検査要否判定＆届出・令和9年4月改正</span>
+          <span class="status-pill ready">▶ 開く</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-sub);">
+          機器種別・メーカー・製造年・油交換歴から検査（採油分析）要否を自動判定／判明後の届出手続き／令和9年(2027年)4月1日施行 改正PCB特措法対応
+        </div>
+      </button>
+    </div>
+
+    <!-- サブメニュー1: 更新推奨時期（耐用年数） -->
+    <div id="techDocLifespanPanel" style="display:none; flex-direction:column; gap:12px;">
+      <div class="home-hero">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div>
+            <div class="home-hero-title">⏳ 機器・ケーブルごとの更新推奨時期（耐用年数）</div>
+            <div class="home-hero-sub">出典：JEMA「産5216」・日本電線工業会「技資第107号A」・電池工業会「IPS/TS-007a」</div>
+          </div>
+          <button type="button" id="backToTechDocsHubBtn" class="btn btn-secondary btn-sm">← 技術資料一覧へ</button>
+        </div>
+      </div>
+
+      <section class="main-card">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="tdLifespanSearch">🔍 機器名・略称検索（別名対応）</label>
+            <input type="text" id="tdLifespanSearch" class="form-input" placeholder="例: Tr, SC, SR, Mg, リレー, PCS, CV, CS, MSE">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tdLifespanCat">📂 カテゴリ絞り込み</label>
+            <select id="tdLifespanCat" class="form-select">
+              <option value="all" selected>すべて表示（32区分）</option>
+              <option value="hv">⚡ 高圧受変電機器</option>
+              <option value="lv">🔌 低圧・制御・保護機器</option>
+              <option value="cable">🧵 電線・ケーブル（電線工業会）</option>
+              <option value="battery">🔋 蓄電池設備（電池工業会）</option>
+              <option value="motor">⚙️ 電動機・UPS・FA</option>
+              <option value="pv">☀️ 太陽光・パワコン</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="diagram-block">
+          <div class="section-label-bar">
+            <span class="section-title" style="color:#fcd34d;">📅 現場銘板 製造年チェッカー（任意）</span>
+            <span id="tdMfgElapsedBadge" class="status-pill empty">未入力</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="number" id="tdMfgYearInput" class="form-input" style="width:140px;" min="1960" max="2035" placeholder="例: 2008">
+            <span style="font-size:12px; color:var(--text-sub);">年製造（西暦）</span>
+            <button type="button" id="tdMfgClearBtn" class="btn btn-secondary btn-sm" style="margin-left:auto;">クリア</button>
+          </div>
+          <div class="fuse-quick-chips" data-target-input="tdMfgYearInput">
+            <button type="button" class="fuse-quick-chip" data-val="1995">1995(H7)</button>
+            <button type="button" class="fuse-quick-chip" data-val="2000">2000(H12)</button>
+            <button type="button" class="fuse-quick-chip" data-val="2005">2005(H17)</button>
+            <button type="button" class="fuse-quick-chip" data-val="2010">2010(H22)</button>
+            <button type="button" class="fuse-quick-chip" data-val="2015">2015(H27)</button>
+            <button type="button" class="fuse-quick-chip" data-val="2020">2020(R2)</button>
+          </div>
+        </div>
+
+        <div id="tdLifespanList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </section>
+
+      <section class="main-card">
+        <div class="section-title">💡 お客様説明・点検報告で押さえるべき重要ポイント</div>
+        <ul class="fuse-note-list">
+          <li><strong>「物理的安定使用期間」＝ 製造からの経過年数：</strong>稼働時間だけでなく保管・設置期間も含めた経過年で判断します。</li>
+          <li><strong>電線・ケーブルの「水の影響」と許容温度（技資第107号A）：</strong>直埋・埋設管路・屋外ピット等で水没する環境では高圧ケーブルが<strong>10〜20年</strong>に短縮します。</li>
+          <li><strong>高圧限流ヒューズ（PF）：</strong>JEMA 9201基準では<strong>屋内用 15年 ／ 屋外用 10年</strong>が更新推奨時期です。</li>
+        </ul>
+      </section>
+
+      <section class="main-card">
+        <div class="section-label-bar">
+          <span class="section-title">📜 根拠資料（JEMA 汎用電気機器 更新のおすすめ）</span>
+          <span id="jemaPdfStatusBadge" class="status-pill empty">JEMA公式リンク</span>
+        </div>
+        <input type="file" id="jemaPdfFileInput" accept="application/pdf,.pdf" style="display:none;">
+        <div id="jemaPdfActionArea" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </section>
+    </div>
+
+    <!-- サブメニュー2: 電線・ケーブル許容電流 -->
+    <div id="techDocCableAmpPanel" style="display:none; flex-direction:column; gap:12px;">
+      <div class="home-hero">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div>
+            <div class="home-hero-title">🔌 電線・ケーブル許容電流(試験環境)</div>
+            <div class="home-hero-sub">出典：内線規程（周囲温度補正・気中多条布設低減率・負荷電流逆引き対応）</div>
+          </div>
+          <button type="button" id="backToTechDocsHubFromCableBtn" class="btn btn-secondary btn-sm">← 技術資料一覧へ</button>
+        </div>
+      </div>
+
+      <section class="main-card">
+        <div class="form-group">
+          <label class="form-label" for="caTypeSelect">ケーブル・電線種別</label>
+          <select id="caTypeSelect" class="form-select">
+            <option value="hv_cv" selected>⚡ 6600V / 3300V 高圧 CV・CVT / EM-CE・CET（許容90℃）</option>
+            <option value="lv_cv">🔌 600V CV・CVD・CVT / EM-CE・CED・CET（許容90℃）</option>
+            <option value="iv">🧵 IV（600Vビニル絶縁電線・許容60℃）</option>
+            <option value="hiv">🔥 HIV / EM-IE/F（耐熱ビニル絶縁電線・許容75℃）</option>
+            <option value="vv">🏠 VV（600Vビニル絶縁ビニルシース・許容60℃）</option>
+            <option value="vvf">🏠 VVF（平形ケーブル・許容60℃）</option>
+            <option value="eef">🌿 EM 600V EEF/F（エコ平形ケーブル・許容75℃）</option>
+            <option value="ctrl_cvv">🎛️ CVV / CVV-S（制御用ビニルケーブル・許容60℃）</option>
+            <option value="ctrl_cee">🎛️ CEE / EM-CEE（制御用ポリエチレン・許容75℃）</option>
+            <option value="ctrl_ccv">🎛️ CCV / CCV-S（制御用架橋ポリエチレン・許容90℃）</option>
+          </select>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="caMethodSelect">布設条件</label>
+            <select id="caMethodSelect" class="form-select"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="caConfigSelect">心数・配列 / 管内電線数</label>
+            <select id="caConfigSelect" class="form-select"></select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="caSizeSelect">導体サイズ（mm / mm²）</label>
+            <select id="caSizeSelect" class="form-select"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="caTargetAmpInput">目標・負荷電流 (A) ※任意</label>
+            <input type="number" id="caTargetAmpInput" class="form-input" min="0" step="1" placeholder="例: 80">
+          </div>
+        </div>
+
+        <div class="diagram-block">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="caAmbientTemp">🌡️ 周囲温度 (℃) <span id="caBaseTempHint" style="color:var(--accent);"></span></label>
+              <input type="number" id="caAmbientTemp" class="form-input" value="40" min="0" max="80" step="1">
+              <div class="fuse-quick-chips" data-target-input="caAmbientTemp">
+                <button type="button" class="fuse-quick-chip" data-val="20">20℃</button>
+                <button type="button" class="fuse-quick-chip" data-val="25">25℃</button>
+                <button type="button" class="fuse-quick-chip" data-val="30">30℃</button>
+                <button type="button" class="fuse-quick-chip" data-val="35">35℃</button>
+                <button type="button" class="fuse-quick-chip" data-val="40">40℃</button>
+                <button type="button" class="fuse-quick-chip" data-val="45">45℃</button>
+                <button type="button" class="fuse-quick-chip" data-val="50">50℃</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="caMultiFactor">📦 気中多条布設 低減率</label>
+              <select id="caMultiFactor" class="form-select">
+                <option value="1.00" selected>補正なし (×1.00)</option>
+                <option value="0.85">2条 密着 S=d (×0.85)</option>
+                <option value="0.95">2〜3条 間隔 S=2d (×0.95)</option>
+                <option value="0.80">3条 密着 S=d (×0.80)</option>
+                <option value="0.70">4条・6条(1段) 密着 (×0.70)</option>
+                <option value="0.90">4〜6条 S=2d (×0.90)</option>
+                <option value="0.60">6条(2段) 密着 (×0.60)</option>
+                <option value="0.85_8">8条 S=2d (×0.85)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="caResultBox"></div>
+      </section>
+
+      <section class="main-card">
+        <div class="section-label-bar">
+          <span class="section-title">📋 全サイズ許容電流 早見表（選択条件・補正後）</span>
+          <span id="caTableCondBadge" class="status-pill ready">基準温度</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="fuse-mini-table">
+            <thead>
+              <tr><th>サイズ</th><th>基準許容電流</th><th>補正後許容電流</th><th>備考</th></tr>
+            </thead>
+            <tbody id="caFullTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="main-card">
+        <div class="section-label-bar">
+          <span class="section-title">📜 根拠資料（許容電流表 PDF添付）</span>
+          <span id="cableAmpPdfStatusBadge" class="status-pill empty">未添付</span>
+        </div>
+        <input type="file" id="cableAmpPdfFileInput" accept="application/pdf,.pdf" style="display:none;">
+        <div id="cableAmpPdfActionArea" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </section>
+    </div>
+
+    <!-- サブメニュー3: 低濃度PCB判定＆令和9年4月改正 -->
+    <div id="techDocPcbPanel" style="display:none; flex-direction:column; gap:12px;">
+      <div class="home-hero">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div>
+            <div class="home-hero-title">☣️ 低濃度PCB 検査要否判定＆手続き・令和9年4月改正</div>
+            <div class="home-hero-sub">出典：環境省パンフレット（2025.03）・改正PCB特措法（令和9年4月1日施行予定）</div>
+          </div>
+          <button type="button" id="backToTechDocsHubFromPcbBtn" class="btn btn-secondary btn-sm">← 技術資料一覧へ</button>
+        </div>
+      </div>
+
+      <section class="main-card">
+        <div class="section-title">🔍 機器別 低濃度PCB 検査要否 判定チェッカー</div>
+        <div class="form-group">
+          <label class="form-label" for="pcbEquipCategory">1. 機器の区分・構造</label>
+          <select id="pcbEquipCategory" class="form-select">
+            <option value="tr_oil" selected>⚡ 変圧器・リアクトル・VT/CT・電圧調整器・整流器（絶縁油採取可能機器）</option>
+            <option value="cap_sealed">🔋 電力用コンデンサ・低圧コンデンサ・放電コイル・油入開閉器/遮断器・避雷器・OFケーブル（絶縁油封じ切り機器）</option>
+          </select>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="pcbMakerSelect">2. 製造メーカー（例外年式の自動反映）</label>
+            <select id="pcbMakerSelect" class="form-select">
+              <option value="general" selected>一般・その他国内メーカー</option>
+              <option value="fuji">富士電機（変圧器等：平成6年[1994年]まで一部対象）</option>
+              <option value="nichicon">ニチコン / nichicon（コンデンサ：H3〜H16.3頃まで報告あり）</option>
+              <option value="toshiba">東芝 / TOSHIBA（高圧コンデンサ：H3以降も一部可能性あり）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pcbMfgYear">3. 製造年（西暦・銘板記載年）</label>
+            <input type="number" id="pcbMfgYear" class="form-input" value="1992" min="1950" max="2030">
+            <div class="fuse-quick-chips" data-target-input="pcbMfgYear">
+              <button type="button" class="fuse-quick-chip" data-val="1970">1970(S45)</button>
+              <button type="button" class="fuse-quick-chip" data-val="1985">1985(S60)</button>
+              <button type="button" class="fuse-quick-chip" data-val="1990">1990(H2)</button>
+              <button type="button" class="fuse-quick-chip" data-val="1993">1993(H5)</button>
+              <button type="button" class="fuse-quick-chip" data-val="1994">1994(H6)</button>
+              <button type="button" class="fuse-quick-chip" data-val="2000">2000(H12)</button>
+              <button type="button" class="fuse-quick-chip" data-val="2010">2010(H22)</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="pcbOilChangeGroup" class="form-group">
+          <label class="form-label" for="pcbOilChangeSelect">4. 絶縁油の交換・継ぎ足し履歴（変圧器等の場合）</label>
+          <select id="pcbOilChangeSelect" class="form-select">
+            <option value="none" selected>なし（新製時の絶縁油のまま）</option>
+            <option value="yes_or_unknown">あり・または不明（保守履歴なし・リサイクル油の可能性）</option>
+          </select>
+        </div>
+
+        <div id="pcbJudgeResultBox"></div>
+      </section>
+
+      <section class="main-card">
+        <div class="section-title">📑 低濃度PCB 含有が判明した場合の手続きフロー</div>
+        <div class="techdoc-meta-box">
+          <div class="techdoc-meta-label">STEP 1：使用中（自家用電気工作物）</div>
+          <div>管轄の<strong>経済産業省 産業保安監督部</strong>へ遅滞なく「低濃度PCB含有電気工作物設置等届出書」を提出。</div>
+        </div>
+        <div class="techdoc-meta-box">
+          <div class="techdoc-meta-label">STEP 2：廃止・保管時</div>
+          <div>産業保安監督部へ遅滞なく廃止届出。<strong>都道府県・政令市</strong>へ翌年度6月30日までに保管状況届出。</div>
+        </div>
+        <div class="techdoc-meta-box">
+          <div class="techdoc-meta-label">STEP 3：保管基準（廃棄物処理法施行規則 第8条の13）</div>
+          <div>囲い・掲示板（60cm以上）・オイルパン等の漏洩防止・特別管理産業廃棄物管理責任者の配置。</div>
+        </div>
+        <div class="techdoc-meta-box">
+          <div class="techdoc-meta-label">STEP 4：処分委託・終了届出</div>
+          <div>無害化処理認定事業者等へ委託。全処分終了後<strong>20日以内</strong>に都道府県・政令市へ処分終了届出。</div>
+        </div>
+      </section>
+
+      <section class="main-card" style="border-color:rgba(239,68,68,0.5);">
+        <div class="section-label-bar">
+          <span class="section-title" style="color:#fca5a5;">⚖️ 令和9年（2027年）3月31日処分期限 ＆ 4月1日施行 改正法</span>
+          <span class="status-pill" style="background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(239,68,68,0.45);">重要法改正</span>
+        </div>
+        <ul class="fuse-note-list">
+          <li><strong>既存廃棄物の処分期限は「令和9年3月31日」のまま延長なし。</strong></li>
+          <li><strong>使用中「低濃度PCB使用製品」への届出義務＆管理基準遵守を新設（令和9年4月1日施行予定）。</strong></li>
+          <li><strong>使用終了・判明日を起算点として5年以内（政令で定める期間内）の処分義務を新設。</strong></li>
+        </ul>
+      </section>
+
+      <section class="main-card">
+        <div class="section-label-bar">
+          <span class="section-title">📜 根拠資料（環境省 改正法・低濃度PCBパンフ）</span>
+          <span id="pcbPdfStatusBadge" class="status-pill empty">環境省公式リンク</span>
+        </div>
+        <input type="file" id="pcbPdfFileInput" accept="application/pdf,.pdf" style="display:none;">
+        <div id="pcbPdfActionArea" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </section>
+    </div>
+  </main>
+
+  <nav class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <a href="index.html" class="btn btn-secondary btn-sm">🏠 メインメニュー</a>
+      <button type="button" id="bottomHubBtn" class="btn btn-primary btn-sm">📚 技術資料一覧</button>
+    </div>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DB_NAME = 'HoanKanriMemoTechDocsDB';
+    const STORE_NAME = 'docs';
+    const DEFAULT_JEMA_URL = 'https://www.jema-net.or.jp/Japanese/pis/data/DS5216_202303.pdf';
+    const DEFAULT_PCB_URL = 'https://www.env.go.jp/press/press_04131.html';
+
+    let jemaPdfData = { name: '', dataUrl: '', url: DEFAULT_JEMA_URL };
+    let cableAmpPdfData = { name: '', dataUrl: '' };
+    let pcbPdfData = { name: '', dataUrl: '', url: DEFAULT_PCB_URL };
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result || ''));
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('no idb'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(STORE_NAME)) req.result.createObjectStore(STORE_NAME);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveDocs() {
+      try {
+        const db = await openDb();
+        await new Promise((res, rej) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put({ jemaPdfData, cableAmpPdfData, pcbPdfData }, 'main');
+          tx.oncomplete = res;
+          tx.onerror = () => rej(tx.error);
+        });
+      } catch (_) {}
+    }
+
+    async function loadDocs() {
+      try {
+        const db = await openDb();
+        const data = await new Promise((res, rej) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get('main');
+          req.onsuccess = () => res(req.result);
+          req.onerror = () => rej(req.error);
+        });
+        if (data) {
+          if (data.jemaPdfData) jemaPdfData = data.jemaPdfData;
+          if (data.cableAmpPdfData) cableAmpPdfData = data.cableAmpPdfData;
+          if (data.pcbPdfData) pcbPdfData = data.pcbPdfData;
+        }
+      } catch (_) {}
+    }
+
+    const LIFESPAN_DATA = [
+      { cat: 'hv', name: '高圧受変電設備（キュービクル式）', alias: 'キュービクル cub 高圧盤', years: '20年', min: 20, max: 20, note: '外箱・支持碍子・内部機器全体の更新目安（JEMA 産5216）', parts: '換気ファン・パッキン・計器類' },
+      { cat: 'hv', name: '油入変圧器 / モールド変圧器', alias: 'Tr TR トランス 変圧器', years: '20年', min: 20, max: 20, note: '周囲温度40℃以下・定格負荷基準', parts: '絶縁油・パッキン・ブッシング' },
+      { cat: 'hv', name: '高圧真空遮断器（VCB）', alias: 'VCB 遮断器 CB', years: '15〜20年', min: 15, max: 20, note: '開閉回数1万回または15〜20年', parts: '真空バルブ・操作機構ばね' },
+      { cat: 'hv', name: '高圧交流負荷開閉器（LBS）', alias: 'LBS 負荷開閉器', years: '15〜20年', min: 15, max: 20, note: '消弧室・機構部のグリス硬化注意', parts: '消弧室・トリップ機構' },
+      { cat: 'hv', name: '高圧気中開閉器（PAS / PGS）', alias: 'PAS PGS 区分開閉器', years: '10〜15年', min: 10, max: 15, note: '屋外設置のため塩害・紫外線影響大', parts: '制御装置・ZCT/ZPD・パッキン' },
+      { cat: 'hv', name: '高圧進相コンデンサ（SC）', alias: 'SC コンデンサ 進相コンデンサ', years: '10〜15年', min: 10, max: 15, note: '高調波・温度上昇で誘電体劣化加速', parts: '放電抵抗・ブッシング' },
+      { cat: 'hv', name: '直列リアクトル（SR）', alias: 'SR リアクトル 進相リアクトル', years: '15〜20年', min: 15, max: 20, note: '高調波電流による過熱・うなり音注意', parts: '絶縁ワニス・端子部' },
+      { cat: 'hv', name: '計器用変成器（VT / CT / ZCT）', alias: 'VT PT CT ZCT 変成器', years: '15〜20年', min: 15, max: 20, note: 'モールド樹脂のクラック・絶縁劣化注意', parts: '一次ヒューズ（PF）' },
+      { cat: 'hv', name: '高圧避雷器（LA）', alias: 'LA 避雷器 アレスタ', years: '15年', min: 15, max: 15, note: '雷サージ吸収回数・漏れ電流増加', parts: '酸化亜鉛素子・断路器' },
+      { cat: 'hv', name: '高圧限流ヒューズ（PF）', alias: 'PF ヒューズ 限流ヒューズ', years: '屋内15年 / 屋外10年', min: 10, max: 15, note: 'JEMA 9201基準', parts: 'ヒューズリンク（全相同時交換）' },
+      { cat: 'lv', name: '保護継電器（OCR / DGR / UVR / OVR）', alias: 'OCR DGR GR UVR OVR リレー 保護継電器', years: '10〜15年', min: 10, max: 15, note: '静止形はアルミ電解コンデンサ寿命が支配的', parts: '電解コンデンサ・出力リレー' },
+      { cat: 'lv', name: '配線用遮断器（MCCB）・漏電遮断器（ELB）', alias: 'MCCB ELB NFB ブレーカー', years: '10〜15年', min: 10, max: 15, note: '電子回路内蔵ELBはテストボタン定期確認', parts: '開閉機構・電子基板（ELB）' },
+      { cat: 'lv', name: '電磁開閉器・電磁接触器', alias: 'Mg MC MS 電磁開閉器 マグネット', years: '5〜10年', min: 5, max: 10, note: '開閉頻度による接点消耗・コイル焼損注意', parts: '主接点・補助接点・操作コイル' },
+      { cat: 'lv', name: '指示電気計器（A計・V計）・電力量計', alias: 'A計 V計 WHM メーター', years: '10〜15年', min: 10, max: 15, note: '可動部軸受摩耗・指針固着', parts: '切替スイッチ（AS/VS）' },
+      { cat: 'lv', name: '低圧進相コンデンサ', alias: '低圧SC コンデンサ', years: '10年', min: 10, max: 10, note: '保安装置動作・膨らみ・液漏れ確認', parts: '放電抵抗' },
+      { cat: 'cable', name: '高圧ケーブル（CV / CE/F等：屋内・水なし）', alias: 'CV CVT 高圧ケーブル', years: '20〜30年', min: 20, max: 30, note: '技資第107号A 表1・許容温度90℃', parts: '端末処理部・遮へい接地線' },
+      { cat: 'cable', name: '高圧ケーブル（CV / CE/F等：屋外・水あり）', alias: 'CV CVT 高圧ケーブル 水没 ピット 直埋', years: '10〜20年', min: 10, max: 20, note: '技資第107号A 表1（水トリー劣化）', parts: '防水端末・遮水層' },
+      { cat: 'cable', name: '低圧ケーブル（VV / CV / CVV：屋内・水なし）', alias: 'VV VVR CV CVV', years: '20〜30年', min: 20, max: 30, note: '技資第107号A 表1', parts: '接続部・シース外傷' },
+      { cat: 'cable', name: '低圧ケーブル（VV / CV / CVV：屋外・水あり）', alias: 'VV CV CVV 屋外 埋設', years: '15〜20年', min: 15, max: 20, note: '技資第107号A 表1', parts: '防水処理・耐候保護管' },
+      { cat: 'cable', name: '低圧絶縁電線（IV / HIV：屋内・管内・盤内）', alias: 'IV HIV 絶縁電線', years: '20〜30年', min: 20, max: 30, note: '技資第107号A 表1', parts: '圧着端子・絶縁キャップ' },
+      { cat: 'cable', name: '低圧絶縁電線（IV / HIV：屋外）', alias: 'IV HIV 屋外電線', years: '15〜20年', min: 15, max: 20, note: '技資第107号A 表1', parts: 'バインド線・支持碍子' },
+      { cat: 'battery', name: '蓄電池設備：充電装置・逆変換装置', alias: '充電装置 逆変換装置 整流器', years: '15〜20年', min: 15, max: 20, note: '電池工業会 IPS/TS-007a', parts: '電解コンデンサ・ファン・リレー' },
+      { cat: 'battery', name: '据置鉛蓄電池（CS形）', alias: 'CS形 鉛蓄電池 蓄電池', years: '10〜14年', min: 10, max: 14, note: 'IPS/TS-007a（25℃基準）', parts: '電槽・液口栓・接続バー' },
+      { cat: 'battery', name: '据置鉛蓄電池（HS形）', alias: 'HS形 鉛蓄電池 蓄電池', years: '5〜7年', min: 5, max: 7, note: 'IPS/TS-007a（25℃基準）', parts: '電槽・触媒栓' },
+      { cat: 'battery', name: '据置鉛蓄電池（HSE形）', alias: 'HSE形 鉛蓄電池 蓄電池', years: '5〜7年', min: 5, max: 7, note: 'IPS/TS-007a（0.1〜0.16C10A）', parts: '安全弁・接続バー' },
+      { cat: 'battery', name: '据置鉛蓄電池（MSE形）', alias: 'MSE形 シール鉛蓄電池 蓄電池', years: '7〜9年', min: 7, max: 9, note: 'IPS/TS-007a（0.1〜0.16C10A）', parts: '安全弁・温度センサ' },
+      { cat: 'battery', name: '小形制御弁式鉛蓄電池', alias: '小形制御弁式 VRLA シール蓄電池', years: '各製造業者による', min: 5, max: 7, note: 'IPS/TS-007a（メーカー仕様確認）', parts: '蓄電池ブロック一式' },
+      { cat: 'battery', name: '据置アルカリ蓄電池', alias: 'アルカリ蓄電池 ニカド 蓄電池', years: '12〜15年', min: 12, max: 15, note: 'IPS/TS-007a（25℃基準）', parts: '電解液・液口栓' },
+      { cat: 'motor', name: '汎用三相誘導電動機（モーター）', alias: 'IM モーター 電動機', years: '15〜20年', min: 15, max: 20, note: '稼働時間が短くても経年で絶縁劣化', parts: '軸受ベアリング・冷却ファン' },
+      { cat: 'motor', name: '無停電電源装置（UPS）・インバータ', alias: 'UPS INV インバータ', years: '7〜10年', min: 7, max: 10, note: '内蔵蓄電池（2〜5年）の定期交換必須', parts: '内蔵バッテリー・冷却ファン' },
+      { cat: 'motor', name: 'PLC・FA機器', alias: 'PLC シーケンサ FA', years: '10〜15年', min: 10, max: 15, note: 'バックアップ電池・電源ユニット寿命', parts: 'メモリ電池・電源ユニット' },
+      { cat: 'pv', name: '太陽光発電用パワーコンディショナ（PCS）', alias: 'PCS パワコン 太陽光', years: '10〜15年', min: 10, max: 15, note: '屋外・高温環境下では劣化加速注意', parts: '冷却ファン・電解コンデンサ' }
+    ];
+
+    const CABLE_AMP_DB = {
+      hv_cv: { allowTemp: 90, baseTemp: 40, methods: {
+        air: { label: '気中暗渠・ラック布設（基準40℃）', configs: { '3c': { label: '3心 / 単心3個より（CVT）', rows: [
+          { size: '14 mm²', amp: 90 }, { size: '22 mm²', amp: 115 }, { size: '38 mm²', amp: 165 },
+          { size: '60 mm²', amp: 220 }, { size: '100 mm²', amp: 300 }, { size: '150 mm²', amp: 390 },
+          { size: '200 mm²', amp: 465 }, { size: '250 mm²', amp: 540 }, { size: '325 mm²', amp: 635 }
+        ]}}},
+        duct: { label: '地中管路引入れ（基準25℃）', baseTemp: 25, configs: { '3c': { label: '3心 / 単心3個より（CVT）', rows: [
+          { size: '14 mm²', amp: 85 }, { size: '22 mm²', amp: 110 }, { size: '38 mm²', amp: 155 },
+          { size: '60 mm²', amp: 205 }, { size: '100 mm²', amp: 275 }, { size: '150 mm²', amp: 350 },
+          { size: '200 mm²', amp: 415 }, { size: '250 mm²', amp: 480 }, { size: '325 mm²', amp: 560 }
+        ]}}}
+      }},
+      lv_cv: { allowTemp: 90, baseTemp: 40, methods: {
+        air: { label: '気中・ラック・露出（基準40℃）', configs: {
+          '3c': { label: '3心（CV）/ 3個より（CVT）', rows: [
+            { size: '5.5 mm²', amp: 49 }, { size: '8 mm²', amp: 61 }, { size: '14 mm²', amp: 88 },
+            { size: '22 mm²', amp: 115 }, { size: '38 mm²', amp: 162 }, { size: '60 mm²', amp: 217 },
+            { size: '100 mm²', amp: 298 }, { size: '150 mm²', amp: 386 }, { size: '200 mm²', amp: 462 }
+          ]},
+          '2c': { label: '2心（CV）/ 2個より（CVD）', rows: [
+            { size: '5.5 mm²', amp: 56 }, { size: '8 mm²', amp: 70 }, { size: '14 mm²', amp: 100 },
+            { size: '22 mm²', amp: 132 }, { size: '38 mm²', amp: 185 }, { size: '60 mm²', amp: 248 },
+            { size: '100 mm²', amp: 340 }, { size: '150 mm²', amp: 440 }, { size: '200 mm²', amp: 525 }
+          ]}
+        }}
+      }},
+      iv: { allowTemp: 60, baseTemp: 30, methods: {
+        conduit: { label: '金属管・合成樹脂管（3本以下・基準30℃）', configs: { '3w': { label: '管内3本以下', rows: [
+          { size: '1.6 mm', amp: 19 }, { size: '2.0 mm', amp: 24 }, { size: '2.6 mm', amp: 33 },
+          { size: '5.5 mm²', amp: 34 }, { size: '8 mm²', amp: 42 }, { size: '14 mm²', amp: 61 },
+          { size: '22 mm²', amp: 80 }, { size: '38 mm²', amp: 113 }, { size: '60 mm²', amp: 152 }, { size: '100 mm²', amp: 208 }
+        ]}}},
+        air: { label: 'がいし引き・盤内単条（基準30℃）', configs: { '1w': { label: '単条露出', rows: [
+          { size: '1.6 mm', amp: 27 }, { size: '2.0 mm', amp: 35 }, { size: '2.6 mm', amp: 48 },
+          { size: '5.5 mm²', amp: 49 }, { size: '8 mm²', amp: 61 }, { size: '14 mm²', amp: 88 },
+          { size: '22 mm²', amp: 115 }, { size: '38 mm²', amp: 162 }, { size: '60 mm²', amp: 217 }, { size: '100 mm²', amp: 298 }
+        ]}}}
+      }},
+      hiv: { allowTemp: 75, baseTemp: 30, methods: {
+        conduit: { label: '電線管内（3本以下・基準30℃）', configs: { '3w': { label: '管内3本以下', rows: [
+          { size: '1.6 mm', amp: 23 }, { size: '2.0 mm', amp: 29 }, { size: '5.5 mm²', amp: 41 },
+          { size: '8 mm²', amp: 51 }, { size: '14 mm²', amp: 73 }, { size: '22 mm²', amp: 96 },
+          { size: '38 mm²', amp: 136 }, { size: '60 mm²', amp: 183 }, { size: '100 mm²', amp: 250 }
+        ]}}}
+      }},
+      vv: { allowTemp: 60, baseTemp: 30, methods: {
+        air: { label: '気中・露出・ラック（基準30℃）', configs: {
+          '3c': { label: '3心（VVR）', rows: [
+            { size: '5.5 mm²', amp: 35 }, { size: '8 mm²', amp: 44 }, { size: '14 mm²', amp: 63 },
+            { size: '22 mm²', amp: 83 }, { size: '38 mm²', amp: 117 }, { size: '60 mm²', amp: 157 }, { size: '100 mm²', amp: 215 }
+          ]},
+          '2c': { label: '2心（VVR）', rows: [
+            { size: '5.5 mm²', amp: 41 }, { size: '8 mm²', amp: 51 }, { size: '14 mm²', amp: 73 },
+            { size: '22 mm²', amp: 96 }, { size: '38 mm²', amp: 136 }, { size: '60 mm²', amp: 182 }, { size: '100 mm²', amp: 249 }
+          ]}
+        }}
+      }},
+      vvf: { allowTemp: 60, baseTemp: 30, methods: {
+        air: { label: '露出・隠ぺい（基準30℃）', configs: {
+          '2c': { label: '2心（VVF）', rows: [{ size: '1.6 mm', amp: 18 }, { size: '2.0 mm', amp: 23 }, { size: '2.6 mm', amp: 32 }] },
+          '3c': { label: '3心（VVF）', rows: [{ size: '1.6 mm', amp: 15 }, { size: '2.0 mm', amp: 20 }, { size: '2.6 mm', amp: 27 }] }
+        }}
+      }},
+      eef: { allowTemp: 75, baseTemp: 30, methods: {
+        air: { label: '露出・隠ぺい（基準30℃）', configs: {
+          '2c': { label: '2心（EM-EEF/F）', rows: [{ size: '1.6 mm', amp: 22 }, { size: '2.0 mm', amp: 28 }, { size: '2.6 mm', amp: 39 }] },
+          '3c': { label: '3心（EM-EEF/F）', rows: [{ size: '1.6 mm', amp: 18 }, { size: '2.0 mm', amp: 24 }, { size: '2.6 mm', amp: 33 }] }
+        }}
+      }},
+      ctrl_cvv: { allowTemp: 60, baseTemp: 30, methods: {
+        air: { label: '制御盤・ダクト内（基準30℃）', configs: {
+          '2c': { label: '2〜3心', rows: [{ size: '1.25 mm²', amp: 15 }, { size: '2.0 mm²', amp: 19 }, { size: '3.5 mm²', amp: 27 }, { size: '5.5 mm²', amp: 35 }] },
+          'multi': { label: '4〜10心', rows: [{ size: '1.25 mm²', amp: 11 }, { size: '2.0 mm²', amp: 14 }, { size: '3.5 mm²', amp: 20 }, { size: '5.5 mm²', amp: 26 }] }
+        }}
+      }},
+      ctrl_cee: { allowTemp: 75, baseTemp: 30, methods: {
+        air: { label: '制御盤・ダクト内（基準30℃）', configs: {
+          '2c': { label: '2〜3心', rows: [{ size: '1.25 mm²', amp: 18 }, { size: '2.0 mm²', amp: 23 }, { size: '3.5 mm²', amp: 33 }, { size: '5.5 mm²', amp: 42 }] }
+        }}
+      }},
+      ctrl_ccv: { allowTemp: 90, baseTemp: 40, methods: {
+        air: { label: '制御盤・ダクト内（基準40℃）', configs: {
+          '2c': { label: '2〜3心', rows: [{ size: '1.25 mm²', amp: 18 }, { size: '2.0 mm²', amp: 23 }, { size: '3.5 mm²', amp: 33 }, { size: '5.5 mm²', amp: 43 }] }
+        }}
+      }}
+    };
+
+    function showPanel(panel) {
+      const map = { hub: 'techDocsHubPanel', lifespan: 'techDocLifespanPanel', cableAmp: 'techDocCableAmpPanel', pcb: 'techDocPcbPanel' };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = k === panel ? 'flex' : 'none';
+      });
+      if (panel === 'lifespan') { renderLifespanList(); renderJemaPdfArea(); }
+      else if (panel === 'cableAmp') { initCableAmpSelectors(); renderCableAmpPdfArea(); }
+      else if (panel === 'pcb') { calcPcbJudge(); renderPcbPdfArea(); }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function renderLifespanList() {
+      const listEl = document.getElementById('tdLifespanList');
+      if (!listEl) return;
+      const q = (document.getElementById('tdLifespanSearch')?.value || '').trim().toLowerCase();
+      const cat = document.getElementById('tdLifespanCat')?.value || 'all';
+      const mfgYear = Number(document.getElementById('tdMfgYearInput')?.value) || 0;
+      const curYear = new Date().getFullYear();
+      const elapsed = mfgYear >= 1950 && mfgYear <= curYear ? curYear - mfgYear : null;
+      const badge = document.getElementById('tdMfgElapsedBadge');
+      if (badge) {
+        badge.className = 'status-pill ' + (elapsed !== null ? 'ready' : 'empty');
+        badge.textContent = elapsed !== null ? `経過 ${elapsed}年（${mfgYear}年製）` : '未入力';
+      }
+      const items = LIFESPAN_DATA.filter(it => (cat === 'all' || it.cat === cat) && (!q || (it.name + ' ' + it.alias + ' ' + it.note).toLowerCase().includes(q)));
+      if (!items.length) {
+        listEl.innerHTML = `<div class="notes-box" style="text-align:center;">該当する機器が見つかりません。</div>`;
+        return;
+      }
+      listEl.innerHTML = items.map(it => {
+        let cls = '', tag = '';
+        if (elapsed !== null) {
+          if (elapsed >= it.max) { cls = 'status-over'; tag = `<span class="status-pill" style="background:rgba(239,68,68,0.25); color:#fca5a5;">⚠️ 超過（${elapsed}年）</span>`; }
+          else if (elapsed >= it.min - 2) { cls = 'status-near'; tag = `<span class="status-pill" style="background:rgba(245,158,11,0.25); color:#fcd34d;">⏳ 接近（${elapsed}年）</span>`; }
+          else { cls = 'status-ok'; tag = `<span class="status-pill ready">✅ 推奨内（${elapsed}年）</span>`; }
+        }
+        return `
+          <div class="techdoc-item-card ${cls}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+              <div style="font-size:14px; font-weight:800;">${escapeHtml(it.name)}</div>
+              <div style="display:flex; gap:6px; align-items:center;">${tag}<span class="techdoc-years-badge">${escapeHtml(it.years)}</span></div>
+            </div>
+            <div class="techdoc-meta-grid">
+              <div class="techdoc-meta-box"><div class="techdoc-meta-label">判定基準・根拠</div><div>${escapeHtml(it.note)}</div></div>
+              <div class="techdoc-meta-box"><div class="techdoc-meta-label">主な点検・交換部品</div><div>${escapeHtml(it.parts)}</div></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function initCableAmpSelectors() {
+      const entry = CABLE_AMP_DB[document.getElementById('caTypeSelect')?.value || 'hv_cv'] || CABLE_AMP_DB.hv_cv;
+      const mSel = document.getElementById('caMethodSelect');
+      const prev = mSel.value;
+      mSel.innerHTML = Object.entries(entry.methods).map(([k, m]) => `<option value="${k}">${escapeHtml(m.label)}</option>`).join('');
+      if (entry.methods[prev]) mSel.value = prev;
+      updateCableAmpConfigs();
+    }
+
+    function updateCableAmpConfigs() {
+      const entry = CABLE_AMP_DB[document.getElementById('caTypeSelect')?.value || 'hv_cv'] || CABLE_AMP_DB.hv_cv;
+      const method = entry.methods[document.getElementById('caMethodSelect')?.value] || Object.values(entry.methods)[0];
+      const cSel = document.getElementById('caConfigSelect');
+      const prev = cSel.value;
+      cSel.innerHTML = Object.entries(method.configs).map(([k, c]) => `<option value="${k}">${escapeHtml(c.label)}</option>`).join('');
+      if (method.configs[prev]) cSel.value = prev;
+      const tInp = document.getElementById('caAmbientTemp');
+      if (tInp && !tInp.dataset.userEdited) tInp.value = method.baseTemp || entry.baseTemp;
+      updateCableAmpSizes();
+    }
+
+    function updateCableAmpSizes() {
+      const entry = CABLE_AMP_DB[document.getElementById('caTypeSelect')?.value || 'hv_cv'] || CABLE_AMP_DB.hv_cv;
+      const method = entry.methods[document.getElementById('caMethodSelect')?.value] || Object.values(entry.methods)[0];
+      const cfg = method.configs[document.getElementById('caConfigSelect')?.value] || Object.values(method.configs)[0];
+      const sSel = document.getElementById('caSizeSelect');
+      const prev = sSel.selectedIndex >= 0 ? sSel.selectedIndex : 0;
+      sSel.innerHTML = cfg.rows.map((r, i) => `<option value="${i}">${escapeHtml(r.size)}（基準 ${r.amp}A）</option>`).join('');
+      sSel.selectedIndex = Math.min(prev, cfg.rows.length - 1);
+      calcCableAmpacity();
+    }
+
+    function calcCableAmpacity() {
+      const entry = CABLE_AMP_DB[document.getElementById('caTypeSelect')?.value || 'hv_cv'] || CABLE_AMP_DB.hv_cv;
+      const method = entry.methods[document.getElementById('caMethodSelect')?.value] || Object.values(entry.methods)[0];
+      const cfg = method.configs[document.getElementById('caConfigSelect')?.value] || Object.values(method.configs)[0];
+      const baseTemp = method.baseTemp || entry.baseTemp;
+      const allowTemp = entry.allowTemp;
+      const ambTemp = Number(document.getElementById('caAmbientTemp')?.value) || baseTemp;
+      const multiMult = parseFloat(document.getElementById('caMultiFactor')?.value || '1.00') || 1.0;
+      const targetAmp = Number(document.getElementById('caTargetAmpInput')?.value) || 0;
+      document.getElementById('caBaseTempHint').textContent = `(基準 ${baseTemp}℃ / 許容 ${allowTemp}℃)`;
+      const tempMult = ambTemp >= allowTemp ? 0 : Math.sqrt((allowTemp - ambTemp) / (allowTemp - baseTemp));
+      const totalMult = tempMult * multiMult;
+      const selIdx = Number(document.getElementById('caSizeSelect')?.value) || 0;
+      const curRow = cfg.rows[selIdx] || cfg.rows[0];
+      const corrected = Math.floor(curRow.amp * totalMult * 10) / 10;
+      const minMatch = targetAmp > 0 ? cfg.rows.find(r => Math.floor(r.amp * totalMult * 10) / 10 >= targetAmp) : null;
+      const isShort = targetAmp > 0 && corrected < targetAmp;
+
+      document.getElementById('caResultBox').innerHTML = `
+        <div class="fuse-result-box ${isShort ? 'danger' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:12px; font-weight:800; color:var(--text-sub);">${escapeHtml(curRow.size)} 補正後許容電流</span>
+            <span class="status-pill ${isShort ? 'empty' : 'ready'}">総合 ×${totalMult.toFixed(3)}（温度 ×${tempMult.toFixed(3)} / 多条 ×${multiMult.toFixed(2)}）</span>
+          </div>
+          <div class="fuse-result-main">${corrected.toFixed(1)} A <span style="font-size:13px; color:var(--text-sub);">（表基準 ${curRow.amp} A）</span></div>
+          ${targetAmp > 0 ? `<div style="font-size:12px; font-weight:700; color:${isShort ? '#fca5a5' : '#6ee7b7'};">負荷 ${targetAmp}A 判定：${isShort ? '⚠️ 不足' : '✅ 適合'}${minMatch ? ` ／ 最小適合：<strong>${escapeHtml(minMatch.size)}</strong>` : ' ／ 最大サイズ超過'}</div>` : ''}
+        </div>`;
+
+      document.getElementById('caTableCondBadge').textContent = `周囲${ambTemp}℃ / ×${multiMult.toFixed(2)}`;
+      document.getElementById('caFullTableBody').innerHTML = cfg.rows.map((r, i) => {
+        const cv = Math.floor(r.amp * totalMult * 10) / 10;
+        const ok = targetAmp > 0 ? cv >= targetAmp : false;
+        return `<tr style="cursor:pointer; ${i === selIdx ? 'background:rgba(56,189,248,0.16);' : ''}" onclick="document.getElementById('caSizeSelect').value='${i}'; calcCableAmpacity();">
+          <td><strong>${escapeHtml(r.size)}</strong></td><td>${r.amp} A</td>
+          <td><strong style="color:${targetAmp > 0 ? (ok ? '#6ee7b7' : '#fca5a5') : '#7dd3fc'};">${cv.toFixed(1)} A</strong></td>
+          <td>${targetAmp > 0 ? (ok ? '✅ 適合' : '不足') : (i === selIdx ? '選択中' : '-')}</td></tr>`;
+      }).join('');
+    }
+
+    function calcPcbJudge() {
+      const cat = document.getElementById('pcbEquipCategory')?.value || 'tr_oil';
+      const maker = document.getElementById('pcbMakerSelect')?.value || 'general';
+      const year = Number(document.getElementById('pcbMfgYear')?.value) || 1992;
+      const oilChange = document.getElementById('pcbOilChangeSelect')?.value || 'none';
+      document.getElementById('pcbOilChangeGroup').style.display = cat === 'tr_oil' ? 'flex' : 'none';
+      const highWarn = year <= 1972 ? '<div style="color:#fca5a5; font-weight:800; margin-top:4px;">🚨 1972年（昭和47年）以前製造：高濃度PCBの可能性あり！</div>' : '';
+
+      if (cat === 'tr_oil') {
+        const cutoff = maker === 'fuji' ? 1994 : 1993;
+        const need = year <= cutoff || oilChange === 'yes_or_unknown';
+        document.getElementById('pcbJudgeResultBox').innerHTML = `
+          <div class="fuse-result-box ${need ? 'danger' : ''}">
+            <div class="fuse-result-main">${need ? '⚠️ 採油分析（PCB濃度測定）が必要' : '✅ 原則 汚染可能性なし（分析不要）'}</div>
+            <div style="font-size:12px; color:var(--text-sub);">${year <= cutoff ? '基準年以前製造のため低濃度PCB汚染の可能性があります。' : oilChange === 'yes_or_unknown' ? '絶縁油交換・継ぎ足し歴あり/不明のため確認が必要です。' : '基準年より新しい製造で油交換歴もありません。'}${highWarn}</div>
+          </div>`;
+        return;
+      }
+      let need = year <= 1990;
+      let reason = '一般メーカーの封じ切り機器は平成2年（1990年）以前製造が汚染対象です。';
+      if (maker === 'nichicon' && year <= 2004) { need = true; reason = 'ニチコン製コンデンサは平成3年〜平成16年3月頃製造分にも汚染報告があります。'; }
+      else if (maker === 'toshiba' && year >= 1991) { need = true; reason = '東芝製高圧コンデンサは平成3年以降にも一部汚染可能性があります。'; }
+      document.getElementById('pcbJudgeResultBox').innerHTML = `
+        <div class="fuse-result-box ${need ? 'warn' : ''}">
+          <div class="fuse-result-main">${need ? '⚠️ 汚染の疑いあり（使用中は穿孔・採油不可）' : '✅ 原則 汚染可能性なし'}</div>
+          <div style="font-size:12px; color:var(--text-sub);">・${reason}${need ? '<br>・使用中は穴を開けず「汚染の疑いあり」で記録し、廃止後に分析またはみなし処分（要届出）を行ってください。' : ''}${highWarn}</div>
+        </div>`;
+    }
+
+    function renderJemaPdfArea() {
+      const has = Boolean(jemaPdfData?.dataUrl);
+      document.getElementById('jemaPdfStatusBadge').className = 'status-pill ' + (has ? 'ready' : 'empty');
+      document.getElementById('jemaPdfStatusBadge').textContent = has ? '添付済' : 'JEMA公式リンク';
+      document.getElementById('jemaPdfActionArea').innerHTML = `
+        ${has ? `<a href="${jemaPdfData.dataUrl}" download="${escapeHtml(jemaPdfData.name || 'DS5216.pdf')}" class="pdf-open-btn">📄 添付済JEMA資料を開く（${escapeHtml(jemaPdfData.name)}）</a>` : ''}
+        <a href="${escapeHtml(DEFAULT_JEMA_URL)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="width:100%;">🌐 JEMA 公開資料ページを開く</a>
+        <div style="display:grid; grid-template-columns:${has ? '1fr auto' : '1fr'}; gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('jemaPdfFileInput').click()">📎 JEMA資料 PDFを添付</button>
+          ${has ? `<button type="button" class="btn btn-danger btn-sm" onclick="jemaPdfData={name:'',dataUrl:'',url:DEFAULT_JEMA_URL}; saveDocs().then(renderJemaPdfArea);">解除</button>` : ''}
+        </div>`;
+    }
+
+    function renderCableAmpPdfArea() {
+      const has = Boolean(cableAmpPdfData?.dataUrl);
+      document.getElementById('cableAmpPdfStatusBadge').className = 'status-pill ' + (has ? 'ready' : 'empty');
+      document.getElementById('cableAmpPdfStatusBadge').textContent = has ? '添付済' : '未添付';
+      document.getElementById('cableAmpPdfActionArea').innerHTML = `
+        ${has ? `<a href="${cableAmpPdfData.dataUrl}" download="${escapeHtml(cableAmpPdfData.name || 'kyoyou.pdf')}" class="pdf-open-btn">📄 添付済許容電流表を開く（${escapeHtml(cableAmpPdfData.name)}）</a>` : ''}
+        <div style="display:grid; grid-template-columns:${has ? '1fr auto' : '1fr'}; gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('cableAmpPdfFileInput').click()">📎 許容電流表 PDFを添付</button>
+          ${has ? `<button type="button" class="btn btn-danger btn-sm" onclick="cableAmpPdfData={name:'',dataUrl:''}; saveDocs().then(renderCableAmpPdfArea);">解除</button>` : ''}
+        </div>`;
+    }
+
+    function renderPcbPdfArea() {
+      const has = Boolean(pcbPdfData?.dataUrl);
+      document.getElementById('pcbPdfStatusBadge').className = 'status-pill ' + (has ? 'ready' : 'empty');
+      document.getElementById('pcbPdfStatusBadge').textContent = has ? '添付済' : '環境省公式リンク';
+      document.getElementById('pcbPdfActionArea').innerHTML = `
+        ${has ? `<a href="${pcbPdfData.dataUrl}" download="${escapeHtml(pcbPdfData.name || 'pamphlet_2503.pdf')}" class="pdf-open-btn">📄 添付済PCBパンフレットを開く（${escapeHtml(pcbPdfData.name)}）</a>` : ''}
+        <a href="${escapeHtml(DEFAULT_PCB_URL)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="width:100%;">🌐 環境省 改正PCB特措法 報道発表ページを開く</a>
+        <div style="display:grid; grid-template-columns:${has ? '1fr auto' : '1fr'}; gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('pcbPdfFileInput').click()">📎 PCBパンフ PDFを添付</button>
+          ${has ? `<button type="button" class="btn btn-danger btn-sm" onclick="pcbPdfData={name:'',dataUrl:'',url:DEFAULT_PCB_URL}; saveDocs().then(renderPcbPdfArea);">解除</button>` : ''}
+        </div>`;
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadDocs();
+      document.getElementById('openTechDocLifespanBtn').addEventListener('click', () => showPanel('lifespan'));
+      document.getElementById('openTechDocCableAmpBtn').addEventListener('click', () => showPanel('cableAmp'));
+      document.getElementById('openTechDocPcbBtn').addEventListener('click', () => showPanel('pcb'));
+      document.getElementById('backToTechDocsHubBtn').addEventListener('click', () => showPanel('hub'));
+      document.getElementById('backToTechDocsHubFromCableBtn').addEventListener('click', () => showPanel('hub'));
+      document.getElementById('backToTechDocsHubFromPcbBtn').addEventListener('click', () => showPanel('hub'));
+      document.getElementById('bottomHubBtn').addEventListener('click', () => showPanel('hub'));
+
+      document.getElementById('tdLifespanSearch').addEventListener('input', renderLifespanList);
+      document.getElementById('tdLifespanCat').addEventListener('change', renderLifespanList);
+      document.getElementById('tdMfgYearInput').addEventListener('input', renderLifespanList);
+      document.getElementById('tdMfgClearBtn').addEventListener('click', () => { document.getElementById('tdMfgYearInput').value = ''; renderLifespanList(); });
+
+      document.getElementById('caTypeSelect').addEventListener('change', () => { delete document.getElementById('caAmbientTemp').dataset.userEdited; initCableAmpSelectors(); });
+      document.getElementById('caMethodSelect').addEventListener('change', () => { delete document.getElementById('caAmbientTemp').dataset.userEdited; updateCableAmpConfigs(); });
+      document.getElementById('caConfigSelect').addEventListener('change', updateCableAmpSizes);
+      document.getElementById('caSizeSelect').addEventListener('change', calcCableAmpacity);
+      document.getElementById('caTargetAmpInput').addEventListener('input', calcCableAmpacity);
+      document.getElementById('caAmbientTemp').addEventListener('input', (e) => { e.target.dataset.userEdited = '1'; calcCableAmpacity(); });
+      document.getElementById('caMultiFactor').addEventListener('change', calcCableAmpacity);
+
+      ['pcbEquipCategory', 'pcbMakerSelect', 'pcbMfgYear', 'pcbOilChangeSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', calcPcbJudge);
+        el.addEventListener('change', calcPcbJudge);
+      });
+
+      document.querySelectorAll('.fuse-quick-chips').forEach(g => {
+        const targetId = g.dataset.targetInput;
+        g.querySelectorAll('.fuse-quick-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            const inp = document.getElementById(targetId);
+            if (!inp) return;
+            inp.value = chip.dataset.val;
+            if (targetId === 'caAmbientTemp') inp.dataset.userEdited = '1';
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+          });
+        });
+      });
+
+      document.getElementById('jemaPdfFileInput').addEventListener('change', async (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        jemaPdfData = { name: f.name, dataUrl: await readFileAsDataUrl(f), url: DEFAULT_JEMA_URL };
+        await saveDocs(); renderJemaPdfArea(); showToast('📎 JEMA資料PDFを添付しました'); e.target.value = '';
+      });
+      document.getElementById('cableAmpPdfFileInput').addEventListener('change', async (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        cableAmpPdfData = { name: f.name, dataUrl: await readFileAsDataUrl(f) };
+        await saveDocs(); renderCableAmpPdfArea(); showToast('📎 許容電流PDFを添付しました'); e.target.value = '';
+      });
+      document.getElementById('pcbPdfFileInput').addEventListener('change', async (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        pcbPdfData = { name: f.name, dataUrl: await readFileAsDataUrl(f), url: DEFAULT_PCB_URL };
+        await saveDocs(); renderPcbPdfArea(); showToast('📎 PCBパンフレットPDFを添付しました'); e.target.value = '';
+      });
+    });
+  </script>
+</body>
+</html>

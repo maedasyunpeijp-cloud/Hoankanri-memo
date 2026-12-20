@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>各種計算 | 保安管理メモ</title>
+  <style>
+    :root {
+      --bg-body: #0b1120;
+      --bg-card: #111827;
+      --bg-surface: #1e293b;
+      --bg-surface-hover: #273449;
+      --border: #334155;
+      --border-soft: #1f2937;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-bg: #0284c7;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(11, 17, 32, 0.94); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top)) 14px 12px;
+    }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-size: 16px; font-weight: 800; margin: 0; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .back-home-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg-surface);
+      color: var(--text-main); font-size: 12px; font-weight: 700;
+      cursor: pointer; text-decoration: none; flex-shrink: 0;
+    }
+    .app-main {
+      max-width: 720px; margin: 0 auto;
+      padding: 14px 14px 96px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .home-hero {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.22), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-lg); padding: 14px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .home-hero-title { font-size: 16px; font-weight: 800; }
+    .home-hero-sub { font-size: 12px; color: var(--text-sub); }
+    .main-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 14px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .diagram-block {
+      background: rgba(30, 41, 59, 0.45); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 12px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .section-label-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .section-title { font-size: 13px; font-weight: 800; }
+    .status-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .status-pill.ready { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .status-pill.empty { background: rgba(148, 163, 184, 0.14); color: var(--text-muted); border: 1px solid rgba(148, 163, 184, 0.25); }
+    .sim-scenario-card {
+      text-align: left; background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 13px; display: flex; flex-direction: column; gap: 6px;
+      cursor: pointer; transition: all 0.15s ease; width: 100%;
+    }
+    .sim-scenario-card:hover { border-color: var(--accent); background: #162032; }
+    .fuse-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 5px;
+    }
+    .fuse-tab-btn {
+      padding: 9px 6px; border-radius: var(--radius-sm); border: none;
+      background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .fuse-tab-btn.active { background: var(--accent-bg); color: #ffffff; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-label { font-size: 12px; font-weight: 700; color: var(--text-sub); }
+    .form-input, .form-select {
+      width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg-body);
+      color: var(--text-main); font-size: 14px; font-family: inherit; outline: none;
+    }
+    .fuse-quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .fuse-quick-chip {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-surface); color: var(--text-sub); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .fuse-result-box {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: var(--radius-md); padding: 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .fuse-result-box.warn {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(15, 23, 42, 0.92));
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+    .fuse-result-box.danger {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(15, 23, 42, 0.94));
+      border-color: rgba(239, 68, 68, 0.65);
+    }
+    .fuse-result-main { font-size: 22px; font-weight: 900; color: #6ee7b7; line-height: 1.2; }
+    .fuse-result-box.warn .fuse-result-main { color: #fcd34d; }
+    .fuse-result-box.danger .fuse-result-main { color: #fca5a5; }
+    .fuse-spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .fuse-spec-item {
+      background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm); padding: 8px 10px; font-size: 12px;
+    }
+    .fuse-spec-label { color: var(--text-muted); font-size: 11px; margin-bottom: 2px; }
+    .fuse-spec-val { color: var(--text-main); font-weight: 800; font-size: 13px; }
+    .fuse-note-list { margin: 0; padding-left: 18px; font-size: 12px; color: var(--text-sub); display: flex; flex-direction: column; gap: 4px; }
+    .fuse-mini-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .fuse-mini-table th, .fuse-mini-table td { border: 1px solid var(--border); padding: 7px 8px; text-align: center; }
+    .fuse-mini-table th { background: rgba(30, 41, 59, 0.75); color: var(--accent); font-weight: 800; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid transparent;
+      font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap;
+    }
+    .btn-sm { padding: 8px 11px; font-size: 12px; }
+    .btn-primary { background: var(--accent-bg); color: #ffffff; }
+    .btn-secondary { background: var(--bg-surface); color: var(--text-main); border-color: var(--border); }
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
+      background: rgba(11, 17, 32, 0.95); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    }
+    .bottom-bar-inner { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .toast {
+      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%) translateY(20px);
+      z-index: 95; background: #0f172a; color: #f8fafc; border: 1px solid var(--accent);
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 480px) { .form-row-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="index.html" class="back-home-btn">← メニュー</a>
+      <div>
+        <h1 class="brand-title">🧮 各種計算</h1>
+        <div class="brand-sub">calculation.html（完全オフライン対応・独立版）</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ハブ画面 -->
+    <div id="calcHubPanel" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="home-hero">
+        <div class="home-hero-title">🧮 各種計算</div>
+        <div class="home-hero-sub">現場試験・機器選定に使う計算ツール集（試験環境）</div>
+      </div>
+
+      <button type="button" class="sim-scenario-card" id="openCalcDielectricBtn">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:15px; font-weight:800; color:#fde047;">⚡ 絶縁耐力充電電流(試験環境)</span>
+          <span class="status-pill ready">▶ 開く</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-sub);">Ic=ωCV計算・耐圧トランス＆DRリアクトル適正判定</div>
+      </button>
+
+      <button type="button" class="sim-scenario-card" id="openCalcFuseBtn">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:15px; font-weight:800; color:#fb923c;">🔥 高圧限流ヒューズ選定(試験環境)</span>
+          <span class="status-pill ready">▶ 開く</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-sub);">変圧器・コンデンサ・電動機の定格逆引き（三菱 CL / CLS / PL）</div>
+      </button>
+
+      <button type="button" class="sim-scenario-card" id="openCalcOcrBtn">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:15px; font-weight:800; color:#f472b6;">🎯 OCR整定(試験環境)・試験電流</span>
+          <span class="status-pill ready">▶ 開く</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-sub);">設備容量からのタップ逆引き＆MOC-A3試験表</div>
+      </button>
+    </div>
+
+    <!-- ① 絶縁耐力充電電流パネル -->
+    <div id="dielectricPanel" style="display:none; flex-direction:column; gap:14px;">
+      <div class="home-hero">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div>
+            <div class="home-hero-title">⚡ 絶縁耐力充電電流(試験環境)</div>
+            <div class="home-hero-sub">AC 10,350V（6.6kV電路）印加時の充電電流とムサシインテック R / DR シリーズ適正判定</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm back-to-hub-btn">← 各種計算一覧へ</button>
+        </div>
+      </div>
+
+      <section class="main-card">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="dlFreq">電源周波数 (Hz)</label>
+            <select id="dlFreq" class="form-select">
+              <option value="60" selected>60 Hz（西日本）</option>
+              <option value="50">50 Hz（東日本）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="dlOwnedTr">使用予定の耐圧トランス</label>
+            <select id="dlOwnedTr" class="form-select">
+              <option value="R-1115K">R-1115K (11kV / 1.5kVA / 136mA)</option>
+              <option value="R-1220K" selected>R-1220K (12kV / 2.0kVA / 167mA)</option>
+              <option value="R-1230H">R-1230H (12kV / 3.0kVA / 250mA)</option>
+              <option value="R-1250H">R-1250H (12kV / 5.0kVA / 417mA)</option>
+              <option value="R-2520KD">R-2520KD (25kV / 2.0kVA / 80mA)</option>
+              <option value="R-2530KD">R-2530KD (25kV / 3.0kVA / 120mA)</option>
+              <option value="R-2550KD">R-2550KD (25kV / 5.0kVA / 200mA)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="dlCableSize">6.6kV CVT / CV ケーブルサイズ</label>
+            <select id="dlCableSize" class="form-select">
+              <option value="0.63">22 mm²（約 0.63 μF/km）</option>
+              <option value="0.75">38 mm²（約 0.75 μF/km）</option>
+              <option value="0.96" selected>60 mm²（約 0.96 μF/km）</option>
+              <option value="1.20">100 mm²（約 1.20 μF/km）</option>
+              <option value="1.41">150 mm²（約 1.41 μF/km）</option>
+              <option value="1.59">200 mm²（約 1.59 μF/km）</option>
+              <option value="1.77">250 mm²（約 1.77 μF/km）</option>
+              <option value="1.98">325 mm²（約 1.98 μF/km）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="dlCableLength">ケーブル亘長 (m)</label>
+            <input type="number" id="dlCableLength" class="form-input" value="50" min="0" step="10">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="dlExtraCapUf">その他機器・変圧器・母線の対地静電容量加算 (μF) ※任意</label>
+          <input type="number" id="dlExtraCapUf" class="form-input" value="0.00" min="0" step="0.01">
+        </div>
+
+        <div class="diagram-block">
+          <div class="section-label-bar">
+            <span class="section-title" style="color:#7dd3fc;">🧲 並列補償リアクトル（ムサシインテック DRシリーズ）</span>
+            <span style="font-size:11px; color:var(--text-muted);">Itr = |Ic − IL|</span>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="dlReactorModel">使用リアクトル機種</label>
+              <select id="dlReactorModel" class="form-select">
+                <option value="none" selected>なし（未使用 / 0 mA）</option>
+                <option value="DR-1115MH">DR-1115MH / 1215MH（50Hz: 128mA / 60Hz: 107mA）</option>
+                <option value="DR-1220MH">DR-1220MH（50Hz: 165mA / 60Hz: 138mA）</option>
+                <option value="DR-1230MH">DR-1230MH（50Hz: 253mA / 60Hz: 211mA）</option>
+                <option value="DR-1250MH">DR-1250MH（50Hz: 412mA / 60Hz: 343mA）</option>
+                <option value="DR-2520MH">DR-2520MH [25kV]（50Hz: 80mA / 60Hz: 67mA）</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="dlReactorCount">並列接続台数 (台)</label>
+              <input type="number" id="dlReactorCount" class="form-input" value="0" min="0" max="10" step="1">
+              <div class="fuse-quick-chips" data-target-input="dlReactorCount">
+                <button type="button" class="fuse-quick-chip" data-val="0">0台</button>
+                <button type="button" class="fuse-quick-chip" data-val="1">1台</button>
+                <button type="button" class="fuse-quick-chip" data-val="2">2台</button>
+                <button type="button" class="fuse-quick-chip" data-val="3">3台</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="dielectricResult"></div>
+      </section>
+    </div>
+
+    <!-- ② 高圧限流ヒューズ選定パネル -->
+    <div id="fusePanel" style="display:none; flex-direction:column; gap:14px;">
+      <div class="home-hero">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div>
+            <div class="home-hero-title">🔥 高圧限流ヒューズ選定(試験環境)</div>
+            <div class="home-hero-sub">三菱電機 CL / CLS / PL形（カタログ K-K06-6-C1034-U 表10-5 優先）</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm back-to-hub-btn">← 各種計算一覧へ</button>
+        </div>
+      </div>
+
+      <div class="fuse-tabs">
+        <button type="button" class="fuse-tab-btn active" data-fuse-tab="tr">⚡ 変圧器用</button>
+        <button type="button" class="fuse-tab-btn" data-fuse-tab="sc">🔋 コンデンサ</button>
+        <button type="button" class="fuse-tab-btn" data-fuse-tab="other">⚙️ 電動機・他</button>
+      </div>
+
+      <!-- 変圧器用タブ -->
+      <section id="fuseTabTr" class="main-card">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="fuseTrVolt">回路電圧 (kV)</label>
+            <select id="fuseTrVolt" class="form-select">
+              <option value="6.6" selected>6.6 kV（定格 7.2kV）</option>
+              <option value="3.3">3.3 kV（定格 3.6kV）</option>
+              <option value="11">11 kV</option>
+              <option value="22">22 kV</option>
+              <option value="33">33 kV</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fuseTrMode">変圧器構成</label>
+            <select id="fuseTrMode" class="form-select">
+              <option value="3p" selected>三相変圧器（単体）</option>
+              <option value="1p">単相変圧器（単体）</option>
+              <option value="mix">三相＋単相 一括保護</option>
+            </select>
+          </div>
+        </div>
+        <div id="fuseTr3pGroup" class="form-group">
+          <label class="form-label" for="fuseTr3pKva">三相変圧器 定格容量 (kVA)</label>
+          <input type="number" id="fuseTr3pKva" class="form-input" value="100" min="0" step="5">
+          <div class="fuse-quick-chips" data-target-input="fuseTr3pKva">
+            <button type="button" class="fuse-quick-chip" data-val="50">50</button>
+            <button type="button" class="fuse-quick-chip" data-val="100">100</button>
+            <button type="button" class="fuse-quick-chip" data-val="200">200</button>
+            <button type="button" class="fuse-quick-chip" data-val="300">300</button>
+            <button type="button" class="fuse-quick-chip" data-val="500">500</button>
+          </div>
+        </div>
+        <div id="fuseTr1pGroup" class="form-group" style="display:none;">
+          <label class="form-label" for="fuseTr1pKva">単相変圧器 定格容量 (kVA)</label>
+          <input type="number" id="fuseTr1pKva" class="form-input" value="50" min="0" step="5">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fuseTrScKvar">負荷側に並列接続するコンデンサ容量 (kvar)</label>
+          <input type="number" id="fuseTrScKvar" class="form-input" value="0" min="0" step="5">
+        </div>
+        <div id="fuseTrResult"></div>
+      </section>
+
+      <!-- コンデンサ用タブ -->
+      <section id="fuseTabSc" class="main-card" style="display:none;">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="fuseScVolt">回路電圧 (kV)</label>
+            <select id="fuseScVolt" class="form-select">
+              <option value="6.6" selected>6.6 kV</option>
+              <option value="3.3">3.3 kV</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fuseScKvar">コンデンサ三相容量 (kvar)</label>
+            <input type="number" id="fuseScKvar" class="form-input" value="50" min="1" step="5">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="fuseScSr">直列リアクトル (SR)</label>
+            <select id="fuseScSr" class="form-select">
+              <option value="with_sr" selected>あり（6%以上）</option>
+              <option value="no_sr">なし</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fuseScFreq">開閉頻度</label>
+            <select id="fuseScFreq" class="form-select">
+              <option value="3000" selected>3,000回以下</option>
+              <option value="10000">3,000回超〜10,000回</option>
+            </select>
+          </div>
+        </div>
+        <div id="fuseScResult"></div>
+      </section>
+
+      <!-- 電動機・他タブ -->
+      <section id="fuseTabOther" class="main-card" style="display:none;">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="fuseMotorVolt">回路電圧 (kV)</label>
+            <select id="fuseMotorVolt" class="form-select">
+              <option value="6.6" selected>6.6 kV</option>
+              <option value="3.3">3.3 kV</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fuseMotorKw">電動機出力 (kW)</label>
+            <input type="number" id="fuseMotorKw" class="form-input" value="160" min="1" step="10">
+          </div>
+        </div>
+        <div id="fuseMotorResult"></div>
+      </section>
+    </div>
+
+    <!-- ③ OCR整定(試験環境)・試験電流パネル -->
+    <div id="ocrPanel" style="display:none; flex-direction:column; gap:14px;">
+      <div class="home-hero">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div>
+            <div class="home-hero-title">🎯 OCR整定(試験環境)・試験電流 計算</div>
+            <div class="home-hero-sub">三菱 MELPRO-A MOC-A3V / MOC-A3T 準拠</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm back-to-hub-btn">← 各種計算一覧へ</button>
+        </div>
+      </div>
+
+      <div class="fuse-tabs" style="grid-template-columns:1fr 1fr;">
+        <button type="button" class="fuse-tab-btn active" data-ocr-tab="setting">📐 整定タップ逆引き</button>
+        <button type="button" class="fuse-tab-btn" data-ocr-tab="test">🧪 MOC-A3 試験表</button>
+      </div>
+
+      <!-- 整定タップ逆引きタブ -->
+      <section id="ocrTabSetting" class="main-card">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="ocrVolt">受電電圧 (kV)</label>
+            <select id="ocrVolt" class="form-select">
+              <option value="6.6" selected>6.6 kV</option>
+              <option value="3.3">3.3 kV</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ocrCalcBase">計算基準</label>
+            <select id="ocrCalcBase" class="form-select">
+              <option value="kva" selected>変圧器設備容量 (kVA) 基準</option>
+              <option value="kw">契約電力 (kW) 基準</option>
+            </select>
+          </div>
+        </div>
+        <div id="ocrTrInputsGroup" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label" for="ocrTrLightRsKva">単相電灯 R-S (kVA)</label><input type="number" id="ocrTrLightRsKva" class="form-input" value="50" min="0" step="5"></div>
+            <div class="form-group"><label class="form-label" for="ocrTrLightStKva">単相電灯 S-T (kVA)</label><input type="number" id="ocrTrLightStKva" class="form-input" value="0" min="0" step="5"></div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label" for="ocrTrLightTrKva">単相電灯 T-R (kVA)</label><input type="number" id="ocrTrLightTrKva" class="form-input" value="0" min="0" step="5"></div>
+            <div class="form-group"><label class="form-label" for="ocrTrPower200Kva">三相動力合計 (kVA)</label><input type="number" id="ocrTrPower200Kva" class="form-input" value="150" min="0" step="10"></div>
+          </div>
+        </div>
+        <div id="ocrKwInputsGroup" class="form-row-2" style="display:none;">
+          <div class="form-group"><label class="form-label" for="ocrCapVal">契約電力 (kW)</label><input type="number" id="ocrCapVal" class="form-input" value="150" min="1" step="5"></div>
+          <div class="form-group"><label class="form-label" for="ocrPfVal">想定力率 (%)</label><input type="number" id="ocrPfVal" class="form-input" value="90" min="50" max="100" step="5"></div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group"><label class="form-label" for="ocrCtPrimary">CT一次定格 (A) ※0で自動</label><input type="number" id="ocrCtPrimary" class="form-input" value="0" min="0" step="5"></div>
+          <div class="form-group">
+            <label class="form-label" for="ocrLimitMult">限時整定倍率</label>
+            <select id="ocrLimitMult" class="form-select">
+              <option value="1.1" selected>×1.1倍（標準）</option>
+              <option value="1.2">×1.2倍</option>
+              <option value="1.25">×1.25倍</option>
+              <option value="1.5">×1.5倍</option>
+            </select>
+          </div>
+        </div>
+        <div id="ocrSettingResult"></div>
+      </section>
+
+      <!-- MOC-A3 試験表タブ -->
+      <section id="ocrTabTest" class="main-card" style="display:none;">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="ocrTestTap">限時電流タップ (A)</label>
+            <select id="ocrTestTap" class="form-select">
+              <option value="3">3.0 A</option><option value="3.5">3.5 A</option>
+              <option value="4" selected>4.0 A</option><option value="4.5">4.5 A</option>
+              <option value="5">5.0 A</option><option value="6">6.0 A</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label" for="ocrTestLever">タイムレバー (D)</label><input type="number" id="ocrTestLever" class="form-input" value="1" min="0.5" max="10" step="0.5"></div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="ocrTestCurve">動作時間特性</label>
+            <select id="ocrTestCurve" class="form-select">
+              <option value="EI" selected>超反限時 (EI)</option><option value="VI">強反限時 (VI)</option>
+              <option value="NI">標準反限時 (NI)</option><option value="DT">定限時 (DT)</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label" for="ocrTestInst">瞬時電流整定 (A)</label><input type="number" id="ocrTestInst" class="form-input" value="40" min="10" max="100" step="5"></div>
+        </div>
+        <button type="button" id="ocrSetMgmtPointBtn" class="btn btn-secondary btn-sm">🎯 特性管理点（3.0A）をセット</button>
+        <div id="ocrTestResult"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 下部固定バー -->
+  <nav class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <a href="index.html" class="btn btn-secondary btn-sm">🏠 メインメニュー</a>
+      <button type="button" id="bottomCalcHubBtn" class="btn btn-primary btn-sm">🧮 各種計算一覧</button>
+    </div>
+  </nav>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // トースト通知表示
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // パネル切り替え処理
+    function showPanel(panel) {
+      const map = { hub: 'calcHubPanel', dielectric: 'dielectricPanel', fuse: 'fusePanel', ocr: 'ocrPanel' };
+      Object.entries(map).forEach(([k, id]) => { document.getElementById(id).style.display = k === panel ? 'flex' : 'none'; });
+      if (panel === 'dielectric') calcDielectric();
+      if (panel === 'fuse') { calcFuseTr(); calcFuseSc(); calcFuseMotor(); }
+      if (panel === 'ocr') { calcOcrSetting(); calcOcrTest(); }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // ① 絶縁耐力充電電流 計算ロジック
+    function calcDielectric() {
+      const freq = Number(document.getElementById('dlFreq').value) || 60;
+      const trModel = document.getElementById('dlOwnedTr').value || 'R-1220K';
+      const capPerKm = Number(document.getElementById('dlCableSize').value) || 0.96;
+      const lenM = Math.max(0, Number(document.getElementById('dlCableLength').value) || 0);
+      const extraUf = Math.max(0, Number(document.getElementById('dlExtraCapUf').value) || 0);
+      const rModel = document.getElementById('dlReactorModel').value || 'none';
+      const rCnt = Math.max(0, Math.floor(Number(document.getElementById('dlReactorCount').value) || 0));
+
+      const trMap = { 'R-1115K': 136, 'R-1220K': 167, 'R-1230H': 250, 'R-1250H': 417, 'R-2520KD': 80, 'R-2530KD': 120, 'R-2550KD': 200 };
+      const rMap = { 'none': [0, 0], 'DR-1115MH': [128, 107], 'DR-1220MH': [165, 138], 'DR-1230MH': [253, 211], 'DR-1250MH': [412, 343], 'DR-2520MH': [80, 67] };
+      const limitMa = trMap[trModel] || 167;
+      const compMa = (freq === 50 ? rMap[rModel][0] : rMap[rModel][1]) * rCnt;
+      const totalUf = capPerKm * (lenM / 1000) + extraUf;
+      const icMa = 2 * Math.PI * freq * (totalUf * 1e-6) * 10350 * 1000;
+      const netMa = Math.abs(icMa - compMa);
+      const isOk = netMa <= limitMa;
+
+      document.getElementById('dielectricResult').innerHTML = `
+        <div class="fuse-result-box ${!isOk ? 'danger' : compMa > icMa && compMa > 0 ? 'warn' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:12px; font-weight:800; color:var(--text-sub);">耐圧トランス負担電流 I<sub>tr</sub></span>
+            <span class="status-pill ${isOk ? 'ready' : 'empty'}">${isOk ? '✅ ' + trModel + ' で試験可能' : '⚠️ 容量超過・リアクトル必要'}</span>
+          </div>
+          <div class="fuse-result-main">${netMa.toFixed(1)} mA</div>
+          <div class="fuse-spec-grid">
+            <div class="fuse-spec-item"><div class="fuse-spec-label">線路充電電流 I<sub>c</sub></div><div class="fuse-spec-val">${icMa.toFixed(1)} mA</div></div>
+            <div class="fuse-spec-item"><div class="fuse-spec-label">リアクトル補償 I<sub>L</sub></div><div class="fuse-spec-val">−${compMa.toFixed(1)} mA</div></div>
+          </div>
+        </div>`;
+    }
+
+    // 三菱電機カタログ 表10-5 準拠（6.6kV 変圧器用限流ヒューズ選定テーブル）
+    const TABLE_10_5_66KV = {
+      '3p': [
+        { maxKva: 30,  label: 'G10（T5）A' },
+        { maxKva: 50,  label: 'G15（T10）A' },
+        { maxKva: 75,  label: 'G20（T15）A' },
+        { maxKva: 100, label: 'G30（T15）A' },
+        { maxKva: 150, label: 'G40（T20）A' },
+        { maxKva: 200, label: 'G50（T30）A' },
+        { maxKva: 300, label: 'G75（T40）A' },
+        { maxKva: 500, label: 'G100（T75）A' }
+      ],
+      '1p': [
+        { maxKva: 20,  label: 'G10（T5）A' },
+        { maxKva: 30,  label: 'G15（T10）A' },
+        { maxKva: 50,  label: 'G20（T15）A' },
+        { maxKva: 75,  label: 'G30（T20）A' },
+        { maxKva: 100, label: 'G40（T30）A' },
+        { maxKva: 150, label: 'G50（T40）A' },
+        { maxKva: 200, label: 'G75（T50）A' },
+        { maxKva: 300, label: 'G100（T75）A' }
+      ]
+    };
+
+    // ② 高圧限流ヒューズ選定（変圧器用）
+    function calcFuseTr() {
+      const volt = Number(document.getElementById('fuseTrVolt').value) || 6.6;
+      const mode = document.getElementById('fuseTrMode').value;
+      document.getElementById('fuseTr3pGroup').style.display = mode === '1p' ? 'none' : 'flex';
+      document.getElementById('fuseTr1pGroup').style.display = mode === '3p' ? 'none' : 'flex';
+      const kva = (mode === '1p' ? 0 : Number(document.getElementById('fuseTr3pKva').value) || 0) + (mode === '3p' ? 0 : Number(document.getElementById('fuseTr1pKva').value) || 0);
+      const sc = Number(document.getElementById('fuseTrScKvar').value) || 0;
+      const rated = mode === '1p' ? kva / volt : kva / (Math.sqrt(3) * volt);
+      const tot = rated + sc / (Math.sqrt(3) * volt);
+
+      // 表10-5 優先判定（6.6kV・単体・SC並列なし）
+      if (volt === 6.6 && (mode === '3p' || mode === '1p') && sc === 0 && kva > 0) {
+        const hit = TABLE_10_5_66KV[mode].find(row => kva <= row.maxKva);
+        if (hit) {
+          document.getElementById('fuseTrResult').innerHTML = `
+            <div class="fuse-result-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <span style="font-size:12px; font-weight:800; color:var(--text-sub);">推奨定格（表10-5 優先）</span>
+                <span class="status-pill ready">表10-5準拠</span>
+              </div>
+              <div class="fuse-result-main">${hit.label}</div>
+              <div style="font-size:12px; color:var(--text-sub);">一次定格：${rated.toFixed(2)}A ／ 区分：${mode === '3p' ? '三相' : '単相'} ${hit.maxKva}kVA以下</div>
+            </div>`;
+          return;
+        }
+      }
+
+      const rec = [1,2,3,5,10,15,20,30,40,50,60,75,100,150,200,250,300,400].find(r => r >= tot * 2.0);
+      document.getElementById('fuseTrResult').innerHTML = `
+        <div class="fuse-result-box ${rec ? '' : 'warn'}">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:12px; font-weight:800; color:var(--text-sub);">簡易計算結果（表10-5 対象外条件）</span>
+            <span class="status-pill empty">×2.0倍算出</span>
+          </div>
+          <div class="fuse-result-main">${rec ? `T${rec} A（または ${rec} A）` : '400A超（VCB保護推奨）'}</div>
+          <div style="font-size:12px; color:var(--text-sub);">一次定格：${rated.toFixed(2)}A ／ SC合成：${tot.toFixed(2)}A</div>
+        </div>`;
+    }
+
+    // ② 高圧限流ヒューズ選定（コンデンサ用）
+    function calcFuseSc() {
+      const volt = Number(document.getElementById('fuseScVolt').value) || 6.6;
+      const kvar = Number(document.getElementById('fuseScKvar').value) || 0;
+      const sr = document.getElementById('fuseScSr').value;
+      const freq = document.getElementById('fuseScFreq').value;
+      const ic = kvar / (Math.sqrt(3) * volt);
+      const mult = sr === 'with_sr' ? (freq === '10000' ? 2.2 : 1.8) : (freq === '10000' ? 2.8 : 2.3);
+      const rec = [5,10,15,20,30,40,50,60,75,100,150,200].find(r => r >= ic * mult);
+      document.getElementById('fuseScResult').innerHTML = `
+        <div class="fuse-result-box ${rec ? '' : 'warn'}">
+          <div class="fuse-result-main">${rec ? `C${rec} A（または ${rec} A）` : '200A超'}</div>
+          <div style="font-size:12px; color:var(--text-sub);">定格電流：${ic.toFixed(2)}A ／ 倍率 ×${mult}</div>
+        </div>`;
+    }
+
+    // ② 高圧限流ヒューズ選定（電動機用）
+    function calcFuseMotor() {
+      const volt = Number(document.getElementById('fuseMotorVolt').value) || 6.6;
+      const kw = Number(document.getElementById('fuseMotorKw').value) || 0;
+      const im = kw / (Math.sqrt(3) * volt * 0.85 * 0.9);
+      const rec = [10,15,20,30,40,50,60,75,100,150,200,300,400].find(r => r >= im * 2.5);
+      document.getElementById('fuseMotorResult').innerHTML = `<div class="fuse-result-box"><div class="fuse-result-main">${rec ? `M${rec} A` : '400A超'}</div><div style="font-size:12px; color:var(--text-sub);">推定全負荷電流：約 ${im.toFixed(1)} A</div></div>`;
+    }
+
+    // ③ OCR 整定タップ逆引き計算
+    function calcOcrSetting() {
+      const volt = Number(document.getElementById('ocrVolt').value) || 6.6;
+      const base = document.getElementById('ocrCalcBase').value;
+      document.getElementById('ocrTrInputsGroup').style.display = base === 'kva' ? 'flex' : 'none';
+      document.getElementById('ocrKwInputsGroup').style.display = base === 'kw' ? 'flex' : 'none';
+      let maxA = 0;
+      if (base === 'kva') {
+        const rs = Number(document.getElementById('ocrTrLightRsKva').value) || 0;
+        const st = Number(document.getElementById('ocrTrLightStKva').value) || 0;
+        const tr = Number(document.getElementById('ocrTrLightTrKva').value) || 0;
+        const p = Number(document.getElementById('ocrTrPower200Kva').value) || 0;
+        maxA = Math.max(rs + st, st + tr, tr + rs) / volt + p / (Math.sqrt(3) * volt);
+      } else {
+        const kw = Number(document.getElementById('ocrCapVal').value) || 0;
+        const pf = (Number(document.getElementById('ocrPfVal').value) || 90) / 100;
+        maxA = kw / (Math.sqrt(3) * volt * pf);
+      }
+      const userCt = Number(document.getElementById('ocrCtPrimary').value) || 0;
+      const ctPri = userCt > 0 ? userCt : ([30,40,50,75,100,150,200,300,400,500,600].find(c => c >= maxA * 1.25) || 600);
+      const ratio = ctPri / 5;
+      const mult = Number(document.getElementById('ocrLimitMult').value) || 1.1;
+      const tap = [2,2.5,3,3.5,4,4.5,5,6,7,8,10].find(t => t >= (maxA / ratio) * mult) || 10;
+      document.getElementById('ocrSettingResult').innerHTML = `
+        <div class="fuse-result-box">
+          <div style="display:flex; justify-content:space-between;"><span style="font-size:12px; font-weight:800;">推奨 限時タップ</span><span class="status-pill ready">CT ${ctPri}/5A</span></div>
+          <div class="fuse-result-main">${tap.toFixed(1)} A <span style="font-size:13px; color:var(--text-sub);">（一次 ${(tap * ratio).toFixed(1)}A）</span></div>
+        </div>`;
+    }
+
+    // ③ MOC-A3 試験表計算
+    function calcOcrTest() {
+      const tap = Number(document.getElementById('ocrTestTap').value) || 4;
+      const lever = Number(document.getElementById('ocrTestLever').value) || 1;
+      const curve = document.getElementById('ocrTestCurve').value;
+      const calcT = (m) => curve === 'DT' ? lever : curve === 'EI' ? (80 / (m*m - 1)) * (lever/10) : curve === 'VI' ? (13.5 / (m - 1)) * (lever/10) : (0.14 / (Math.pow(m, 0.02) - 1)) * (lever/10);
+      const rows = [1.5, 2, 3, 5, 7].map(m => `<tr><td>${m*100}%</td><td>${(tap*m).toFixed(1)} A</td><td><strong style="color:#7dd3fc;">${calcT(m).toFixed(2)} 秒</strong></td></tr>`).join('');
+      document.getElementById('ocrTestResult').innerHTML = `<div class="fuse-result-box"><table class="fuse-mini-table"><thead><tr><th>倍率</th><th>試験電流</th><th>継電器単体</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+
+    // 初期化・イベント登録
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('openCalcDielectricBtn').addEventListener('click', () => showPanel('dielectric'));
+      document.getElementById('openCalcFuseBtn').addEventListener('click', () => showPanel('fuse'));
+      document.getElementById('openCalcOcrBtn').addEventListener('click', () => showPanel('ocr'));
+      document.getElementById('bottomCalcHubBtn').addEventListener('click', () => showPanel('hub'));
+      document.querySelectorAll('.back-to-hub-btn').forEach(b => b.addEventListener('click', () => showPanel('hub')));
+
+      ['dlFreq','dlOwnedTr','dlCableSize','dlCableLength','dlExtraCapUf','dlReactorCount'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calcDielectric);
+        document.getElementById(id).addEventListener('change', calcDielectric);
+      });
+      document.getElementById('dlReactorModel').addEventListener('change', () => {
+        const m = document.getElementById('dlReactorModel').value;
+        const c = document.getElementById('dlReactorCount');
+        if (m === 'none') c.value = '0'; else if ((Number(c.value)||0) === 0) c.value = '1';
+        calcDielectric();
+      });
+
+      document.querySelectorAll('#fusePanel .fuse-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.fuseTab;
+          document.querySelectorAll('#fusePanel .fuse-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.getElementById('fuseTabTr').style.display = t === 'tr' ? 'flex' : 'none';
+          document.getElementById('fuseTabSc').style.display = t === 'sc' ? 'flex' : 'none';
+          document.getElementById('fuseTabOther').style.display = t === 'other' ? 'flex' : 'none';
+        });
+      });
+      ['fuseTrVolt','fuseTrMode','fuseTr3pKva','fuseTr1pKva','fuseTrScKvar'].forEach(id => { document.getElementById(id).addEventListener('input', calcFuseTr); document.getElementById(id).addEventListener('change', calcFuseTr); });
+      ['fuseScVolt','fuseScKvar','fuseScSr','fuseScFreq'].forEach(id => { document.getElementById(id).addEventListener('input', calcFuseSc); document.getElementById(id).addEventListener('change', calcFuseSc); });
+      ['fuseMotorVolt','fuseMotorKw'].forEach(id => { document.getElementById(id).addEventListener('input', calcFuseMotor); document.getElementById(id).addEventListener('change', calcFuseMotor); });
+
+      document.querySelectorAll('#ocrPanel .fuse-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.ocrTab;
+          document.querySelectorAll('#ocrPanel .fuse-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.getElementById('ocrTabSetting').style.display = t === 'setting' ? 'flex' : 'none';
+          document.getElementById('ocrTabTest').style.display = t === 'test' ? 'flex' : 'none';
+        });
+      });
+      ['ocrVolt','ocrCalcBase','ocrTrLightRsKva','ocrTrLightStKva','ocrTrLightTrKva','ocrTrPower200Kva','ocrCapVal','ocrPfVal','ocrCtPrimary','ocrLimitMult'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calcOcrSetting);
+        document.getElementById(id).addEventListener('change', calcOcrSetting);
+      });
+      ['ocrTestTap','ocrTestLever','ocrTestCurve','ocrTestInst'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calcOcrTest);
+        document.getElementById(id).addEventListener('change', calcOcrTest);
+      });
+      document.getElementById('ocrSetMgmtPointBtn').addEventListener('click', () => {
+        document.getElementById('ocrTestTap').value = '3'; calcOcrTest(); showToast('🎯 特性管理点（3.0A）をセットしました');
+      });
+
+      document.querySelectorAll('.fuse-quick-chips').forEach(g => {
+        const tid = g.dataset.targetInput;
+        g.querySelectorAll('.fuse-quick-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            const inp = document.getElementById(tid);
+            if (inp) { inp.value = chip.dataset.val; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>
