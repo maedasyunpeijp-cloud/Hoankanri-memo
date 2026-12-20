@@ -472,28 +472,47 @@
 
     function buildDefaultSampleSites() {
       const baseList = [
-        { name: 'sample1（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: 'sample2（300kVA・奇数隔月）', kva: 300, cycle: '2_odd', emergKw: 0 },
-        { name: 'sample3（300kVA・偶数隔月）', kva: 300, cycle: '2_even', emergKw: 0 },
-        { name: 'sample4（300kVA・3か月に1回3n）', kva: 300, cycle: '3_0', emergKw: 0 },
-        { name: 'sample5（300kVA・3か月に1回3n+1）', kva: 300, cycle: '3_1', emergKw: 0 },
-        { name: 'sample6（300kVA・3か月に1回3n+2）', kva: 300, cycle: '3_2', emergKw: 0 },
-        { name: 'sample7（300kVA・発電機あり）', kva: 300, cycle: '1', emergKw: 100 },
-        { name: 'sample8（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: 'sample9（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: 'sample10（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: 'sample11（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: 'sample12（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: 'sample13（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: 'sample14（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: 'sample15（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: 'sample16（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: 'sample17（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: 'sample18（60kVA・小規模11件目）', kva: 60, cycle: '1', emergKw: 0 }
+        { name: '神戸市中央公民館【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '姫路市立図書館 本館【SAMPLE】（300kVA・奇数隔月）', kva: 300, cycle: '2_odd', emergKw: 0 },
+        { name: '明石市立市民体育館【SAMPLE】（300kVA・偶数隔月）', kva: 300, cycle: '2_even', emergKw: 0 },
+        { name: '西宮市北部文化センター【SAMPLE】（300kVA・3か月に1回3n）', kva: 300, cycle: '3_0', emergKw: 0 },
+        { name: '尼崎市南部保健福祉センター【SAMPLE】（300kVA・3か月に1回3n+1）', kva: 300, cycle: '3_1', emergKw: 0 },
+        { name: '加古川市西部交流プラザ【SAMPLE】（300kVA・3か月に1回3n+2）', kva: 300, cycle: '3_2', emergKw: 0 },
+        { name: '兵庫県庁 分庁舎【SAMPLE】（300kVA・発電機あり）', kva: 300, cycle: '1', emergKw: 100 },
+        { name: '明石公園管理事務所【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
+        { name: '神戸市東地区水道ポンプ場【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
+        { name: '姫路市西地区雨水ポンプ場【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
+        { name: '尼崎市南地区中継ポンプ場【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
+        { name: '宝塚市立北児童館【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
+        { name: '三宮中央駐輪場管理棟【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
+        { name: '明石トーカロ球場 照明操作室【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
+        { name: 'JR明石駅前市民サービス窓口【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
+        { name: '加古川総合文化センター 別館【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
+        { name: '神戸市消防団 第3分団車庫【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
+        { name: '須磨離宮公園トイレ・照明盤【SAMPLE】（60kVA・小規模11件目）', kva: 60, cycle: '1', emergKw: 0 },
+        { name: '神戸市立第一小学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '明石市立第二小学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '姫路市立第三小学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '西宮市立中央中学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '尼崎市立東中学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '伊丹市立西中学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '川西市立南幼稚園【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '神戸市中央消防署【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '姫路市東消防署【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '明石医療センター 別棟【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '神戸市千苅浄水場【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '加古川中央下水処理場【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '三木市リサイクルセンター【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '明石市学校給食センター【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '宝塚市立市民文化ホール【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '兵庫県立美術館 別館【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '三木総合防災公園 管理棟【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '西宮市立温水プール【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '芦屋市高齢者福祉センター【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '高砂市障がい者支援センター【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '川西市勤労青少年ホーム【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
+        { name: '姫路市立歴史博物館【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 }
       ];
-      for (let i = 19; i <= 40; i++) {
-        baseList.push({ name: 'sample' + i + '（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 });
-      }
       return baseList.map((it, idx) => ({
         id: 'site_sample_' + (idx + 1),
         name: it.name,
@@ -649,15 +668,6 @@
           </div>
         </a>
 
-        <button type="button" class="menu-card disabled-menu" aria-disabled="true" onclick="showToast('🚧 停電復電シミュレーターは現在鋭意開発中です')">
-          <div class="menu-card-icon">🏭</div>
-          <div class="menu-card-body">
-            <div class="menu-card-title">停電復電シミュレーター(鋭意開発中)</div>
-            <div class="menu-card-desc">別環境にて機能強化・検証中（完了後に統合予定）</div>
-            <div class="menu-card-meta"><span class="status-pill empty">🚧 鋭意開発中</span></div>
-          </div>
-        </button>
-
         <a href="calculation.html" class="menu-card">
           <div class="menu-card-icon">🧮</div>
           <div class="menu-card-body">
@@ -675,6 +685,15 @@
             <div class="menu-card-meta"><span class="status-pill ready">mileage_manager.html</span></div>
           </div>
         </a>
+
+        <button type="button" class="menu-card disabled-menu" aria-disabled="true" onclick="showToast('🚧 停電復電シミュレーターは現在鋭意開発中です')">
+          <div class="menu-card-icon">🏭</div>
+          <div class="menu-card-body">
+            <div class="menu-card-title">停電復電シミュレーター(鋭意開発中)</div>
+            <div class="menu-card-desc">別環境にて機能強化・検証中（完了後に統合予定）</div>
+            <div class="menu-card-meta"><span class="status-pill empty">🚧 鋭意開発中</span></div>
+          </div>
+        </button>
       `;
     }
 
