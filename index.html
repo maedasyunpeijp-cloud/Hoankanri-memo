@@ -12,6 +12,9 @@
   <link id="pwaAppleIconLink" rel="apple-touch-icon" href="">
   <link id="pwaManifestLink" rel="manifest" href="">
   <title>保安管理メモ(実験環境)ver1.001</title>
+  <!-- 地図表示ライブラリ Leaflet（CDN） -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
       --bg-body: #0b1120;
@@ -239,8 +242,13 @@
       opacity: 0; pointer-events: none; transition: all 0.2s ease; max-width: 92vw; text-align: center;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #siteMapCanvas {
+      width: 100%; height: 420px; border-radius: var(--radius-md);
+      border: 1px solid var(--border); background: #0f172a; z-index: 1;
+    }
     @media (max-width: 480px) {
       .form-row-2, .menu-grid, .fuse-spec-grid { grid-template-columns: 1fr; }
+      #siteMapCanvas { height: 340px; }
     }
   </style>
 </head>
@@ -257,6 +265,7 @@
           <div class="brand-sub">電気保安管理 現場ポータル（分割構成・完全オフライン対応）</div>
         </div>
       </div>
+      <button type="button" id="homeOpenDataBtn" class="btn btn-secondary btn-sm" style="flex-shrink:0;">💾 データ管理</button>
     </div>
   </header>
 
@@ -306,6 +315,30 @@
           <input type="text" id="customNoteSearchInput" class="search-input" placeholder="事業場名・メモ内容を検索">
         </div>
 
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="monthFilterSelect">📅 点検月で絞り込み（現場メモ・マップ共通）</label>
+            <select id="monthFilterSelect" class="form-select">
+              <option value="all" selected>すべての月</option>
+              <option value="1">1月</option>
+              <option value="2">2月</option>
+              <option value="3">3月</option>
+              <option value="4">4月</option>
+              <option value="5">5月</option>
+              <option value="6">6月</option>
+              <option value="7">7月</option>
+              <option value="8">8月</option>
+              <option value="9">9月</option>
+              <option value="10">10月</option>
+              <option value="11">11月</option>
+              <option value="12">12月</option>
+            </select>
+          </div>
+          <div class="form-group" style="justify-content:flex-end;">
+            <span id="monthFilterBadge" class="status-pill ready" style="text-align:center; padding:10px 12px;">全月表示</span>
+          </div>
+        </div>
+
         <div id="customNotesContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
       </div>
 
@@ -347,23 +380,90 @@
             <input type="number" id="ptPrimeKw" class="form-input" value="0" min="0" step="5">
           </div>
         </div>
+        <div class="form-group">
+          <label class="form-label" for="ptSiteAddress">住所（任意・入力すると緯度経度を自動取得）</label>
+          <input type="text" id="ptSiteAddress" class="form-input" placeholder="例: 兵庫県明石市中崎1-5-1">
+          <div id="ptGeocodeStatusText" style="font-size:11px; color:var(--text-muted);"></div>
+        </div>
         <div id="pointsCalcResult"></div>
       </section>
     </div>
-  </main>
 
-  <nav id="homeBottomBar" class="bottom-bar">
-    <div class="bottom-bar-inner">
-      <button type="button" class="btn btn-primary btn-sm" onclick="openCustomMenu()">📝 現場メモを開く</button>
-      <button type="button" id="homeOpenDataBtn" class="btn btn-secondary btn-sm">💾 データ管理</button>
+    <!-- マップ確認（index.html内） -->
+    <div id="mapView" style="display:none; flex-direction:column; gap:12px;">
+      <div class="home-hero">
+        <div class="home-hero-title">🗺️ マップ確認</div>
+        <div class="home-hero-sub">緯度・経度が登録されている事業場を地図上にピン表示します（ピンタップで詳細・Googleマップ起動）</div>
+      </div>
+
+      <section class="main-card" style="gap:10px;">
+        <div class="section-label-bar">
+          <span class="section-title">📍 登録事業場マップ</span>
+          <span id="mapPinCountBadge" class="status-pill ready">0件表示</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="mapMonthFilterSelect">📅 点検月で絞り込み</label>
+          <select id="mapMonthFilterSelect" class="form-select">
+            <option value="all" selected>すべての月</option>
+            <option value="1">1月</option>
+            <option value="2">2月</option>
+            <option value="3">3月</option>
+            <option value="4">4月</option>
+            <option value="5">5月</option>
+            <option value="6">6月</option>
+            <option value="7">7月</option>
+            <option value="8">8月</option>
+            <option value="9">9月</option>
+            <option value="10">10月</option>
+            <option value="11">11月</option>
+            <option value="12">12月</option>
+          </select>
+        </div>
+        <div id="siteMapCanvas"></div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--text-sub); align-items:center;">
+          <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:12px; height:12px; border-radius:50%; background:#3b82f6; border:2px solid #fff; display:inline-block;"></span>毎月1回</span>
+          <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:12px; height:12px; border-radius:50%; background:#10b981; border:2px solid #fff; display:inline-block;"></span>隔月（奇数・偶数）</span>
+          <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:12px; height:12px; border-radius:50%; background:#f59e0b; border:2px solid #fff; display:inline-block;"></span>3か月に1回</span>
+          <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:12px; height:12px; border-radius:50%; background:#94a3b8; border:2px solid #fff; display:inline-block;"></span>完了（チェック済）</span>
+        </div>
+        <div style="font-size:11.5px; color:var(--text-muted); line-height:1.5;">
+          ※ピンを<strong>ドラッグ＆ドロップ</strong>すると、その場で緯度・経度を微調整して自動保存できます。<br>
+          ※オフライン環境（圏外）では地図タイルの背景が表示されない場合があります。座標（緯度・経度）が未登録の物件は下のリストから「編集」で追加してください。
+        </div>
+      </section>
+
+      <section class="main-card" style="gap:8px;">
+        <div class="section-label-bar">
+          <div class="section-title">📋 事業場 位置情報リスト</div>
+          <div id="mapMonthCheckControls" style="display:none; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span id="mapMonthRemainBadge" class="status-pill ready">残 0件</span>
+            <button type="button" id="resetMapMonthChecksBtn" class="btn btn-danger btn-sm" style="padding:5px 9px;">🔄 チェック全リセット</button>
+          </div>
+        </div>
+        <div id="resetMapMonthConfirmBox" class="confirm-box">
+          <div id="resetMapMonthConfirmText" style="font-size:12px; font-weight:700; color:#fca5a5;"></div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" id="cancelResetMapMonthBtn" class="btn btn-secondary btn-sm">やめる</button>
+            <button type="button" id="confirmResetMapMonthBtn" class="btn btn-danger-solid btn-sm">リセットを実行</button>
+          </div>
+        </div>
+        <div id="mapSiteListContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </section>
     </div>
-  </nav>
+  </main>
 
   <nav id="customBottomBar" class="bottom-bar" style="display:none;">
     <div class="bottom-bar-inner" style="grid-template-columns:1fr 1fr 1fr;">
       <button type="button" id="customBackHomeBottomBtn" class="btn btn-secondary btn-sm">🏠 メニュー</button>
       <button type="button" id="openAddCustomNoteBtn" class="btn btn-primary btn-sm">➕ 追加</button>
       <button type="button" id="customOpenDataBtn" class="btn btn-secondary btn-sm">💾 データ管理</button>
+    </div>
+  </nav>
+
+  <nav id="mapBottomBar" class="bottom-bar" style="display:none;">
+    <div class="bottom-bar-inner">
+      <button type="button" id="mapBackHomeBottomBtn" class="btn btn-secondary btn-sm">🏠 メニュー</button>
+      <button type="button" id="mapToListBottomBtn" class="btn btn-primary btn-sm">📝 現場メモへ</button>
     </div>
   </nav>
 
@@ -376,9 +476,17 @@
       </div>
       <div class="modal-body">
         <div id="storageUsageInfo" class="storage-card"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" id="exportJsonBackupBtn" class="btn btn-success btn-sm">💾 JSONバックアップ</button>
+          <button type="button" id="importJsonBackupBtn" class="btn btn-secondary btn-sm">📂 JSON復元</button>
+        </div>
+        <input type="file" id="importJsonBackupInput" accept=".json,application/json" style="display:none;">
         <button type="button" id="exportPublicIndexBtn" class="btn btn-primary btn-sm" style="width:100%;">
-          🌐 ① 公開用 index.html を書き出し（顧客データ除外）
+          🌐 ① 公開用 index.html を書き出し（顧客データ非包含）
         </button>
+        <div style="font-size:11px; color:var(--text-muted); margin-top:-4px;">
+          ※事業場データ・月別チェック記録はIndexedDB保存のため、書き出されるHTMLには含まれません。
+        </div>
         <button type="button" id="exportSwJsBtn" class="btn btn-secondary btn-sm" style="width:100%;">
           ⚙️ ② 完全オフライン用 sw.js を書き出し（全5HTML対応）
         </button>
@@ -430,6 +538,24 @@
           <input type="number" id="editSiteFee" class="form-input" min="0" step="100">
         </div>
         <div class="form-group">
+          <label class="form-label" for="editSiteAddress">住所</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="editSiteAddress" class="form-input" placeholder="例: 兵庫県明石市〇〇町1-2-3" style="flex:1; min-width:0;">
+            <button type="button" id="geocodeAddressBtn" class="btn btn-secondary btn-sm" style="flex-shrink:0;">📍 緯度経度取得</button>
+          </div>
+          <div id="geocodeStatusText" style="font-size:11px; color:var(--text-muted);"></div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="editSiteLat">緯度 (Lat)</label>
+            <input type="number" id="editSiteLat" class="form-input" step="any" placeholder="例: 34.6430">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editSiteLng">経度 (Lng)</label>
+            <input type="number" id="editSiteLng" class="form-input" step="any" placeholder="例: 134.9975">
+          </div>
+        </div>
+        <div class="form-group">
           <label class="form-label" for="editSiteMemo">現場メモ（鍵・手順・注意点）</label>
           <textarea id="editSiteMemo" class="form-textarea"></textarea>
         </div>
@@ -454,7 +580,11 @@
     const DB_NAME = 'HoanKanriMemoDB';
     const STORE_NAME = 'appState';
     let pointSites = [];
+    let monthlyChecks = {};
     let editingSiteId = null;
+    let siteMapInstance = null;
+    let siteMapLayer = null;
+    let selectedMonthFilter = 'all';
 
     function escapeHtml(s) {
       return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -472,46 +602,46 @@
 
     function buildDefaultSampleSites() {
       const baseList = [
-        { name: '神戸市中央公民館【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '姫路市立図書館 本館【SAMPLE】（300kVA・奇数隔月）', kva: 300, cycle: '2_odd', emergKw: 0 },
-        { name: '明石市立市民体育館【SAMPLE】（300kVA・偶数隔月）', kva: 300, cycle: '2_even', emergKw: 0 },
-        { name: '西宮市北部文化センター【SAMPLE】（300kVA・3か月に1回3n）', kva: 300, cycle: '3_0', emergKw: 0 },
-        { name: '尼崎市南部保健福祉センター【SAMPLE】（300kVA・3か月に1回3n+1）', kva: 300, cycle: '3_1', emergKw: 0 },
-        { name: '加古川市西部交流プラザ【SAMPLE】（300kVA・3か月に1回3n+2）', kva: 300, cycle: '3_2', emergKw: 0 },
-        { name: '兵庫県庁 分庁舎【SAMPLE】（300kVA・発電機あり）', kva: 300, cycle: '1', emergKw: 100 },
-        { name: '明石公園管理事務所【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: '神戸市東地区水道ポンプ場【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: '姫路市西地区雨水ポンプ場【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: '尼崎市南地区中継ポンプ場【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: '宝塚市立北児童館【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: '三宮中央駐輪場管理棟【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: '明石トーカロ球場 照明操作室【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: 'JR明石駅前市民サービス窓口【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: '加古川総合文化センター 別館【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: '神戸市消防団 第3分団車庫【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: '須磨離宮公園トイレ・照明盤【SAMPLE】（60kVA・小規模11件目）', kva: 60, cycle: '1', emergKw: 0 },
-        { name: '神戸市立第一小学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '明石市立第二小学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '姫路市立第三小学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '西宮市立中央中学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '尼崎市立東中学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '伊丹市立西中学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '川西市立南幼稚園【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '神戸市中央消防署【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '姫路市東消防署【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '明石医療センター 別棟【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '神戸市千苅浄水場【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '加古川中央下水処理場【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '三木市リサイクルセンター【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '明石市学校給食センター【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '宝塚市立市民文化ホール【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '兵庫県立美術館 別館【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '三木総合防災公園 管理棟【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '西宮市立温水プール【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '芦屋市高齢者福祉センター【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '高砂市障がい者支援センター【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '川西市勤労青少年ホーム【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 },
-        { name: '姫路市立歴史博物館【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0 }
+        { name: '神戸市中央公民館【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県神戸市中央区東川崎町1-1-1', lat: 34.6797, lng: 135.1820 },
+        { name: '姫路市立図書館 本館【SAMPLE】（300kVA・奇数隔月）', kva: 300, cycle: '2_odd', emergKw: 0, address: '兵庫県姫路市本町68-258', lat: 34.8414, lng: 134.6967 },
+        { name: '明石市立市民体育館【SAMPLE】（300kVA・偶数隔月）', kva: 300, cycle: '2_even', emergKw: 0, address: '兵庫県明石市石ケ谷町1-1', lat: 34.6828, lng: 134.9383 },
+        { name: '西宮市北部文化センター【SAMPLE】（300kVA・3か月に1回3n）', kva: 300, cycle: '3_0', emergKw: 0, address: '兵庫県西宮市山口町下山口4-1-8', lat: 34.8322, lng: 135.2422 },
+        { name: '尼崎市南部保健福祉センター【SAMPLE】（300kVA・3か月に1回3n+1）', kva: 300, cycle: '3_1', emergKw: 0, address: '兵庫県尼崎市竹谷町2-183', lat: 34.7187, lng: 135.4042 },
+        { name: '加古川市西部交流プラザ【SAMPLE】（300kVA・3か月に1回3n+2）', kva: 300, cycle: '3_2', emergKw: 0, address: '兵庫県加古川市加古川町北在家2000', lat: 34.7569, lng: 134.8411 },
+        { name: '兵庫県庁 分庁舎【SAMPLE】（300kVA・発電機あり）', kva: 300, cycle: '1', emergKw: 100, address: '兵庫県神戸市中央区下山手通5-10-1', lat: 34.6913, lng: 135.1831 },
+        { name: '明石公園管理事務所【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0, address: '兵庫県明石市明石公園1-27', lat: 34.6504, lng: 134.9920 },
+        { name: '神戸市東地区水道ポンプ場【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0, address: '兵庫県神戸市東灘区住吉本町1-1', lat: 34.7206, lng: 135.2616 },
+        { name: '姫路市西地区雨水ポンプ場【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0, address: '兵庫県姫路市飾磨区玉地', lat: 34.8012, lng: 134.6711 },
+        { name: '尼崎市南地区中継ポンプ場【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0, address: '兵庫県尼崎市東海岸町', lat: 34.7005, lng: 135.4150 },
+        { name: '宝塚市立北児童館【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0, address: '兵庫県宝塚市安倉北5-1-1', lat: 34.8066, lng: 135.3734 },
+        { name: '三宮中央駐輪場管理棟【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0, address: '兵庫県神戸市中央区三宮町1-7', lat: 34.6928, lng: 135.1932 },
+        { name: '明石トーカロ球場 照明操作室【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0, address: '兵庫県明石市明石公園1-27', lat: 34.6515, lng: 134.9897 },
+        { name: 'JR明石駅前市民サービス窓口【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0, address: '兵庫県明石市大明石町1-1-23', lat: 34.6491, lng: 134.9926 },
+        { name: '加古川総合文化センター 別館【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0, address: '兵庫県加古川市平岡町新在家1224-7', lat: 34.7496, lng: 134.8727 },
+        { name: '神戸市消防団 第3分団車庫【SAMPLE】（60kVA・小規模）', kva: 60, cycle: '1', emergKw: 0, address: '兵庫県神戸市兵庫区荒田町1-21', lat: 34.6820, lng: 135.1665 },
+        { name: '須磨離宮公園トイレ・照明盤【SAMPLE】（60kVA・小規模11件目）', kva: 60, cycle: '1', emergKw: 0, address: '兵庫県神戸市須磨区東須磨1-1', lat: 34.6532, lng: 135.1207 },
+        { name: '神戸市立第一小学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県神戸市中央区加納町6-5-1', lat: 34.6895, lng: 135.1955 },
+        { name: '明石市立第二小学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県明石市中崎1-5-1', lat: 34.6430, lng: 134.9975 },
+        { name: '姫路市立第三小学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県姫路市安田4-1', lat: 34.8151, lng: 134.6854 },
+        { name: '西宮市立中央中学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県西宮市六湛寺町10-3', lat: 34.7376, lng: 135.3414 },
+        { name: '尼崎市立東中学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県尼崎市東七松町1-23-1', lat: 34.7338, lng: 135.4063 },
+        { name: '伊丹市立西中学校【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県伊丹市千僧1-1', lat: 34.7844, lng: 135.4012 },
+        { name: '川西市立南幼稚園【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県川西市中央町12-1', lat: 34.8300, lng: 135.4173 },
+        { name: '神戸市中央消防署【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県神戸市中央区小野柄通2-1-20', lat: 34.6967, lng: 135.2036 },
+        { name: '姫路市東消防署【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県姫路市本町68-68', lat: 34.8414, lng: 134.6987 },
+        { name: '明石医療センター 別棟【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県明石市大久保町八木743-33', lat: 34.6749, lng: 134.9377 },
+        { name: '神戸市千苅浄水場【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県神戸市北区道場町生野字大岩嶽', lat: 34.8765, lng: 135.2699 },
+        { name: '加古川中央下水処理場【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県加古川市上荘町見土呂', lat: 34.7950, lng: 134.8550 },
+        { name: '三木市リサイクルセンター【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県三木市志染町井上175', lat: 34.8010, lng: 135.0430 },
+        { name: '明石市学校給食センター【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県明石市和坂1-2-11', lat: 34.6571, lng: 134.9756 },
+        { name: '宝塚市立市民文化ホール【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県宝塚市武庫川町7-64', lat: 34.8058, lng: 135.3446 },
+        { name: '兵庫県立美術館 別館【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県神戸市中央区脇浜海岸通1-1-1', lat: 34.6992, lng: 135.2177 },
+        { name: '三木総合防災公園 管理棟【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県三木市志染町三津田1708', lat: 34.7878, lng: 135.0518 },
+        { name: '西宮市立温水プール【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県西宮市鳴尾浜1-20', lat: 34.7025, lng: 135.3672 },
+        { name: '芦屋市高齢者福祉センター【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県芦屋市精道町7-6', lat: 34.7269, lng: 135.3042 },
+        { name: '高砂市障がい者支援センター【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県高砂市荒井町千鳥1-1-1', lat: 34.7564, lng: 134.8017 },
+        { name: '川西市勤労青少年ホーム【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県川西市久代4-1', lat: 34.8122, lng: 135.4085 },
+        { name: '姫路市立歴史博物館【SAMPLE】（300kVA・毎月）', kva: 300, cycle: '1', emergKw: 0, address: '兵庫県姫路市本町68', lat: 34.8413, lng: 134.6967 }
       ];
       return baseList.map((it, idx) => ({
         id: 'site_sample_' + (idx + 1),
@@ -522,7 +652,10 @@
         emergKw: it.emergKw,
         primeKw: 0,
         memo: '',
-        url: ''
+        url: '',
+        address: it.address,
+        lat: it.lat,
+        lng: it.lng
       }));
     }
 
@@ -543,7 +676,7 @@
         const db = await openDb();
         await new Promise((res, rej) => {
           const tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).put({ pointSites }, 'main');
+          tx.objectStore(STORE_NAME).put({ pointSites, monthlyChecks }, 'main');
           tx.oncomplete = res;
           tx.onerror = () => rej(tx.error);
         });
@@ -561,10 +694,12 @@
         });
         if (stored && Array.isArray(stored.pointSites) && stored.pointSites.length > 0) {
           pointSites = stored.pointSites;
+          monthlyChecks = stored.monthlyChecks && typeof stored.monthlyChecks === 'object' ? stored.monthlyChecks : {};
           return;
         }
       } catch (_) {}
       pointSites = buildDefaultSampleSites();
+      monthlyChecks = {};
       await saveData();
     }
 
@@ -604,45 +739,279 @@
       return map[c] || c;
     }
 
+    function getCyclePinColor(c) {
+      if (c === '1') return '#3b82f6'; // 毎月：青
+      if (c === '2_odd' || c === '2_even') return '#10b981'; // 隔月：緑
+      if (c === '3_0' || c === '3_1' || c === '3_2') return '#f59e0b'; // 3か月：オレンジ
+      return '#64748b';
+    }
+
+    function createColoredPinIcon(color) {
+      return L.divIcon({
+        className: 'custom-cycle-pin',
+        html: `<div style="width:18px; height:18px; border-radius:50% 50% 50% 0; background:${color}; border:2px solid #ffffff; transform:rotate(-45deg); box-shadow:0 2px 6px rgba(0,0,0,0.45);"></div>`,
+        iconSize: [18, 18],
+        iconAnchor: [9, 18],
+        popupAnchor: [0, -16]
+      });
+    }
+
+    function matchesInspectionMonth(cycle, monthVal) {
+      if (!monthVal || monthVal === 'all') return true;
+      const m = Number(monthVal);
+      if (!Number.isFinite(m) || m < 1 || m > 12) return true;
+      if (cycle === '1') return true;
+      if (cycle === '2_odd') return m % 2 === 1;
+      if (cycle === '2_even') return m % 2 === 0;
+      if (cycle === '3_0') return m % 3 === 0;
+      if (cycle === '3_1') return m % 3 === 1;
+      if (cycle === '3_2') return m % 3 === 2;
+      return true;
+    }
+
+    function syncMonthFilterUI(val) {
+      selectedMonthFilter = val || 'all';
+      const s1 = document.getElementById('monthFilterSelect');
+      const s2 = document.getElementById('mapMonthFilterSelect');
+      const badge = document.getElementById('monthFilterBadge');
+      if (s1 && s1.value !== selectedMonthFilter) s1.value = selectedMonthFilter;
+      if (s2 && s2.value !== selectedMonthFilter) s2.value = selectedMonthFilter;
+      if (badge) badge.textContent = selectedMonthFilter === 'all' ? '全月表示' : `${selectedMonthFilter}月 点検対象のみ`;
+    }
+
     function calcSite(s) {
       const kva = Number(s.demandKva) || 0;
       const eKw = Number(s.emergKw) || 0;
       const pKw = Number(s.primeKw) || 0;
-      const isSmall = kva > 0 && kva < 64 && eKw <= 0 && pKw <= 0;
-      const mult = s.demandCycle === '1' ? 1.0 : (s.demandCycle === '2_odd' || s.demandCycle === '2_even') ? 0.6 : 0.45;
-      const dPts = isSmall ? 0.2 : getHvBaseCoeff(kva) * mult;
-      const ePts = eKw > 0 ? getGenBaseCoeff(eKw) : 0;
-      const pPts = pKw > 0 ? getGenBaseCoeff(pKw) * 0.25 : 0;
-      return { raw: Math.round((dPts + ePts + pPts) * 1000) / 1000, isSmall };
+      const cycle = s.demandCycle || '1';
+      const isSmall = kva > 0 && kva <= 100 && cycle === '1' && eKw === 0 && pKw === 0;
+      const mult = cycle === '1' ? 1.0 : (cycle === '2_odd' || cycle === '2_even') ? 0.6 : 0.45;
+      const demandPt = kva > 0 ? getHvBaseCoeff(kva) * mult : 0;
+      const emergPt = eKw > 0 ? getGenBaseCoeff(eKw) * 0.25 : 0;
+      const primePt = pKw > 0 ? getGenBaseCoeff(pKw) * 0.45 : 0;
+      const raw = demandPt + emergPt + primePt;
+      return { raw, demandPt, emergPt, primePt, isSmall, mult };
     }
 
     function calcSummary() {
-      let rawSum = 0, feeSum = 0, smallCnt = 0;
-      const list = pointSites.map(s => {
-        const c = calcSite(s);
-        rawSum += c.raw;
-        feeSum += Number(s.fee) || 0;
-        if (c.isSmall) smallCnt += 1;
-        return { s, c };
-      });
-      const deduct = Math.min(10, smallCnt) * 0.2;
-      const total = Math.max(0, Math.round((rawSum - deduct) * 1000) / 1000);
-      return { list, rawSum, feeSum, smallCnt, deduct, total };
+      const list = pointSites.map(s => ({ s, c: calcSite(s) }));
+      const rawSum = list.reduce((acc, x) => acc + x.c.raw, 0);
+      const smallList = list.filter(x => x.c.isSmall).sort((a, b) => b.c.raw - a.c.raw);
+      const smallCnt = smallList.length;
+      const deduct = smallList.slice(0, 10).reduce((acc, x) => acc + Math.max(0, x.c.raw - 0.2), 0);
+      const total = Math.max(0, rawSum - deduct);
+      const feeSum = list.reduce((acc, x) => acc + (Number(x.s.fee) || 0), 0);
+      return { list, rawSum, smallCnt, deduct, total, feeSum };
     }
 
-    function switchView(name) {
-      document.getElementById('homeView').style.display = name === 'home' ? 'flex' : 'none';
-      document.getElementById('customMenuView').style.display = name === 'custom' ? 'flex' : 'none';
-      document.getElementById('homeBottomBar').style.display = name === 'home' ? 'block' : 'none';
-      document.getElementById('customBottomBar').style.display = name === 'custom' ? 'block' : 'none';
-      document.getElementById('backHomeBtn').style.display = name === 'home' ? 'none' : 'inline-flex';
-      if (name === 'home') renderHomeMenu();
-      else renderCustomMenuView();
+    function buildGoogleMapsUrl(s) {
+      const lat = parseFloat(s?.lat);
+      const lng = parseFloat(s?.lng);
+      if (Number.isFinite(lat) && Number.isFinite(lng)) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lat + ',' + lng)}`;
+      }
+      const addr = String(s?.address || '').trim();
+      if (addr) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}`;
+      }
+      return '';
+    }
+
+    function switchView(view) {
+      document.getElementById('homeView').style.display = view === 'home' ? 'flex' : 'none';
+      document.getElementById('customMenuView').style.display = view === 'custom' ? 'flex' : 'none';
+      document.getElementById('mapView').style.display = view === 'map' ? 'flex' : 'none';
+
+      document.getElementById('backHomeBtn').style.display = view === 'home' ? 'none' : 'inline-flex';
+      document.getElementById('homeOpenDataBtn').style.display = view === 'home' ? 'inline-flex' : 'none';
+      document.getElementById('customBottomBar').style.display = view === 'custom' ? 'block' : 'none';
+      document.getElementById('mapBottomBar').style.display = view === 'map' ? 'block' : 'none';
+
+      if (view === 'home') renderHomeMenu();
+      else if (view === 'custom') renderCustomMenuView();
+      else if (view === 'map') renderSiteMapView();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function openCustomMenu() {
       switchView('custom');
+    }
+
+    function updateMonthCheckHeader(targetSites) {
+      const controlsEl = document.getElementById('mapMonthCheckControls');
+      const remainBadge = document.getElementById('mapMonthRemainBadge');
+      const resetBtn = document.getElementById('resetMapMonthChecksBtn');
+      const confirmBox = document.getElementById('resetMapMonthConfirmBox');
+      if (!controlsEl || !remainBadge || !resetBtn) return;
+
+      if (selectedMonthFilter === 'all') {
+        controlsEl.style.display = 'none';
+        if (confirmBox) confirmBox.classList.remove('open');
+        return;
+      }
+
+      const monthMap = monthlyChecks[selectedMonthFilter] || {};
+      const doneCount = targetSites.filter(s => Boolean(monthMap[s.id])).length;
+      const remainCount = targetSites.length - doneCount;
+      controlsEl.style.display = 'flex';
+      remainBadge.className = 'status-pill ' + (remainCount === 0 && targetSites.length > 0 ? 'ready' : 'empty');
+      remainBadge.textContent = `残 ${remainCount} / ${targetSites.length}件`;
+      resetBtn.textContent = `🔄 ${selectedMonthFilter}月のチェックをリセット`;
+    }
+
+    async function toggleSiteMonthCheck(siteId, checked) {
+      if (selectedMonthFilter === 'all') return;
+      if (!monthlyChecks[selectedMonthFilter]) monthlyChecks[selectedMonthFilter] = {};
+      if (checked) {
+        monthlyChecks[selectedMonthFilter][siteId] = true;
+      } else {
+        delete monthlyChecks[selectedMonthFilter][siteId];
+      }
+      await saveData();
+
+      // 並び替えとピンの色（灰色⇄通常色）を即時反映するためマップビューを再描画
+      renderSiteMapView();
+    }
+
+    function renderMapSiteList(targetSites) {
+      const listEl = document.getElementById('mapSiteListContainer');
+      updateMonthCheckHeader(targetSites);
+      if (!listEl) return;
+
+      if (!targetSites.length) {
+        listEl.innerHTML = `<div class="notes-box" style="text-align:center;">該当する事業場がありません。</div>`;
+        return;
+      }
+
+      const showCheck = selectedMonthFilter !== 'all';
+      const monthMap = showCheck ? (monthlyChecks[selectedMonthFilter] || {}) : {};
+      // チェック済み（完了）を未チェックより下に表示
+      const displaySites = showCheck
+        ? [...targetSites].sort((a, b) => Number(Boolean(monthMap[a.id])) - Number(Boolean(monthMap[b.id])))
+        : targetSites;
+
+      listEl.innerHTML = displaySites.map(s => {
+        const lat = parseFloat(s.lat);
+        const lng = parseFloat(s.lng);
+        const hasPos = Number.isFinite(lat) && Number.isFinite(lng);
+        const gUrl = buildGoogleMapsUrl(s);
+        const isChecked = showCheck && Boolean(monthMap[s.id]);
+        return `
+          <div id="mapListCard_${escapeHtml(s.id)}" class="custom-note-card" style="padding:10px 12px; gap:6px; opacity:${isChecked ? '0.58' : '1'};">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div style="display:flex; align-items:flex-start; gap:10px; min-width:0; flex:1;">
+                ${showCheck ? `<input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSiteMonthCheck('${escapeHtml(s.id)}', this.checked)" style="width:22px; height:22px; margin-top:1px; accent-color:#10b981; cursor:pointer; flex-shrink:0;">` : ''}
+                <div style="min-width:0;">
+                  <div id="mapListTitle_${escapeHtml(s.id)}" style="font-size:13.5px; font-weight:800; text-decoration:${isChecked ? 'line-through' : 'none'};">${escapeHtml(s.name)}</div>
+                  <div id="mapListCoord_${escapeHtml(s.id)}" style="font-size:11.5px; color:var(--text-muted);">
+                    ${s.address ? '📍 ' + escapeHtml(s.address) : '住所未設定'}
+                    ${hasPos ? `（${lat.toFixed(4)}, ${lng.toFixed(4)}）` : '（緯度・経度未設定）'}
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex; gap:6px; flex-shrink:0;">
+                ${gUrl ? `<a href="${escapeHtml(gUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="padding:5px 8px;">🗺️</a>` : ''}
+                <button type="button" class="btn btn-primary btn-sm" style="padding:5px 8px;" onclick="openSiteEditModal('${escapeHtml(s.id)}')">✏️</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSiteMapView() {
+      syncMonthFilterUI(selectedMonthFilter);
+      const targetSites = pointSites.filter(s => matchesInspectionMonth(s.demandCycle, selectedMonthFilter));
+      const withCoords = targetSites.filter(s => {
+        const lat = parseFloat(s.lat);
+        const lng = parseFloat(s.lng);
+        return Number.isFinite(lat) && Number.isFinite(lng);
+      });
+
+      const badge = document.getElementById('mapPinCountBadge');
+      if (badge) badge.textContent = `${withCoords.length} / ${targetSites.length} 件表示${selectedMonthFilter === 'all' ? '' : `（${selectedMonthFilter}月）`}`;
+
+      renderMapSiteList(targetSites);
+
+      if (typeof L === 'undefined') {
+        const canvas = document.getElementById('siteMapCanvas');
+        if (canvas) {
+          canvas.innerHTML = `<div style="padding:20px; text-align:center; color:#cbd5e1; font-size:13px;">地図ライブラリ（Leaflet）を読み込めませんでした。<br>オンライン接続時に再度お試しください。</div>`;
+        }
+        return;
+      }
+
+      if (!siteMapInstance) {
+        siteMapInstance = L.map('siteMapCanvas').setView([34.6430, 134.9975], 10);
+        // OpenStreetMapがReferer/User-Agent制限でブロックされるため国土地理院タイルを使用
+        L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', {
+          attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">地理院タイル</a>',
+          maxZoom: 18
+        }).addTo(siteMapInstance);
+        siteMapLayer = L.layerGroup().addTo(siteMapInstance);
+      }
+
+      siteMapLayer.clearLayers();
+      const bounds = [];
+      const showCheck = selectedMonthFilter !== 'all';
+      const monthMap = showCheck ? (monthlyChecks[selectedMonthFilter] || {}) : {};
+      withCoords.forEach(s => {
+        const lat = parseFloat(s.lat);
+        const lng = parseFloat(s.lng);
+        const gUrl = buildGoogleMapsUrl(s);
+        const isChecked = showCheck && Boolean(monthMap[s.id]);
+        const pinColor = isChecked ? '#94a3b8' : getCyclePinColor(s.demandCycle);
+        const buildPopupHtml = (curLat, curLng) => {
+          const curUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(curLat + ',' + curLng)}`;
+          return `
+            <div style="font-size:12.5px; line-height:1.45; min-width:190px; color:#0f172a;">
+              <strong>${escapeHtml(s.name)}</strong>${isChecked ? ' <span style="font-size:11px; color:#64748b; font-weight:700;">（完了）</span>' : ''}<br>
+              <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:9px; height:9px; border-radius:50%; background:${pinColor}; display:inline-block;"></span>${s.demandKva}kVA / ${getCycleLabel(s.demandCycle)}</span><br>
+              ${s.address ? '📍 ' + escapeHtml(s.address) + '<br>' : ''}
+              <div style="font-size:11px; color:#475569; margin-top:2px;">座標: ${Number(curLat).toFixed(6)}, ${Number(curLng).toFixed(6)}<br>（※ピンをドラッグして微調整可）</div>
+              ${s.memo ? `<div style="margin-top:4px; padding:4px; background:#f1f5f9; border-radius:4px;">${escapeHtml(s.memo)}</div>` : ''}
+              <div style="margin-top:6px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <a href="${escapeHtml(curUrl)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7; font-weight:700;">Googleマップ ↗</a>
+                <button type="button" onclick="openSiteEditModal('${escapeHtml(s.id)}')" style="padding:2px 8px; border-radius:4px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:11px; font-weight:700; cursor:pointer;">✏️ 編集</button>
+              </div>
+            </div>
+          `;
+        };
+        const marker = L.marker([lat, lng], {
+          icon: createColoredPinIcon(pinColor),
+          draggable: true,
+          autoPan: true
+        }).bindPopup(buildPopupHtml(lat, lng)).addTo(siteMapLayer);
+
+        marker.on('dragend', async (ev) => {
+          const pos = ev.target.getLatLng();
+          const newLat = Number(pos.lat.toFixed(6));
+          const newLng = Number(pos.lng.toFixed(6));
+          const idx = pointSites.findIndex(x => x.id === s.id);
+          if (idx >= 0) {
+            pointSites[idx].lat = newLat;
+            pointSites[idx].lng = newLng;
+            s.lat = newLat;
+            s.lng = newLng;
+            await saveData();
+          }
+          marker.setPopupContent(buildPopupHtml(newLat, newLng));
+          const listCoordEl = document.getElementById(`mapListCoord_${s.id}`);
+          if (listCoordEl) {
+            listCoordEl.textContent = `${s.address ? '📍 ' + s.address : '住所未設定'}（${newLat.toFixed(4)}, ${newLng.toFixed(4)}）`;
+          }
+          showToast(`📍 「${s.name}」の座標を更新しました`);
+        });
+        bounds.push([lat, lng]);
+      });
+
+      setTimeout(() => {
+        if (!siteMapInstance) return;
+        siteMapInstance.invalidateSize();
+        if (bounds.length > 0) {
+          siteMapInstance.fitBounds(bounds, { padding: [24, 24], maxZoom: 15 });
+        }
+      }, 100);
     }
 
     function renderHomeMenu() {
@@ -656,6 +1025,15 @@
             <div class="menu-card-meta">
               <span class="status-pill ${sum.total >= 33 ? 'empty' : 'ready'}">現在 ${sum.total.toFixed(2)} 点 / 33点未満（${pointSites.length}件）</span>
             </div>
+          </div>
+        </button>
+
+        <button type="button" class="menu-card" onclick="switchView('map')">
+          <div class="menu-card-icon">🗺️</div>
+          <div class="menu-card-body">
+            <div class="menu-card-title">マップ確認<br><span style="font-size:12px; font-weight:700; color:var(--text-sub);">(オンライン環境のみ)</span></div>
+            <div class="menu-card-desc">登録した住所・緯度経度の事業場を地図上にピン表示</div>
+            <div class="menu-card-meta"><span class="status-pill ready">index.html</span></div>
           </div>
         </button>
 
@@ -698,6 +1076,7 @@
     }
 
     function renderCustomMenuView() {
+      syncMonthFilterUI(selectedMonthFilter);
       const sum = calcSummary();
       const over = sum.total >= 33;
       document.getElementById('pointsSummaryKpi').innerHTML = `
@@ -712,7 +1091,7 @@
       `;
 
       const q = (document.getElementById('customNoteSearchInput')?.value || '').trim().toLowerCase();
-      const filtered = sum.list.filter(({ s }) => !q || (s.name + ' ' + (s.memo || '')).toLowerCase().includes(q));
+      const filtered = sum.list.filter(({ s }) => matchesInspectionMonth(s.demandCycle, selectedMonthFilter) && (!q || (s.name + ' ' + (s.memo || '')).toLowerCase().includes(q)));
       const cont = document.getElementById('customNotesContainer');
       if (!filtered.length) {
         cont.innerHTML = `<div class="notes-box" style="text-align:center;">該当する事業場がありません。</div>`;
@@ -724,11 +1103,15 @@
             <div>
               <h3 class="custom-note-title">${escapeHtml(s.name)}</h3>
               <div style="font-size:11.5px; color:#94a3b8;">${s.demandKva}kVA / ${getCycleLabel(s.demandCycle)} ／ 素点 <strong>${c.raw.toFixed(3)}点</strong>${c.isSmall ? '（小規模）' : ''}</div>
+              ${(s.address || '').trim() ? `<div style="font-size:11.5px; color:#7dd3fc; margin-top:2px;">📍 ${escapeHtml(s.address)}</div>` : ''}
             </div>
             <button type="button" class="btn btn-primary btn-sm" onclick="openSiteEditModal('${escapeHtml(s.id)}')">✏️ 編集</button>
           </div>
           ${(s.memo || '').trim() ? `<div class="notes-box">${escapeHtml(s.memo)}</div>` : ''}
-          ${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🔗 関連URL</a>` : ''}
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🔗 関連URL</a>` : ''}
+            ${buildGoogleMapsUrl(s) ? `<a href="${escapeHtml(buildGoogleMapsUrl(s))}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🗺️ Googleマップ</a>` : ''}
+          </div>
         </div>
       `).join('');
     }
@@ -751,20 +1134,133 @@
 
     async function addDraftSite() {
       const name = document.getElementById('ptSiteName').value.trim() || ('新規事業場_' + (pointSites.length + 1));
+      const address = (document.getElementById('ptSiteAddress')?.value || '').trim();
+      const statusEl = document.getElementById('ptGeocodeStatusText');
+      let lat = '';
+      let lng = '';
+
+      if (address) {
+        if (statusEl) statusEl.textContent = '🔍 緯度・経度を自動取得中...';
+        const geo = await fetchCoordsByAddress(address);
+        if (geo) {
+          lat = geo.lat.toFixed(6);
+          lng = geo.lng.toFixed(6);
+        }
+      }
+
       pointSites.push({
         id: 'site_' + Date.now(),
         name,
-        demandKva: Number(document.getElementById('ptDemandKva').value) || 0,
-        demandCycle: document.getElementById('ptDemandCycle').value || '2_odd',
-        fee: Number(document.getElementById('ptSiteFee').value) || 0,
-        emergKw: Number(document.getElementById('ptEmergKw').value) || 0,
-        primeKw: Number(document.getElementById('ptPrimeKw').value) || 0,
-        memo: '', url: ''
+        fee: Number(document.getElementById('ptSiteFee')?.value) || 0,
+        demandKva: Number(document.getElementById('ptDemandKva')?.value) || 0,
+        demandCycle: document.getElementById('ptDemandCycle')?.value || '2_odd',
+        emergKw: Number(document.getElementById('ptEmergKw')?.value) || 0,
+        primeKw: Number(document.getElementById('ptPrimeKw')?.value) || 0,
+        memo: '',
+        url: '',
+        address,
+        lat,
+        lng
       });
+
+      if (statusEl) statusEl.textContent = '';
+      document.getElementById('ptSiteName').value = '';
+      if (document.getElementById('ptSiteAddress')) document.getElementById('ptSiteAddress').value = '';
+
       await saveData();
       switchFieldNotesTab('list');
       renderCustomMenuView();
-      showToast('✅ 追加しました');
+      showToast(address && lat ? `➕ 「${name}」を追加しました（座標自動取得済）` : `➕ 「${name}」をリストに追加しました`);
+    }
+
+    // 国土地理院 住所検索APIを使って住所から緯度・経度を取得する共通関数
+    async function fetchCoordsByAddress(address) {
+      const q = String(address || '').trim();
+      if (!q) return null;
+      try {
+        const res = await fetch(`https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(q)}`);
+        if (!res.ok) return null;
+        const list = await res.json();
+        const coords = Array.isArray(list) && list.length > 0 ? list[0]?.geometry?.coordinates : null;
+        if (!Array.isArray(coords) || coords.length < 2) return null;
+        return {
+          lng: Number(coords[0]),
+          lat: Number(coords[1]),
+          title: list[0]?.properties?.title || q
+        };
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function geocodeAddressFromGsi(overwrite) {
+      const addrInput = document.getElementById('editSiteAddress');
+      const latInput = document.getElementById('editSiteLat');
+      const lngInput = document.getElementById('editSiteLng');
+      const statusEl = document.getElementById('geocodeStatusText');
+      const addr = (addrInput?.value || '').trim();
+      if (!addr) {
+        if (overwrite) showToast('⚠️ 先に住所を入力してください');
+        return;
+      }
+      if (!overwrite && (latInput.value.trim() || lngInput.value.trim())) return;
+
+      if (statusEl) statusEl.textContent = '🔍 緯度・経度を検索中...';
+      const geo = await fetchCoordsByAddress(addr);
+      if (!geo) {
+        if (statusEl) statusEl.textContent = '⚠️ 該当する座標が見つからないか、オフライン環境です';
+        if (overwrite) showToast('⚠️ 緯度・経度の取得に失敗しました');
+        return;
+      }
+      latInput.value = geo.lat.toFixed(6);
+      lngInput.value = geo.lng.toFixed(6);
+      if (statusEl) statusEl.textContent = `✅ 取得済：${geo.title} (${geo.lat.toFixed(4)}, ${geo.lng.toFixed(4)})`;
+      showToast('📍 緯度・経度を自動入力しました');
+    }
+
+    function exportJsonBackup() {
+      const payload = {
+        version: '1.001',
+        exportedAt: new Date().toISOString(),
+        pointSites,
+        monthlyChecks
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '保安管理メモ_バックアップ_' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('💾 JSONバックアップを保存しました（事業場＋チェック履歴）');
+    }
+
+    function importJsonBackup(file) {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const data = JSON.parse(String(reader.result || '{}'));
+          if (!data || !Array.isArray(data.pointSites)) {
+            return showToast('⚠️ バックアップJSONの形式が正しくありません');
+          }
+          pointSites = data.pointSites;
+          monthlyChecks = data.monthlyChecks && typeof data.monthlyChecks === 'object' ? data.monthlyChecks : {};
+          await saveData();
+          renderHomeMenu();
+          if (document.getElementById('mapView').style.display === 'flex') renderSiteMapView();
+          else renderCustomMenuView();
+          document.getElementById('dataModal').classList.remove('open');
+          showToast(`📂 復元しました（${pointSites.length}件・チェック履歴含む）`);
+        } catch (_) {
+          showToast('⚠️ JSONファイルの読み込みに失敗しました');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openDataModal() {
+      const checkMonths = Object.keys(monthlyChecks).filter(m => Object.keys(monthlyChecks[m] || {}).length > 0).length;
+      document.getElementById('storageUsageInfo').innerHTML = `<div><strong>登録事業場数：</strong>${pointSites.length} 件</div><div><strong>月別チェック記録：</strong>${checkMonths} ヶ月分</div>`;
+      document.getElementById('dataModal').classList.add('open');
     }
 
     function switchFieldNotesTab(tab) {
@@ -782,6 +1278,10 @@
       document.getElementById('editSiteKva').value = s ? s.demandKva : 300;
       document.getElementById('editSiteCycle').value = s ? s.demandCycle : '2_odd';
       document.getElementById('editSiteFee').value = s ? s.fee : 25000;
+      document.getElementById('editSiteAddress').value = s ? (s.address || '') : '';
+      document.getElementById('editSiteLat').value = s && s.lat !== undefined ? s.lat : '';
+      document.getElementById('editSiteLng').value = s && s.lng !== undefined ? s.lng : '';
+      document.getElementById('geocodeStatusText').textContent = '';
       document.getElementById('editSiteMemo').value = s ? (s.memo || '') : '';
       document.getElementById('editSiteUrl').value = s ? (s.url || '') : '';
       document.getElementById('deleteSiteBtn').style.display = s ? 'inline-flex' : 'none';
@@ -791,15 +1291,92 @@
     function exportCsv() {
       const sum = calcSummary();
       const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-      const head = ['事業場名', '月額手数料(円)', '需要設備容量(kVA)', '需要設備点検月', '適用点数', 'メモ本文', '関連URL'];
-      const rows = sum.list.map(({ s, c }) => [s.name, s.fee, s.demandKva, getCycleLabel(s.demandCycle), c.raw.toFixed(3), s.memo || '', s.url || ''].map(esc).join(','));
+      const head = ['事業場名', '月額手数料(円)', '需要設備容量(kVA)', '需要設備点検月', '適用点数', 'メモ本文', '関連URL', '住所', '緯度', '経度'];
+      const rows = sum.list.map(({ s, c }) => [
+        s.name, s.fee, s.demandKva, getCycleLabel(s.demandCycle), c.raw.toFixed(3),
+        s.memo || '', s.url || '', s.address || '', s.lat ?? '', s.lng ?? ''
+      ].map(esc).join(','));
       const blob = new Blob(['\uFEFF' + [head.map(esc).join(','), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = '持ち点数一覧_' + new Date().toISOString().slice(0, 10) + '.csv';
       a.click();
       URL.revokeObjectURL(a.href);
-      showToast('📤 CSVを書き出しました');
+      showToast('📤 CSV（住所・緯度経度付き）を書き出しました');
+    }
+
+    function parseCycleFromCsv(raw) {
+      const t = String(raw || '').trim();
+      if (t.includes('毎月') || t === '1') return '1';
+      if (t.includes('偶数') || t === '2_even') return '2_even';
+      if (t.includes('3n+1') || t === '3_1') return '3_1';
+      if (t.includes('3n+2') || t === '3_2') return '3_2';
+      if (t.includes('3n') || t.includes('3か月') || t === '3_0') return '3_0';
+      return '2_odd';
+    }
+
+    function parseCsvRows(text) {
+      const clean = String(text || '').replace(/^\uFEFF/, '');
+      const records = [];
+      let row = [], field = '', inQ = false;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i], nx = clean[i + 1];
+        if (inQ) {
+          if (ch === '"' && nx === '"') { field += '"'; i++; }
+          else if (ch === '"') inQ = false;
+          else field += ch;
+        } else {
+          if (ch === '"') inQ = true;
+          else if (ch === ',') { row.push(field); field = ''; }
+          else if (ch === '\r' && nx === '\n') { row.push(field); records.push(row); row = []; field = ''; i++; }
+          else if (ch === '\n' || ch === '\r') { row.push(field); records.push(row); row = []; field = ''; }
+          else field += ch;
+        }
+      }
+      if (field.length > 0 || row.length > 0) { row.push(field); records.push(row); }
+      return records.filter(r => r.some(c => String(c || '').trim() !== ''));
+    }
+
+    function importCsvFile(file) {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const rows = parseCsvRows(reader.result);
+        if (rows.length <= 1) return showToast('⚠️ 読み込めるデータ行がありません');
+        const head = rows[0].map(h => String(h || '').trim());
+        const idx = (names, fallback) => {
+          const found = head.findIndex(h => names.some(n => h.includes(n)));
+          return found >= 0 ? found : fallback;
+        };
+        const iName = idx(['事業場名', '施設名'], 0);
+        const iFee = idx(['手数料'], 1);
+        const iKva = idx(['容量', 'kVA'], 2);
+        const iCycle = idx(['点検月', '頻度'], 3);
+        const iMemo = idx(['メモ'], 5);
+        const iUrl = idx(['URL', 'リンク'], 6);
+        const iAddr = idx(['住所'], -1);
+        const iLat = idx(['緯度', 'lat'], -1);
+        const iLng = idx(['経度', 'lng', 'lon'], -1);
+
+        const parsed = rows.slice(1).map((r, i) => ({
+          id: 'site_csv_' + Date.now() + '_' + i,
+          name: r[iName] || `事業場_${i + 1}`,
+          fee: Number(String(r[iFee] || 0).replace(/,/g, '')) || 0,
+          demandKva: Number(String(r[iKva] || 0).replace(/,/g, '')) || 0,
+          demandCycle: parseCycleFromCsv(r[iCycle]),
+          emergKw: 0,
+          primeKw: 0,
+          memo: iMemo >= 0 ? (r[iMemo] || '') : '',
+          url: iUrl >= 0 ? (r[iUrl] || '') : '',
+          address: iAddr >= 0 ? (r[iAddr] || '') : '',
+          lat: iLat >= 0 ? (r[iLat] || '') : '',
+          lng: iLng >= 0 ? (r[iLng] || '') : ''
+        }));
+        pointSites = parsed;
+        await saveData();
+        renderCustomMenuView();
+        showToast(`📥 CSV ${parsed.length}件を読み込みました（旧様式互換対応）`);
+      };
+      reader.readAsText(file);
     }
 
     function exportSwJs() {
@@ -831,26 +1408,65 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
       renderHomeMenu();
 
       document.getElementById('backHomeBtn').addEventListener('click', () => switchView('home'));
+      document.getElementById('homeOpenDataBtn').addEventListener('click', openDataModal);
       document.getElementById('customBackHomeBottomBtn').addEventListener('click', () => switchView('home'));
       document.getElementById('openAddCustomNoteBtn').addEventListener('click', () => openSiteEditModal(null));
-      document.getElementById('customNoteSearchInput').addEventListener('input', renderCustomMenuView);
-      document.getElementById('exportPointsCsvBtn').addEventListener('click', exportCsv);
-
+      document.getElementById('mapBackHomeBottomBtn').addEventListener('click', () => switchView('home'));
+      document.getElementById('mapToListBottomBtn').addEventListener('click', () => switchView('custom'));
       document.querySelectorAll('#fieldNotesTabs .fuse-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchFieldNotesTab(btn.dataset.fnTab));
+      });
+      document.getElementById('monthFilterSelect').addEventListener('change', (e) => {
+        syncMonthFilterUI(e.target.value);
+        renderCustomMenuView();
+      });
+      document.getElementById('mapMonthFilterSelect').addEventListener('change', (e) => {
+        syncMonthFilterUI(e.target.value);
+        renderSiteMapView();
+      });
+      document.getElementById('customNoteSearchInput').addEventListener('input', () => {
+        renderCustomMenuView();
+      });
+      document.getElementById('resetMapMonthChecksBtn').addEventListener('click', () => {
+        if (selectedMonthFilter === 'all') return;
+        const m = selectedMonthFilter;
+        const confirmText = document.getElementById('resetMapMonthConfirmText');
+        const confirmBox = document.getElementById('resetMapMonthConfirmBox');
+        if (confirmText) confirmText.textContent = `${m}月のチェックをすべてリセットしますか？`;
+        if (confirmBox) confirmBox.classList.add('open');
+      });
+      document.getElementById('cancelResetMapMonthBtn').addEventListener('click', () => {
+        const confirmBox = document.getElementById('resetMapMonthConfirmBox');
+        if (confirmBox) confirmBox.classList.remove('open');
+      });
+      document.getElementById('confirmResetMapMonthBtn').addEventListener('click', async () => {
+        if (selectedMonthFilter === 'all') return;
+        const m = selectedMonthFilter;
+        delete monthlyChecks[m];
+        await saveData();
+        const confirmBox = document.getElementById('resetMapMonthConfirmBox');
+        if (confirmBox) confirmBox.classList.remove('open');
+        renderSiteMapView();
+        showToast(`🔄 ${m}月のチェックをすべてリセットしました`);
+      });
+      document.getElementById('exportPointsCsvBtn').addEventListener('click', exportCsv);
+      document.getElementById('importPointsCsvBtn').addEventListener('click', () => document.getElementById('importPointsCsvInput').click());
+      document.getElementById('importPointsCsvInput').addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (f) importCsvFile(f);
+        e.target.value = '';
       });
       ['ptDemandKva', 'ptDemandCycle', 'ptEmergKw', 'ptPrimeKw'].forEach(id => {
         document.getElementById(id).addEventListener('input', calcPointsPreview);
         document.getElementById(id).addEventListener('change', calcPointsPreview);
       });
-
-      document.getElementById('homeOpenDataBtn').addEventListener('click', () => {
-        document.getElementById('storageUsageInfo').innerHTML = `<div><strong>登録事業場数：</strong>${pointSites.length} 件</div>`;
-        document.getElementById('dataModal').classList.add('open');
-      });
-      document.getElementById('customOpenDataBtn').addEventListener('click', () => {
-        document.getElementById('storageUsageInfo').innerHTML = `<div><strong>登録事業場数：</strong>${pointSites.length} 件</div>`;
-        document.getElementById('dataModal').classList.add('open');
+      document.getElementById('customOpenDataBtn').addEventListener('click', openDataModal);
+      document.getElementById('exportJsonBackupBtn').addEventListener('click', exportJsonBackup);
+      document.getElementById('importJsonBackupBtn').addEventListener('click', () => document.getElementById('importJsonBackupInput').click());
+      document.getElementById('importJsonBackupInput').addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (f) importJsonBackup(f);
+        e.target.value = '';
       });
       document.getElementById('closeDataModalBtn').addEventListener('click', () => document.getElementById('dataModal').classList.remove('open'));
       document.getElementById('exportSwJsBtn').addEventListener('click', exportSwJs);
@@ -874,6 +1490,7 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
       document.getElementById('cancelClearAllPointsBtn').addEventListener('click', () => document.getElementById('clearAllPointsConfirmBox').classList.remove('open'));
       document.getElementById('confirmClearAllPointsBtn').addEventListener('click', async () => {
         pointSites = [];
+        monthlyChecks = {};
         await saveData();
         document.getElementById('clearAllPointsConfirmBox').classList.remove('open');
         renderCustomMenuView();
@@ -882,6 +1499,8 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
 
       document.getElementById('closeSiteEditModalBtn').addEventListener('click', () => document.getElementById('siteEditModal').classList.remove('open'));
       document.getElementById('cancelSiteEditBtn').addEventListener('click', () => document.getElementById('siteEditModal').classList.remove('open'));
+      document.getElementById('geocodeAddressBtn').addEventListener('click', () => geocodeAddressFromGsi(true));
+      document.getElementById('editSiteAddress').addEventListener('blur', () => geocodeAddressFromGsi(false));
       document.getElementById('saveSiteEditBtn').addEventListener('click', async () => {
         const name = document.getElementById('editSiteName').value.trim();
         if (!name) return showToast('⚠️ 事業場名を入力してください');
@@ -890,6 +1509,9 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
           demandKva: Number(document.getElementById('editSiteKva').value) || 0,
           demandCycle: document.getElementById('editSiteCycle').value,
           fee: Number(document.getElementById('editSiteFee').value) || 0,
+          address: document.getElementById('editSiteAddress').value.trim(),
+          lat: document.getElementById('editSiteLat').value.trim(),
+          lng: document.getElementById('editSiteLng').value.trim(),
           memo: document.getElementById('editSiteMemo').value,
           url: document.getElementById('editSiteUrl').value.trim()
         };
@@ -901,14 +1523,19 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
         }
         await saveData();
         document.getElementById('siteEditModal').classList.remove('open');
-        renderCustomMenuView();
+        if (document.getElementById('mapView').style.display === 'flex') renderSiteMapView();
+        else renderCustomMenuView();
         showToast('💾 保存しました');
       });
       document.getElementById('deleteSiteBtn').addEventListener('click', async () => {
         pointSites = pointSites.filter(x => x.id !== editingSiteId);
+        Object.keys(monthlyChecks).forEach(m => {
+          if (monthlyChecks[m]) delete monthlyChecks[m][editingSiteId];
+        });
         await saveData();
         document.getElementById('siteEditModal').classList.remove('open');
-        renderCustomMenuView();
+        if (document.getElementById('mapView').style.display === 'flex') renderSiteMapView();
+        else renderCustomMenuView();
         showToast('🗑️ 削除しました');
       });
     });
