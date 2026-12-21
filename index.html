@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="保安管理メモ">
   <link id="pwaFaviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230b1120'/%3E%3Ctext x='96' y='124' text-anchor='middle' font-size='96'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
   <link id="pwaAppleIconLink" rel="apple-touch-icon" href="">
-  <link id="pwaManifestLink" rel="manifest" href="">
+  <link id="pwaManifestLink" rel="manifest" href="./manifest.json">
   <title>保安管理メモ(実験環境)ver1.001</title>
   <!-- 地図表示ライブラリ Leaflet（CDN） -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
@@ -1403,7 +1403,36 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
       showToast('🌐 index.html を書き出しました');
     }
 
+    function makePwaIconDataUrl(size) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#0b1120';
+        ctx.fillRect(0, 0, size, size);
+        ctx.font = `${Math.round(size * 0.56)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⚡', size / 2, size / 2 + size * 0.04);
+        return canvas.toDataURL('image/png');
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function setupPwa() {
+      const icon192 = makePwaIconDataUrl(192);
+      const appleLink = document.getElementById('pwaAppleIconLink');
+      if (appleLink && icon192) appleLink.href = icon192;
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
+      setupPwa();
       await loadData();
       renderHomeMenu();
 
