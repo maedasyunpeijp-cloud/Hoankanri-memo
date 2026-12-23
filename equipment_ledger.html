@@ -554,6 +554,9 @@
   const DB_VERSION = 1;
   const STORE_NAME = 'docs';
   const MAIN_KEY = 'main';
+  const INDEX_DB_NAME = 'HoanKanriMemoDB';
+  const INDEX_STORE_NAME = 'appState';
+  const INDEX_MAIN_KEY = 'main';
   const CURRENT_YEAR = 2026;
 
   // 全49区分マスタ（No.8 DS断路器は推奨年数なし、ZPC=零相電圧検出器、PAS末尾スペースなし）
@@ -652,6 +655,7 @@
   let confirmCallback = null;
   let toastTimer = null;
   let siteCandidates = [];
+  let indexPointSites = [];
   const $ = (id) => document.getElementById(id);
 
   function showToast(msg, type = 'info') {
@@ -736,6 +740,54 @@
     });
   }
 
+  function loadIndexPointSites() {
+    return new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(INDEX_DB_NAME);
+        req.onerror = () => resolve([]);
+        req.onsuccess = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(INDEX_STORE_NAME)) {
+            db.close();
+            resolve([]);
+            return;
+          }
+          try {
+            const tx = db.transaction(INDEX_STORE_NAME, 'readonly');
+            const getReq = tx.objectStore(INDEX_STORE_NAME).get(INDEX_MAIN_KEY);
+            getReq.onsuccess = () => {
+              const rec = getReq.result;
+              db.close();
+              if (rec && Array.isArray(rec.pointSites)) {
+                resolve(rec.pointSites);
+              } else {
+                resolve([]);
+              }
+            };
+            getReq.onerror = () => { db.close(); resolve([]); };
+          } catch (_) {
+            db.close();
+            resolve([]);
+          }
+        };
+      } catch (_) {
+        resolve([]);
+      }
+    });
+  }
+
+  function formatDemandCycle(code) {
+    const map = {
+      '1': '毎月1回',
+      '2_odd': '奇数隔月',
+      '2_even': '偶数隔月',
+      '3_0': '3n',
+      '3_1': '3n+1',
+      '3_2': '3n+2'
+    };
+    return map[String(code ?? '')] || (code ? String(code) : '');
+  }
+
   async function loadDoc() {
     try {
       const db = await openDb();
@@ -758,6 +810,7 @@
       });
       await saveDoc();
     }
+    indexPointSites = await loadIndexPointSites();
     populateSiteSelect();
   }
 
@@ -765,27 +818,51 @@
     const sel = $('custSiteSelect');
     if (!sel) return;
     siteCandidates = [];
-    // 1. 同一DB内にある既存の事業場系配列（sites / pointsSites / fieldNotes 等）があれば優先して収集
+    const seen = new Set();
+
+    // 1. index.html（HoanKanriMemoDB / appState / 'main' の pointSites）を最優先で収集
+    indexPointSites.forEach((s) => {
+      const name = String((s && s.name) || '').trim();
+      if (!name || seen.has(name)) return;
+      seen.add(name);
+      const memoParts = [];
+      const cycleLabel = formatDemandCycle(s.demandCycle);
+      if (cycleLabel) memoParts.push(`点検周期：${cycleLabel}`);
+      if (s.demandKva !== undefined && s.demandKva !== null && String(s.demandKva) !== '') {
+        memoParts.push(`容量：${s.demandKva}kVA`);
+      }
+      if (s.address) memoParts.push(`住所：${s.address}`);
+      if (s.memo) memoParts.push(String(s.memo).replace(/\r?\n/g, ' ').trim());
+      siteCandidates.push({
+        name,
+        memo: memoParts.join(' / '),
+        source: 'index'
+      });
+    });
+
+    // 2. 同一DB内（HoanKanriMemoTechDocsDB）の既存候補も補完
     const rawLists = [
       ...(Array.isArray(dbDoc.sites) ? dbDoc.sites : []),
       ...(Array.isArray(dbDoc.pointsSites) ? dbDoc.pointsSites : []),
       ...(Array.isArray(dbDoc.fieldNotes) ? dbDoc.fieldNotes : []),
       ...(Array.isArray(dbDoc.customers) ? dbDoc.customers : [])
     ];
-    const seen = new Set();
     rawLists.forEach((s) => {
-      const name = String(s && (s.name || s.siteName || s.title) || '').trim();
+      const name = String((s && (s.name || s.siteName || s.title)) || '').trim();
       if (!name || seen.has(name)) return;
       seen.add(name);
       const memoParts = [];
       if (s.memo) memoParts.push(s.memo);
       if (s.month || s.inspectMonth) memoParts.push(`点検月：${s.month || s.inspectMonth}`);
       if (s.voltage || s.receiveType) memoParts.push(`受電：${s.voltage || s.receiveType}`);
-      siteCandidates.push({ name, memo: memoParts.join(' / ') });
+      siteCandidates.push({ name, memo: memoParts.join(' / '), source: 'local' });
     });
 
-    sel.innerHTML = '<option value="">-- 事業場を選ぶと名前・メモを自動入力 --</option>'
-      + siteCandidates.map((c, idx) => `<option value="${idx}">${esc(c.name)}${c.memo ? '（' + esc(c.memo) + '）' : ''}</option>`).join('');
+    sel.innerHTML = '<option value="">-- index.htmlの事業場を選ぶと名前・メモを自動入力 --</option>'
+      + siteCandidates.map((c, idx) => {
+        const badge = c.source === 'index' ? '[index] ' : '';
+        return `<option value="${idx}">${esc(badge + c.name)}${c.memo ? '（' + esc(c.memo) + '）' : ''}</option>`;
+      }).join('');
   }
 
   async function saveDoc() {
