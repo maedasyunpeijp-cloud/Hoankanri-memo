@@ -860,8 +860,7 @@
 
     sel.innerHTML = '<option value="">-- index.htmlの事業場を選ぶと名前・メモを自動入力 --</option>'
       + siteCandidates.map((c, idx) => {
-        const badge = c.source === 'index' ? '[index] ' : '';
-        return `<option value="${idx}">${esc(badge + c.name)}${c.memo ? '（' + esc(c.memo) + '）' : ''}</option>`;
+        return `<option value="${idx}">${esc(c.name)}</option>`;
       }).join('');
   }
 
