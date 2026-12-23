@@ -275,6 +275,7 @@
       <div class="home-hero">
         <div class="home-hero-title">⚡ 保安管理メモ(実験環境)</div>
         <div class="home-hero-sub">現場メモ・持ち点数管理（上限33点未満）・技術資料・停電復電訓練・各種計算・車の距離按分</div>
+        <button type="button" id="pwaInstallBtn" class="btn btn-primary btn-sm" style="display:none; margin-top:8px; align-self:flex-start;">📲 ホーム画面に追加（インストール）</button>
       </div>
       <div id="homeMenuGrid" class="menu-grid"></div>
     </div>
@@ -598,6 +599,7 @@
     let siteMapLayer = null;
     let selectedMonthFilter = 'all';
     let isMapPinDragEnabled = false;
+    let deferredInstallPrompt = null;
     function escapeHtml(s) {
       return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
@@ -1524,6 +1526,30 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
+
+      const installBtn = document.getElementById('pwaInstallBtn');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn) installBtn.style.display = 'inline-flex';
+      });
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') {
+            showToast('📲 インストールを開始しました');
+          }
+          deferredInstallPrompt = null;
+          installBtn.style.display = 'none';
+        });
+      }
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (installBtn) installBtn.style.display = 'none';
+        showToast('✅ ホーム画面に追加されました');
+      });
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
