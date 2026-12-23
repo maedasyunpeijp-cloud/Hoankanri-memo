@@ -388,7 +388,7 @@
                 <option value="0.70">4条・6条(1段) 密着 (×0.70)</option>
                 <option value="0.90">4〜6条 S=2d (×0.90)</option>
                 <option value="0.60">6条(2段) 密着 (×0.60)</option>
-                <option value="0.85_8">8条 S=2d (×0.85)</option>
+                <option value="0.85">8条 S=2d (×0.85)</option>
               </select>
             </div>
           </div>
@@ -541,6 +541,7 @@
     let jemaPdfData = { name: '', dataUrl: '', url: DEFAULT_JEMA_URL };
     let cableAmpPdfData = { name: '', dataUrl: '' };
     let pcbPdfData = { name: '', dataUrl: '', url: DEFAULT_PCB_URL };
+    let existingCustomers = []; // equipment_ledger.html と共有するデータを保護するため保持
 
     function escapeHtml(s) {
       return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -582,7 +583,23 @@
         const db = await openDb();
         await new Promise((res, rej) => {
           const tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).put({ jemaPdfData, cableAmpPdfData, pcbPdfData }, 'main');
+          const store = tx.objectStore(STORE_NAME);
+          const getReq = store.get('main');
+          getReq.onsuccess = () => {
+            const current = (getReq.result && typeof getReq.result === 'object') ? getReq.result : {};
+            const payload = {
+              ...current,
+              jemaPdfData,
+              cableAmpPdfData,
+              pcbPdfData
+            };
+            if (Array.isArray(current.customers)) {
+              payload.customers = current.customers;
+            } else if (existingCustomers.length > 0) {
+              payload.customers = existingCustomers;
+            }
+            store.put(payload, 'main');
+          };
           tx.oncomplete = res;
           tx.onerror = () => rej(tx.error);
         });
@@ -602,6 +619,7 @@
           if (data.jemaPdfData) jemaPdfData = data.jemaPdfData;
           if (data.cableAmpPdfData) cableAmpPdfData = data.cableAmpPdfData;
           if (data.pcbPdfData) pcbPdfData = data.pcbPdfData;
+          if (Array.isArray(data.customers)) existingCustomers = data.customers;
         }
       } catch (_) {}
     }

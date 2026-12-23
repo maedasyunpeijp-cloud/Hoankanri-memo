@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>設備台帳管理・更新年表 | equipment_ledger.html</title>
+<style>
+  :root {
+    --bg-body: #0b1120;
+    --bg-card: #111827;
+    --bg-surface: #1e293b;
+    --border: #334155;
+    --border-soft: rgba(148, 163, 184, 0.2);
+    --text-main: #f8fafc;
+    --text-sub: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: #0284c7;
+    --warn: #eab308;
+    --warn-bg: rgba(234, 179, 8, 0.22);
+    --danger: #ef4444;
+    --danger-bg: rgba(239, 68, 68, 0.25);
+    --ok: #10b981;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-body);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  .app-wrap {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 12px 14px 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .top-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .top-nav-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .top-nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .home-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .home-hero-title { font-size: 17px; font-weight: 800; color: #f8fafc; }
+  .home-hero-sub { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+  .main-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .section-label-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .section-title { font-size: 13.5px; font-weight: 700; color: #e2e8f0; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-label { font-size: 11.5px; font-weight: 600; color: var(--text-sub); }
+  .form-input, .form-select {
+    width: 100%;
+    padding: 7px 9px;
+    background: var(--bg-surface);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    outline: none;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--accent); }
+  .form-row-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .form-row-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+  .diagram-block {
+    background: rgba(30, 41, 59, 0.55);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn-primary { background: var(--accent-bg); color: #fff; }
+  .btn-secondary { background: var(--bg-surface); color: var(--text-main); border-color: var(--border); }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-warn { background: #d97706; color: #fff; }
+  .btn-ok { background: #059669; color: #fff; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .btn-xs { padding: 3px 8px; font-size: 11px; }
+  .tl-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .status-pill.ready { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+  .status-pill.warn { background: var(--warn-bg); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.45); }
+  .status-pill.danger { background: var(--danger-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+  .status-pill.empty { background: rgba(148, 163, 184, 0.14); color: var(--text-sub); border: 1px solid var(--border-soft); }
+  .status-pill.clickable { cursor: pointer; background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.5); }
+  .notes-box {
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    color: var(--text-sub);
+    font-size: 12px;
+  }
+  .cust-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .cust-card-info { display: flex; flex-direction: column; gap: 4px; min-width: 220px; flex: 1; }
+  .cust-card-name { font-size: 14.5px; font-weight: 800; color: #f8fafc; }
+  .cust-card-memo { font-size: 12px; color: var(--text-sub); }
+  .cust-card-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .cust-card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tl-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  @media (max-width: 640px) { .tl-tabs { grid-template-columns: 1fr; } }
+  .tl-tab-btn {
+    padding: 10px 12px;
+    background: var(--bg-card);
+    color: var(--text-sub);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .tl-tab-btn.active {
+    background: var(--accent-bg);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .tl-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--text-sub); }
+  .tl-legend-item { display: inline-flex; align-items: center; gap: 4px; }
+  .tl-swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid rgba(255,255,255,0.2); }
+  .tl-swatch.mfg { background: #1d4ed8; }
+  .tl-swatch.rec { background: #ca8a04; }
+  .tl-swatch.over { background: #dc2626; }
+  .tl-swatch.now { background: transparent; border: 2px solid #38bdf8; }
+  .tl-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #0f172a;
+    max-height: 70vh;
+  }
+  table.tl-table, table.ledger-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  table.tl-table th, table.tl-table td,
+  table.ledger-table th, table.ledger-table td {
+    border: 1px solid #334155;
+    padding: 5px 6px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  table.tl-table thead th, table.ledger-table thead th {
+    background: #1e293b;
+    color: #e2e8f0;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    font-weight: 700;
+  }
+  table.tl-table td.txt-left, table.ledger-table td.txt-left { text-align: center; }
+  table.tl-table th.sticky-col, table.tl-table td.sticky-col {
+    position: sticky;
+    background: #111827;
+    z-index: 2;
+  }
+  table.tl-table thead th.sticky-col { background: #1e293b; z-index: 4; }
+  table.tl-table .c-no { left: 0; min-width: 34px; max-width: 34px; }
+  table.tl-table .c-name { left: 34px; min-width: 150px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+  table.tl-table .c-place { left: 184px; min-width: 96px; max-width: 96px; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+  table.tl-table .c-use { left: 280px; min-width: 72px; max-width: 72px; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+  table.tl-table .c-rec { left: 352px; min-width: 68px; max-width: 68px; }
+  table.tl-table .c-mfg { left: 420px; min-width: 48px; max-width: 48px; }
+  table.tl-table .c-op { left: 468px; min-width: 64px; max-width: 64px; box-shadow: 2px 0 6px rgba(0,0,0,0.45); }
+  table.tl-table td.yr-cell { min-width: 30px; padding: 4px 2px; font-weight: 800; font-size: 11px; }
+  table.tl-table td.yr-mfg { background: #1d4ed8; color: #fff; }
+  table.tl-table td.yr-rec { background: #ca8a04; color: #fff; }
+  table.tl-table td.yr-over { background: #dc2626; color: #fff; }
+  table.tl-table th.yr-now { background: #0284c7; color: #fff; border-left: 2px solid #38bdf8; border-right: 2px solid #38bdf8; }
+  table.tl-table td.yr-now { border-left: 2px solid #38bdf8; border-right: 2px solid #38bdf8; }
+  .confirm-bar {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: rgba(220, 38, 38, 0.16);
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: #fecaca;
+  }
+  .confirm-bar.show { display: flex; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid var(--accent);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 9999;
+    max-width: 92vw;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.warn { border-color: var(--warn); color: #fef08a; }
+  .toast.danger { border-color: var(--danger); color: #fecaca; }
+  .fuse-note-list { margin: 0; padding-left: 18px; font-size: 12px; color: var(--text-sub); display: flex; flex-direction: column; gap: 4px; }
+</style>
+</head>
+<body>
+<div class="app-wrap">
+  <header class="top-nav">
+    <div class="top-nav-title">🏢 設備台帳管理・更新年表 <span class="status-pill ready">独立版 / 基準年 2026</span></div>
+    <div class="top-nav-links">
+      <a href="index.html" class="btn btn-secondary btn-xs">← メインメニュー</a>
+      <a href="technicaldata.html" class="btn btn-secondary btn-xs">📚 技術資料</a>
+    </div>
+  </header>
+
+  <!-- インライン2段階確認バー（confirm()不使用） -->
+  <div id="globalConfirmBar" class="confirm-bar">
+    <span id="globalConfirmText">本当に実行しますか？</span>
+    <button type="button" id="globalConfirmYesBtn" class="btn btn-danger btn-xs">実行する</button>
+    <button type="button" id="globalConfirmNoBtn" class="btn btn-secondary btn-xs">キャンセル</button>
+  </div>
+
+  <!-- ビュー1: お客さま一覧 -->
+  <div id="customersView" style="display:flex; flex-direction:column; gap:12px;">
+    <div class="home-hero">
+      <div class="home-hero-title">🏢 お客さま一覧・設備台帳バックアップ</div>
+      <div class="home-hero-sub">IndexedDB（HoanKanriMemoTechDocsDB / docs / 'main'）に保存し、technicaldata.html の customers 配列を引き継ぎます。</div>
+    </div>
+
+    <section class="main-card">
+      <div class="section-label-bar">
+        <span class="section-title" id="custFormTitle">＋ 新規お客さま追加</span>
+        <button type="button" id="custEditCancelBtn" class="btn btn-secondary btn-xs" style="display:none;">編集キャンセル</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="custSiteSelect">保存済み事業場データから読み込み（任意・プルダウン選択）</label>
+        <select id="custSiteSelect" class="form-select">
+          <option value="">-- 事業場を選ぶと名前・メモを自動入力 --</option>
+        </select>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="custNameInput">事業場名・お客さま名（必須）</label>
+          <input type="text" id="custNameInput" class="form-input" placeholder="例: 〇〇ビル、△△工場">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="custMemoInput">メモ（点検月・受電方式など）</label>
+          <input type="text" id="custMemoInput" class="form-input" placeholder="例: 年次点検：10月 / 受電：6.6kV">
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="button" id="custSaveBtn" class="btn btn-primary btn-sm">＋ お客さまを登録</button>
+      </div>
+    </section>
+
+    <section class="main-card">
+      <div class="section-label-bar">
+        <span class="section-title">💾 全台帳バックアップ（JSON入出力）</span>
+        <span id="custTotalBadge" class="status-pill ready">1社</span>
+      </div>
+      <input type="file" id="custJsonFileInput" accept=".json,application/json" style="display:none;">
+      <div class="tl-toolbar">
+        <button type="button" id="custExportJsonBtn" class="btn btn-primary btn-sm">💾 全台帳JSON書き出し</button>
+        <button type="button" id="custImportJsonMergeBtn" class="btn btn-secondary btn-sm">📂 JSON復元（マージ）</button>
+        <button type="button" id="custImportJsonOverwriteBtn" class="btn btn-danger btn-sm">📂 JSON復元（上書き）</button>
+      </div>
+      <div class="notes-box">
+        💡 ブラウザのキャッシュ消去に備えて定期的にJSON書き出ししておくと安全です。PCで入力した台帳をスマホへ移行する用途にも使えます。
+      </div>
+    </section>
+
+    <section class="main-card">
+      <div class="section-title">📋 登録済みお客さま一覧（基準年：2026年）</div>
+      <div id="custListContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </section>
+  </div>
+
+  <!-- ビュー2: お客さま別・設備台帳＆更新年表 -->
+  <div id="detailView" style="display:none; flex-direction:column; gap:12px;">
+    <div class="home-hero">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <div>
+          <div class="home-hero-title" id="tlCustomerTitle">🏢 サンプル事業場</div>
+          <div class="home-hero-sub" id="tlCustomerMemo"></div>
+        </div>
+        <button type="button" id="backToCustomersBtn" class="btn btn-secondary btn-sm">← お客さま一覧へ</button>
+      </div>
+    </div>
+
+    <section class="main-card">
+      <div class="section-label-bar">
+        <span class="section-title">📂 このお客さま専用の台帳CSV入出力・印刷</span>
+        <span id="tlCountBadge" class="status-pill ready">0件</span>
+      </div>
+      <input type="file" id="tlImportLedgerCsvInput" accept=".csv,text/csv" style="display:none;">
+      <div class="tl-toolbar">
+        <button type="button" id="tlImportLedgerCsvBtn" class="btn btn-primary btn-sm">📥 詳細台帳CSV入力</button>
+        <button type="button" id="tlExportLedgerCsvBtn" class="btn btn-secondary btn-sm">📤 詳細台帳CSV出力</button>
+        <button type="button" id="tlPrintBtn" class="btn btn-warn btn-sm">🖨️ 年表を印刷（A4横）</button>
+        <button type="button" id="tlPrintLedgerBtn" class="btn btn-ok btn-sm">🖨️ 詳細台帳を印刷（A4横）</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding-top:8px; border-top:1px solid var(--border-soft);">
+        <span class="form-label">表示年範囲：</span>
+        <input type="number" id="tlStartYear" class="form-input" style="width:92px;" value="2023" min="1950" max="2100">
+        <span style="font-size:12px; color:var(--text-sub);">年 〜</span>
+        <input type="number" id="tlEndYear" class="form-input" style="width:92px;" value="2029" min="1950" max="2100">
+        <span style="font-size:12px; color:var(--text-sub);">年</span>
+        <button type="button" id="tlAutoRangeBtn" class="btn btn-secondary btn-xs">自動調整</button>
+      </div>
+    </section>
+
+    <div class="tl-tabs" role="tablist">
+      <button type="button" class="tl-tab-btn active" id="tlTabMatrixBtn" role="tab" aria-selected="true">📅 更新計画 年表マトリクス</button>
+      <button type="button" class="tl-tab-btn" id="tlTabLedgerBtn" role="tab" aria-selected="false">📋 詳細設備台帳（バックデータ）</button>
+      <button type="button" class="tl-tab-btn" id="tlTabMasterBtn" role="tab" aria-selected="false">📖 49区分マスタ確認</button>
+    </div>
+
+    <!-- タブ1: 年表マトリクス -->
+    <section class="main-card" id="tlMatrixSection">
+      <div class="section-label-bar">
+        <span class="section-title">📅 設備更新計画 年表マトリクス</span>
+        <div class="tl-legend">
+          <span class="tl-legend-item"><span class="tl-swatch mfg"></span>製造年</span>
+          <span class="tl-legend-item"><span class="tl-swatch rec"></span>更新推奨時期</span>
+          <span class="tl-legend-item"><span class="tl-swatch over"></span>推奨上限超過</span>
+          <span class="tl-legend-item"><span class="tl-swatch now"></span>現在年(2026)</span>
+        </div>
+      </div>
+      <div class="tl-table-wrap">
+        <table class="tl-table" id="tlMatrixTable">
+          <thead id="tlMatrixHead"></thead>
+          <tbody id="tlMatrixBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 設備1行追加・編集フォーム（タブ2表示時 or ✏️押下時に表示） -->
+    <section class="main-card" id="tlRowFormSection" style="display:none;">
+      <div class="section-label-bar">
+        <span class="section-title" id="tlRowFormTitle">＋ 設備を1行追加</span>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <span id="tlAutoMatchHint" class="status-pill empty">略称入力で自動推定</span>
+          <button type="button" id="tlRowEditCancelBtn" class="btn btn-secondary btn-xs" style="display:none;">編集キャンセル</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="tlMasterSelect">49区分マスタから選択（任意・自動入力）</label>
+        <select id="tlMasterSelect" class="form-select">
+          <option value="">-- マスタから選ぶと機器名・推奨年数を自動入力 --</option>
+        </select>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group">
+          <label class="form-label" for="tlAddName">機器名（必須 / 略称 Enter・移動で自動変換）</label>
+          <input type="text" id="tlAddName" class="form-input" placeholder="例: VCB, TR, DGR, LBS, DS, CV">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="tlAddPlace">設置場所</label>
+          <input type="text" id="tlAddPlace" class="form-input" placeholder="例: 屋外 / 屋上受電キュービクル">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="tlAddUse">用途</label>
+          <input type="text" id="tlAddUse" class="form-input" placeholder="例: 受電用" value="受電用">
+        </div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group">
+          <label class="form-label" for="tlAddMfg">製造年（西暦・必須）</label>
+          <input type="number" id="tlAddMfg" class="form-input" min="1950" max="2050" placeholder="例: 2012">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="tlAddMin">推奨下限 (min年・空欄でなし)</label>
+          <input type="number" id="tlAddMin" class="form-input" min="1" max="60" placeholder="自動">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="tlAddMax">推奨上限 (max年・空欄でなし)</label>
+          <input type="number" id="tlAddMax" class="form-input" min="1" max="60" placeholder="自動">
+        </div>
+      </div>
+      <div class="diagram-block">
+        <div class="section-title" style="font-size:12px; color:#7dd3fc;">📋 詳細設備台帳スペック（全22列バックデータ）</div>
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label" for="tlAddQty">数量</label><input type="text" id="tlAddQty" class="form-input" placeholder="例: 1台"></div>
+          <div class="form-group"><label class="form-label" for="tlAddOilVol">油量</label><input type="text" id="tlAddOilVol" class="form-input" placeholder="例: 乾式 / 102L"></div>
+          <div class="form-group"><label class="form-label" for="tlAddMaker">メーカー</label><input type="text" id="tlAddMaker" class="form-input" placeholder="例: 三菱電機"></div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label" for="tlAddModel">型式</label><input type="text" id="tlAddModel" class="form-input" placeholder="例: MOC-A3V"></div>
+          <div class="form-group"><label class="form-label" for="tlAddSerialNo">製造番号</label><input type="text" id="tlAddSerialNo" class="form-input" placeholder="例: 1111"></div>
+          <div class="form-group"><label class="form-label" for="tlAddPhase">相</label><input type="text" id="tlAddPhase" class="form-input" placeholder="例: 三相"></div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label" for="tlAddRatedVolt">定格電圧</label><input type="text" id="tlAddRatedVolt" class="form-input" placeholder="例: 6.6kV"></div>
+          <div class="form-group"><label class="form-label" for="tlAddRatedCurr">定格電流</label><input type="text" id="tlAddRatedCurr" class="form-input" placeholder="例: 200A"></div>
+          <div class="form-group"><label class="form-label" for="tlAddCapacity">設備容量</label><input type="text" id="tlAddCapacity" class="form-input" placeholder="例: 350kVA"></div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label" for="tlAddPfCap">PF容量</label><input type="text" id="tlAddPfCap" class="form-input" placeholder="例: 20A"></div>
+          <div class="form-group"><label class="form-label" for="tlAddSetCurr">整定電流</label><input type="text" id="tlAddSetCurr" class="form-input" placeholder="例: 4A"></div>
+          <div class="form-group"><label class="form-label" for="tlAddLever">レバー</label><input type="text" id="tlAddLever" class="form-input" placeholder="例: 1 / 0.5"></div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label" for="tlAddInstCurr">瞬時電流</label><input type="text" id="tlAddInstCurr" class="form-input" placeholder="例: 40"></div>
+          <div class="form-group"><label class="form-label" for="tlAddSetTime">整定時間</label><input type="text" id="tlAddSetTime" class="form-input" placeholder="例: 0.2S"></div>
+          <div class="form-group"><label class="form-label" for="tlAddSetVolt">整定電圧</label><input type="text" id="tlAddSetVolt" class="form-input" placeholder="例: 5%"></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="tlAddNote">備考</label><input type="text" id="tlAddNote" class="form-input" placeholder="例: PCB非含有"></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="button" id="tlAddRowBtn" class="btn btn-primary btn-sm">＋ 台帳・年表に追加</button>
+      </div>
+    </section>
+
+    <!-- タブ2: 詳細設備台帳 -->
+    <section class="main-card" id="tlLedgerSection" style="display:none;">
+      <div class="section-label-bar">
+        <span class="section-title">📋 詳細設備台帳（全22列バックデータ）</span>
+        <span class="status-pill ready">各行の ✏️ から後から変更可</span>
+      </div>
+      <div class="tl-table-wrap">
+        <table class="ledger-table" id="tlLedgerTable">
+          <thead>
+            <tr>
+              <th>No</th><th>機器名</th><th>設置場所</th><th>用途</th><th>推奨年数</th><th>製造年</th>
+              <th>数量</th><th>油量</th><th>メーカー</th><th>型式</th><th>製造番号</th><th>相</th><th>定格電圧</th>
+              <th>定格電流</th><th>設備容量</th><th>PF容量</th><th>整定電流</th><th>レバー</th><th>瞬時電流</th>
+              <th>整定時間</th><th>整定電圧</th><th>備考</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="tlLedgerBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- タブ3: 49区分マスタ確認 -->
+    <section class="main-card" id="tlMasterSection" style="display:none;">
+      <div class="section-label-bar">
+        <span class="section-title">📖 49区分マスタデータ一覧（自動推定・略称変換の参照元）</span>
+        <span id="tlMasterCountBadge" class="status-pill ready">49区分</span>
+      </div>
+      <div class="form-group">
+        <input type="text" id="tlMasterSearchInput" class="form-input" placeholder="🔍 略称（QB, TR, VCB, DS, ZPC 等）・機器名・別名・出典・備考で検索">
+      </div>
+      <div class="tl-table-wrap">
+        <table class="ledger-table" id="tlMasterTable">
+          <thead>
+            <tr>
+              <th>No</th><th>カテゴリ</th><th>略称</th><th>機器名</th><th>検索用別名 (alias)</th><th>設置環境</th><th>推奨年数</th><th>出典</th><th>判定基準・備考</th>
+            </tr>
+          </thead>
+          <tbody id="tlMasterBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="main-card">
+      <div class="section-title">📜 参照マスタ根拠一覧</div>
+      <ul class="fuse-note-list">
+        <li><strong>JEMA 産5216：</strong>一般社団法人 日本電機工業会「汎用電気機器 更新のおすすめ」</li>
+        <li><strong>JEMA 9201：</strong>高圧限流ヒューズ（PF）更新推奨時期（屋内15年 / 屋外10年）</li>
+        <li><strong>日本電線工業会 技資第107号A：</strong>電線・ケーブルの更新推奨時期（高圧CV/CE 屋内20〜30年／屋外10〜20年 等）</li>
+        <li><strong>電池工業会 IPS/TS-007a：</strong>蓄電池設備・充電装置・据置蓄電池の期待寿命</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const DB_NAME = 'HoanKanriMemoTechDocsDB';
+  const DB_VERSION = 1;
+  const STORE_NAME = 'docs';
+  const MAIN_KEY = 'main';
+  const CURRENT_YEAR = 2026;
+
+  // 全49区分マスタ（No.8 DS断路器は推奨年数なし、ZPC=零相電圧検出器、PAS末尾スペースなし）
+  const LIFESPAN_DATA = [
+    { no: 1,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'QB',    name: '高圧受変電設備（キュービクル式）', alias: 'キュービクル 受電盤 高圧受変電', env: '屋内・屋外', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: '外箱発錆・パッキン劣化・絶縁物経年劣化' },
+    { no: 2,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'TR',    name: '油入変圧器（TR）', alias: '変圧器 トランス 油入トランス Oil TR', env: '屋内・屋外', min: 30, max: 30, years: '30年', source: 'JEMA 産5216', note: '絶縁油酸化・ガスケット劣化・低濃度PCB確認要' },
+    { no: 3,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'M-TR',  name: 'モールド変圧器（M-TR）', alias: 'モールドトランス 乾式変圧器 TR', env: '屋内', min: 25, max: 25, years: '25年', source: 'JEMA 産5216', note: '樹脂クラック・部分放電・吸湿劣化' },
+    { no: 4,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'VCB',   name: '高圧真空遮断器（VCB）', alias: '遮断器 真空遮断器', env: '屋内', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: '真空度低下・操作機構グリス硬化・開閉回数' },
+    { no: 5,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'LBS',   name: '高圧交流負荷開閉器（LBS）', alias: '負荷開閉器 高圧開閉器', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '消弧室劣化・ばね疲労・接触抵抗増大' },
+    { no: 6,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'PAS',   name: '高圧気中負荷開閉器（PAS）', alias: '気中開閉器 引込開閉器 柱上開閉器', env: '屋外', min: 10, max: 15, years: '10〜15年', source: 'JEMA 産5216', note: '紫外線・塩害・浸水によるトラッキング劣化' },
+    { no: 7,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'PGS',   name: '高圧ガス負荷開閉器（PGS）', alias: 'ガス開閉器 SF6開閉器', env: '屋外', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: 'ガス漏れ・ブッシング劣化・外箱発錆' },
+    { no: 8,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'DS',    name: '断路器（DS）', alias: 'ディスコン 断路器 高圧断路器', env: '屋内・屋外', min: null, max: null, years: '—', source: '—', note: '推奨更新年数なし（点検時の接触状態・破損で判断）' },
+    { no: 9,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'SC',    name: '高圧進相コンデンサ（SC）', alias: '進相コンデンサ コンデンサ 電力用コンデンサ', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '誘電体劣化・膨らみ・油漏れ・低濃度PCB注意' },
+    { no: 10, cat: 'hv',      catLabel: '高圧受変電', abbr: 'SR',    name: '直列リアクトル（SR）', alias: 'リアクトル 直列', env: '屋内', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: '絶縁劣化・うなり音増大・過熱' },
+    { no: 11, cat: 'hv',      catLabel: '高圧受変電', abbr: 'VT',    name: '計器用変圧器（VT）', alias: 'PT 計器用変成器 変圧器', env: '屋内', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: 'モールド割れ・絶縁低下・過熱' },
+    { no: 12, cat: 'hv',      catLabel: '高圧受変電', abbr: 'CT',    name: '変流器（CT）', alias: '計器用変流器 カレントトランス', env: '屋内', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: '樹脂劣化・層間短絡・端子変色' },
+    { no: 13, cat: 'hv',      catLabel: '高圧受変電', abbr: 'ZCT',   name: '零相変流器（ZCT）', alias: '零相変成器 漏電検出', env: '屋内・屋外', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '樹脂劣化・特性変動（屋外設置は早め推奨）' },
+    { no: 14, cat: 'hv',      catLabel: '高圧受変電', abbr: 'EVT',   name: '接地形計器用変圧器（EVT）', alias: 'GPT 接地変圧器', env: '屋内', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: '絶縁劣化・三次巻線異常過熱' },
+    { no: 15, cat: 'hv',      catLabel: '高圧受変電', abbr: 'ZPD',   name: '零相電圧検出器（ZPD）', alias: 'ZPD コンデンサ形', env: '屋内・屋外', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '静電容量変化・絶縁低下' },
+    { no: 16, cat: 'hv',      catLabel: '高圧受変電', abbr: 'ZPC',   name: '零相電圧検出器（ZPC）', alias: 'ZPC 零相電圧検出器', env: '屋内・屋外', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '屋外・湿気環境での劣化注意' },
+    { no: 17, cat: 'hv',      catLabel: '高圧受変電', abbr: 'LA',    name: '避雷器（LA）', alias: 'アレスター ギャップレス避雷器', env: '屋内・屋外', min: 15, max: 20, years: '15〜20年', source: 'JEMA 産5216', note: 'サージ累積による素子劣化・漏れ電流増' },
+    { no: 18, cat: 'hv',      catLabel: '高圧受変電', abbr: 'PF',    name: '高圧限流ヒューズ（PF・屋内）', alias: '限流ヒューズ ヒューズ 屋内PF', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 9201', note: '経年による可溶体劣化・誤溶断リスク' },
+    { no: 19, cat: 'hv',      catLabel: '高圧受変電', abbr: 'PF-O',  name: '高圧限流ヒューズ（PF・屋外）', alias: '屋外PF 限流ヒューズ屋外', env: '屋外', min: 10, max: 10, years: '10年', source: 'JEMA 9201', note: '熱サイクル・湿気により屋内より短縮' },
+    { no: 20, cat: 'hv',      catLabel: '高圧受変電', abbr: 'MOF',   name: '計器用変成器（MOF）', alias: '受電用MOF VCT', env: '屋内・屋外', min: 20, max: 20, years: '20年', source: '電力会社基準', note: '検満・検定有効期間の確認要' },
+    { no: 21, cat: 'hv',      catLabel: '高圧受変電', abbr: 'BUSH',  name: '高圧ブッシング・支持がいし', alias: 'がいし 支持がいし ブッシング', env: '屋内・屋外', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: '塩塵害・トラッキング・ひび割れ' },
+    { no: 22, cat: 'hv',      catLabel: '高圧受変電', abbr: 'OCR',   name: '過電流継電器（OCR）', alias: '保護継電器 過電流', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: 'コンデンサ劣化・動作時間ドリフト' },
+    { no: 23, cat: 'hv',      catLabel: '高圧受変電', abbr: 'DGR',   name: '地絡方向継電器（DGR）', alias: '保護継電器 地絡継電器 地絡方向', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '電子部品劣化・位相特性ずれ' },
+    { no: 24, cat: 'hv',      catLabel: '高圧受変電', abbr: 'HGR',   name: '高圧地絡継電器（HGR）', alias: 'GR 地絡継電器 無方向地絡', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '電源部電解コンデンサ劣化' },
+    { no: 25, cat: 'hv',      catLabel: '高圧受変電', abbr: 'UVR',   name: '不足電圧継電器（UVR）', alias: '電圧継電器 不足電圧', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '接点劣化・動作値変動' },
+    { no: 26, cat: 'hv',      catLabel: '高圧受変電', abbr: 'OVR',   name: '過電圧継電器（OVR）', alias: '電圧継電器 過電圧', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '接点劣化・動作値変動' },
+    { no: 27, cat: 'hv',      catLabel: '高圧受変電', abbr: 'OVGR',  name: '地絡過電圧継電器（OVGR）', alias: '地絡過電圧', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '電子基板の経年劣化' },
+    { no: 28, cat: 'hv',      catLabel: '高圧受変電', abbr: 'RPR',   name: '逆電力継電器（RPR）', alias: '逆電力', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '太陽光・発電機連系時の誤動作注意' },
+    { no: 29, cat: 'lv',      catLabel: '低圧・制御', abbr: 'ACB',   name: '気中遮断器（ACB）', alias: '低圧主幹遮断器', env: '屋内', min: 15, max: 20, years: '15〜20年', source: 'JEMA 産5216', note: '引出機構・消弧装置・電子トリップ部' },
+    { no: 30, cat: 'lv',      catLabel: '低圧・制御', abbr: 'MCCB',  name: '配線用遮断器（MCCB）', alias: 'ブレーカ ノーヒューズ遮断器 NFB', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '熱動部劣化・開閉ばね疲労' },
+    { no: 31, cat: 'lv',      catLabel: '低圧・制御', abbr: 'ELCB',  name: '漏電遮断器（ELCB）', alias: 'ELB 漏電ブレーカ', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: 'テストボタン動作確認要' },
+    { no: 32, cat: 'lv',      catLabel: '低圧・制御', abbr: 'MG',    name: '電磁接触器（MG / MC）', alias: 'マグネットスイッチ MC 電磁開閉器', env: '屋内', min: 10, max: 10, years: '10年', source: 'JEMA 産5216', note: '接点摩耗・コイル焼損リスク' },
+    { no: 33, cat: 'lv',      catLabel: '低圧・制御', abbr: 'WHM',   name: '電力量計（WHM）', alias: 'メーター 子メーター 積算電力計', env: '屋内・屋外', min: 10, max: 10, years: '10年', source: '計量法', note: '検定有効期間（電子式・機械式で確認）' },
+    { no: 34, cat: 'lv',      catLabel: '低圧・制御', abbr: 'L-SC',  name: '低圧進相コンデンサ', alias: '低圧コンデンサ', env: '屋内', min: 10, max: 10, years: '10年', source: 'JEMA 産5216', note: '膨れ・液漏れ・保安機能確認' },
+    { no: 35, cat: 'lv',      catLabel: '低圧・制御', abbr: 'PANEL', name: '低圧配電盤・分電盤', alias: '分電盤 動力盤 電灯盤', env: '屋内', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: '銅帯接続緩み・内線劣化' },
+    { no: 36, cat: 'cable',   catLabel: '電線・ケーブル', abbr: 'CV-I',  name: '高圧CV / CVTケーブル（屋内・水なし）', alias: 'CV CVT 高圧ケーブル 屋内CV', env: '屋内・水なし', min: 20, max: 30, years: '20〜30年', source: '技資第107号A', note: '絶縁耐力・水トリー影響小' },
+    { no: 37, cat: 'cable',   catLabel: '電線・ケーブル', abbr: 'CV-O',  name: '高圧CV / CVTケーブル（屋外・水あり）', alias: 'CV CVT 高圧ケーブル 屋外CV 地中埋設', env: '屋外・水あり', min: 10, max: 20, years: '10〜20年', source: '技資第107号A', note: '水トリー劣化・早期更新推奨' },
+    { no: 38, cat: 'cable',   catLabel: '電線・ケーブル', abbr: 'CE-I',  name: '高圧CE / CETケーブル（屋内・水なし）', alias: 'CE CET EM-CE 高圧ケーブル 屋内CE', env: '屋内・水なし', min: 20, max: 30, years: '20〜30年', source: '技資第107号A', note: 'エコケーブル・水影響なし' },
+    { no: 39, cat: 'cable',   catLabel: '電線・ケーブル', abbr: 'CE-O',  name: '高圧CE / CETケーブル（屋外・水あり）', alias: 'CE CET EM-CE 高圧ケーブル 屋外CE', env: '屋外・水あり', min: 10, max: 20, years: '10〜20年', source: '技資第107号A', note: '水トリー劣化注意' },
+    { no: 40, cat: 'cable',   catLabel: '電線・ケーブル', abbr: 'LV-CV', name: '600V CVケーブル', alias: '低圧CV CVケーブル', env: '屋内・屋外', min: 20, max: 30, years: '20〜30年', source: '技資第107号A', note: '直射日光・水没環境は短寿命' },
+    { no: 41, cat: 'cable',   catLabel: '電線・ケーブル', abbr: 'HIV',   name: '低圧ビニル電線（IV / HIV / VV）', alias: 'IV HIV VV VVF 屋内配線', env: '屋内', min: 20, max: 30, years: '20〜30年', source: '技資第107号A', note: '熱・紫外線によるシース硬化割れ' },
+    { no: 42, cat: 'cable',   catLabel: '電線・ケーブル', abbr: 'TERM',  name: '高圧ケーブル端末処理材（屋外/屋内）', alias: '端末処理 ストレスコーン Tキット', env: '屋内・屋外', min: 15, max: 20, years: '15〜20年', source: '技資第107号A', note: '塩塵害・トラッキング・テープ劣化' },
+    { no: 43, cat: 'battery', catLabel: '蓄電池設備', abbr: 'MSE',   name: '制御弁式据置鉛蓄電池（MSE等）', alias: '鉛蓄電池 MSE シール蓄電池 バッテリー', env: '25℃基準', min: 7,  max: 9,  years: '7〜9年', source: 'IPS/TS-007a', note: '周囲温度10℃上昇で寿命半減' },
+    { no: 44, cat: 'battery', catLabel: '蓄電池設備', abbr: 'CS',    name: 'ベント形据置鉛蓄電池（CS等）', alias: 'CS 開放形鉛蓄電池', env: '25℃基準', min: 9,  max: 12, years: '9〜12年', source: 'IPS/TS-007a', note: '補水・比重・極板劣化確認' },
+    { no: 45, cat: 'battery', catLabel: '蓄電池設備', abbr: 'CHG',   name: '蓄電池用充電装置（整流器）', alias: '充電器 整流器', env: '屋内', min: 15, max: 15, years: '15年', source: 'IPS/TS-007a', note: '電解コンデンサ・冷却ファン' },
+    { no: 46, cat: 'motor',   catLabel: '電動機・UPS', abbr: 'IM',    name: '低圧・高圧誘導電動機（モーター）', alias: '電動機 モーター', env: '屋内', min: 15, max: 20, years: '15〜20年', source: 'JEMA 産5216', note: '軸受摩耗・巻線絶縁低下' },
+    { no: 47, cat: 'motor',   catLabel: '電動機・UPS', abbr: 'UPS',   name: '無停電電源装置（UPS）', alias: 'UPS 本体', env: '屋内', min: 10, max: 10, years: '10年', source: 'JEMA 産5216', note: '内蔵電池・コンデンサ・ファン交換要' },
+    { no: 48, cat: 'motor',   catLabel: '電動機・UPS', abbr: 'INV',   name: '汎用インバータ', alias: 'インバータ VVVF', env: '屋内', min: 10, max: 10, years: '10年', source: 'JEMA 産5216', note: '主回路平滑コンデンサ劣化' },
+    { no: 49, cat: 'pv',      catLabel: '太陽光・パワコン', abbr: 'PCS', name: '太陽光パワーコンディショナ（PCS）', alias: 'パワコン パワーコンディショナ', env: '屋内・屋外', min: 10, max: 15, years: '10〜15年', source: 'JEMA 産5216', note: 'コンデンサ・基板・冷却ファン' }
+  ];
+  // 初期サンプルデータ29件（詳細設備台帳サンプル_3.csv 準拠・全22列）
+  function buildSampleItems() {
+    return [
+      { no: 1,  name: '高圧気中負荷開閉器（PAS）', place: '引込柱', use: '受電用', minYears: 10, maxYears: 15, mfgYear: 2012, qty: '1台', oilVol: '乾式', maker: '戸上電機', model: 'KLT', serialNo: '1111', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '300A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '方向性' },
+      { no: 2,  name: '地絡方向継電器（DGR）', place: '引込柱', use: '受電用', minYears: 15, maxYears: 15, mfgYear: 2012, qty: '1台', oilVol: '乾式', maker: '戸上電機', model: 'LTR', serialNo: '1112', phase: '三相', ratedVolt: 'AC110V', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '0.2A', lever: '-', instCurr: '-', setTime: '0.2S', setVolt: '5%', note: '' },
+      { no: 3,  name: '高圧CV / CVTケーブル（屋外・水あり）', place: '屋外埋設', use: '受電用', minYears: 10, maxYears: 20, mfgYear: 2020, qty: '1式', oilVol: '乾式', maker: 'SWCC', model: '-', serialNo: '1113', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '水トリー注意' },
+      { no: 4,  name: '高圧受変電設備（キュービクル式）', place: '地下電気室', use: '受電用', minYears: 20, maxYears: 20, mfgYear: 2002, qty: '1面', oilVol: '乾式', maker: '日東工業', model: 'CB', serialNo: '1114', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '350kVA', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'パッキン劣化あり' },
+      { no: 5,  name: '断路器（DS）', place: '地下電気室', use: '避雷器用', minYears: null, maxYears: null, mfgYear: 2002, qty: '1台', oilVol: '乾式', maker: '富士電機', model: 'DS-3', serialNo: '1115', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '200A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '推奨年数なし' },
+      { no: 6,  name: '避雷器（LA）', place: '地下電気室', use: '避雷器用', minYears: 15, maxYears: 20, mfgYear: 2002, qty: '3台', oilVol: '乾式', maker: '音羽電機', model: 'LA-8.4kV', serialNo: '1116', phase: '単相', ratedVolt: '8.4kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 7,  name: '断路器（DS）', place: '地下電気室', use: '受電用', minYears: null, maxYears: null, mfgYear: 2002, qty: '1台', oilVol: '乾式', maker: '富士電機', model: 'DS-3', serialNo: '1117', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '200A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '推奨年数なし' },
+      { no: 8,  name: '高圧真空遮断器（VCB）', place: '地下電気室', use: '受電用', minYears: 20, maxYears: 20, mfgYear: 2002, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'VF-13A', serialNo: '1118', phase: '三相', ratedVolt: '7.2kV', ratedCurr: '400A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '更新提案中' },
+      { no: 9,  name: '変流器（CT）', place: '地下電気室', use: '受電用', minYears: 20, maxYears: 20, mfgYear: 2002, qty: '2台', oilVol: '乾式', maker: '三菱電機', model: 'CD-25ANB', serialNo: '1119', phase: '単相', ratedVolt: '6.6kV', ratedCurr: '50/5A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 10, name: '計器用変圧器（VT）', place: '地下電気室', use: '受電用', minYears: 20, maxYears: 20, mfgYear: 2002, qty: '2台', oilVol: '乾式', maker: '三菱電機', model: 'PD-50HF', serialNo: '1120', phase: '単相', ratedVolt: '6600/110V', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 11, name: '過電流継電器（OCR）', place: '地下電気室', use: '過電流保護', minYears: 15, maxYears: 15, mfgYear: 2002, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'MOC-A3V', serialNo: '1121', phase: '三相', ratedVolt: 'AC110V', ratedCurr: '5A', capacity: '-', pfCap: '-', setCurr: '4A', lever: '1', instCurr: '40', setTime: '-', setVolt: '-', note: '限時・瞬時' },
+      { no: 12, name: '高圧交流負荷開閉器（LBS）', place: '地下電気室', use: '電灯用', minYears: 15, maxYears: 15, mfgYear: 2002, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'LBS-200', serialNo: '1122', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '200A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'PF付' },
+      { no: 13, name: '油入変圧器（TR）', place: '地下電気室', use: '電灯用', minYears: 30, maxYears: 30, mfgYear: 2002, qty: '1台', oilVol: '102L', maker: '日立', model: 'OT-150kVA', serialNo: '1123', phase: '単相', ratedVolt: '6600/210-105V', ratedCurr: '-', capacity: '150kVA', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '低濃度PCB非含有' },
+      { no: 14, name: '高圧交流負荷開閉器（LBS）', place: '地下電気室', use: '動力用', minYears: 15, maxYears: 15, mfgYear: 2002, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'LBS-200', serialNo: '1124', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '200A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'PF付' },
+      { no: 15, name: 'モールド変圧器（M-TR）', place: '地下電気室', use: '動力用', minYears: 25, maxYears: 25, mfgYear: 2002, qty: '1台', oilVol: '乾式', maker: '日立', model: 'MT-200kVA', serialNo: '1125', phase: '三相', ratedVolt: '6600/210V', ratedCurr: '-', capacity: '200kVA', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 16, name: '高圧進相コンデンサ（SC）', place: '地下電気室', use: '進相用', minYears: 15, maxYears: 15, mfgYear: 2002, qty: '1台', oilVol: '8L', maker: 'ニチコン', model: 'AF***', serialNo: '1126', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '50kvar', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'PCB非含有' },
+      { no: 17, name: '直列リアクトル（SR）', place: '地下電気室', use: '進相用', minYears: 20, maxYears: 20, mfgYear: 2002, qty: '1台', oilVol: '8L', maker: 'ニチコン', model: 'SR***', serialNo: '1127', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '3kvar', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 18, name: '制御弁式据置鉛蓄電池（MSE等）', place: '地下電気室', use: '制御用', minYears: 7, maxYears: 9, mfgYear: 2002, qty: '1組', oilVol: '乾式', maker: 'GSユアサ', model: 'MSE-100', serialNo: '1128', phase: '直流', ratedVolt: 'DC108V', ratedCurr: '-', capacity: '100Ah', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '次回交換推奨' },
+      { no: 19, name: '断路器（DS）', place: '地下電気室', use: '第2送り用', minYears: null, maxYears: null, mfgYear: 2022, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'DS-6', serialNo: '1129', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '200A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '推奨年数なし' },
+      { no: 20, name: '高圧真空遮断器（VCB）', place: '地下電気室', use: '第2送り用', minYears: 20, maxYears: 20, mfgYear: 2022, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'VF-13A', serialNo: '1130', phase: '三相', ratedVolt: '7.2kV', ratedCurr: '400A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '更新提案中' },
+      { no: 21, name: '過電流継電器（OCR）', place: '地下電気室', use: '第2送り用', minYears: 15, maxYears: 15, mfgYear: 2022, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'MOC-A3V', serialNo: '1131', phase: '三相', ratedVolt: 'AC110V', ratedCurr: '5A', capacity: '-', pfCap: '-', setCurr: '4A', lever: '0.5', instCurr: '40', setTime: '-', setVolt: '-', note: '限時・瞬時' },
+      { no: 22, name: '変流器（CT）', place: '地下電気室', use: '第2送り用', minYears: 20, maxYears: 20, mfgYear: 2022, qty: '2台', oilVol: '乾式', maker: '三菱電機', model: 'CW-15', serialNo: '1132', phase: '単相', ratedVolt: '6.6kV', ratedCurr: '50/5A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 23, name: '地絡方向継電器（DGR）', place: '地下電気室', use: '第2送り用', minYears: 15, maxYears: 15, mfgYear: 2022, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'MDG-A3V', serialNo: '1133', phase: '三相', ratedVolt: 'AC110V', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '0.2A', lever: '-', instCurr: '-', setTime: '0.2S', setVolt: '5%', note: '' },
+      { no: 24, name: '零相変流器（ZCT）', place: '地下電気室', use: '第2送り用', minYears: 15, maxYears: 15, mfgYear: 2022, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'ZCT-1', serialNo: '1134', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 25, name: '零相電圧検出器（ZPC）', place: '地下電気室', use: '第2送り用', minYears: 15, maxYears: 15, mfgYear: 2022, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'ZPC-1', serialNo: '1135', phase: '単相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 26, name: '高圧CV / CVTケーブル（屋外・水あり）', place: '屋内', use: '第2送り用', minYears: 10, maxYears: 20, mfgYear: 2022, qty: '1式', oilVol: '乾式', maker: '矢崎総業', model: '-', serialNo: '1136', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '水トリー注意' },
+      { no: 27, name: '高圧受変電設備（キュービクル式）', place: '第2ｷｭｰﾋﾞｸﾙ', use: '受電用', minYears: 20, maxYears: 20, mfgYear: 2022, qty: '1面', oilVol: '乾式', maker: '日東工業', model: 'QB-6.6kV', serialNo: '1137', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'パッキン劣化あり' },
+      { no: 28, name: '高圧交流負荷開閉器（LBS）', place: '第2ｷｭｰﾋﾞｸﾙ', use: '動力用', minYears: 15, maxYears: 15, mfgYear: 2022, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'LBS-200', serialNo: '1138', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '200A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'PF付' },
+      { no: 29, name: '油入変圧器（TR）', place: '第2ｷｭｰﾋﾞｸﾙ', use: '動力用', minYears: 30, maxYears: 30, mfgYear: 2022, qty: '1台', oilVol: '120L', maker: '日立', model: 'OT-150kVA', serialNo: '1139', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '500kVA', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '低濃度PCB非含有' }
+    ];
+  }
+
+  let dbDoc = { customers: [] };
+  let currentCustomerId = null;
+  let editingCustId = null;
+  let editingRowIndex = null;
+  let jsonImportMode = 'merge';
+  let currentTab = 'matrix';
+  let confirmCallback = null;
+  let toastTimer = null;
+  let siteCandidates = [];
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(msg, type = 'info') {
+    const el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (type === 'warn' ? ' warn' : type === 'danger' ? ' danger' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.classList.remove('show'); }, 2800);
+  }
+
+  function askConfirm(text, onYes) {
+    $('globalConfirmText').textContent = text;
+    confirmCallback = onYes;
+    $('globalConfirmBar').classList.add('show');
+  }
+  function closeConfirm() {
+    $('globalConfirmBar').classList.remove('show');
+    confirmCallback = null;
+  }
+
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  function formatYears(min, max) {
+    if (min == null && max == null) return '—';
+    if (min != null && max != null) return min === max ? `${min}年` : `${min}〜${max}年`;
+    if (min != null) return `${min}年以上`;
+    return `〜${max}年`;
+  }
+
+  function downloadFile(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function downloadCsvWithBom(rows, filename) {
+    const csv = rows.map(r => r.map(v => {
+      const s = String(v ?? '');
+      return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }).join(',')).join('\r\n');
+    downloadFile('\uFEFF' + csv, filename, 'text/csv;charset=utf-8;');
+  }
+
+  function parseCsv(text) {
+    const rows = [];
+    let row = [], cell = '', inQ = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i + 1];
+      if (inQ) {
+        if (ch === '"' && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') { inQ = false; }
+        else cell += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ',') { row.push(cell); cell = ''; }
+        else if (ch === '\r' && next === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; }
+        else if (ch === '\n' || ch === '\r') { row.push(cell); rows.push(row); row = []; cell = ''; }
+        else cell += ch;
+      }
+    }
+    if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(r => r.some(c => c.trim() !== ''));
+  }
+
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function loadDoc() {
+    try {
+      const db = await openDb();
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).get(MAIN_KEY);
+      const data = await new Promise((res, rej) => { req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); });
+      if (data && typeof data === 'object') {
+        dbDoc = data;
+        if (!Array.isArray(dbDoc.customers)) dbDoc.customers = [];
+      }
+    } catch (e) {
+      showToast('IndexedDB読込エラー: ' + e.message, 'danger');
+    }
+    if (dbDoc.customers.length === 0) {
+      dbDoc.customers.push({
+        id: 'cust_sample_' + Date.now(),
+        name: 'サンプル事業場（屋上キュービクル）',
+        memo: '年次点検：10月 / 受電：6.6kV',
+        items: buildSampleItems()
+      });
+      await saveDoc();
+    }
+    populateSiteSelect();
+  }
+
+  function populateSiteSelect() {
+    const sel = $('custSiteSelect');
+    if (!sel) return;
+    siteCandidates = [];
+    // 1. 同一DB内にある既存の事業場系配列（sites / pointsSites / fieldNotes 等）があれば優先して収集
+    const rawLists = [
+      ...(Array.isArray(dbDoc.sites) ? dbDoc.sites : []),
+      ...(Array.isArray(dbDoc.pointsSites) ? dbDoc.pointsSites : []),
+      ...(Array.isArray(dbDoc.fieldNotes) ? dbDoc.fieldNotes : []),
+      ...(Array.isArray(dbDoc.customers) ? dbDoc.customers : [])
+    ];
+    const seen = new Set();
+    rawLists.forEach((s) => {
+      const name = String(s && (s.name || s.siteName || s.title) || '').trim();
+      if (!name || seen.has(name)) return;
+      seen.add(name);
+      const memoParts = [];
+      if (s.memo) memoParts.push(s.memo);
+      if (s.month || s.inspectMonth) memoParts.push(`点検月：${s.month || s.inspectMonth}`);
+      if (s.voltage || s.receiveType) memoParts.push(`受電：${s.voltage || s.receiveType}`);
+      siteCandidates.push({ name, memo: memoParts.join(' / ') });
+    });
+
+    sel.innerHTML = '<option value="">-- 事業場を選ぶと名前・メモを自動入力 --</option>'
+      + siteCandidates.map((c, idx) => `<option value="${idx}">${esc(c.name)}${c.memo ? '（' + esc(c.memo) + '）' : ''}</option>`).join('');
+  }
+
+  async function saveDoc() {
+    try {
+      const db = await openDb();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(dbDoc, MAIN_KEY);
+      await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+    } catch (e) {
+      showToast('IndexedDB保存エラー: ' + e.message, 'danger');
+    }
+  }
+
+  function getCurrentCustomer() {
+    return dbDoc.customers.find(c => c.id === currentCustomerId) || null;
+  }
+
+  function calcStats(items) {
+    let rec = 0, over = 0;
+    for (const it of (items || [])) {
+      const mfg = Number(it.mfgYear);
+      if (!mfg || (it.minYears == null && it.maxYears == null)) continue;
+      const age = CURRENT_YEAR - mfg;
+      if (it.maxYears != null && age > Number(it.maxYears)) over++;
+      else if (it.minYears != null && age >= Number(it.minYears)) rec++;
+    }
+    return { total: (items || []).length, rec, over };
+  }
+
+  function renderCustomerList() {
+    const list = $('custListContainer');
+    $('custTotalBadge').textContent = `${dbDoc.customers.length}社`;
+    if (!dbDoc.customers.length) {
+      list.innerHTML = '<div class="notes-box">まだお客さまが登録されていません。上のフォームから追加してください。</div>';
+      return;
+    }
+    list.innerHTML = dbDoc.customers.map(c => {
+      const st = calcStats(c.items);
+      return `
+        <div class="cust-card">
+          <div class="cust-card-info">
+            <div class="cust-card-name">${esc(c.name)}</div>
+            <div class="cust-card-memo">${esc(c.memo || 'メモなし')}</div>
+            <div class="cust-card-badges">
+              <span class="status-pill ready">登録 ${st.total}件</span>
+              <span class="status-pill warn">推奨中 ${st.rec}件</span>
+              <span class="status-pill danger">超過 ${st.over}件</span>
+            </div>
+          </div>
+          <div class="cust-card-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-open-cust="${esc(c.id)}">開く</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-edit-cust="${esc(c.id)}">編集</button>
+            <button type="button" class="btn btn-danger btn-sm" data-del-cust="${esc(c.id)}">削除</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function openCustomer(id) {
+    currentCustomerId = id;
+    const c = getCurrentCustomer();
+    if (!c) return;
+    $('tlCustomerTitle').textContent = `🏢 ${c.name}`;
+    $('tlCustomerMemo').textContent = c.memo || 'メモなし';
+    $('customersView').style.display = 'none';
+    $('detailView').style.display = 'flex';
+    autoAdjustYearRange();
+    switchTab(currentTab);
+    renderAllDetail();
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    $('tlTabMatrixBtn').classList.toggle('active', tab === 'matrix');
+    $('tlTabLedgerBtn').classList.toggle('active', tab === 'ledger');
+    $('tlTabMasterBtn').classList.toggle('active', tab === 'master');
+    $('tlMatrixSection').style.display = tab === 'matrix' ? 'flex' : 'none';
+    $('tlLedgerSection').style.display = tab === 'ledger' ? 'flex' : 'none';
+    $('tlMasterSection').style.display = tab === 'master' ? 'flex' : 'none';
+    $('tlRowFormSection').style.display = (tab === 'ledger' || editingRowIndex !== null) ? 'flex' : 'none';
+  }
+
+  function autoAdjustYearRange() {
+    $('tlStartYear').value = Math.max(1950, CURRENT_YEAR - 3);
+    $('tlEndYear').value = Math.min(2100, CURRENT_YEAR + 3);
+  }
+
+  function renderAllDetail() {
+    const c = getCurrentCustomer();
+    if (!c) return;
+    $('tlCountBadge').textContent = `${c.items.length}件`;
+    renderMatrix(c);
+    renderLedger(c);
+    renderMasterTable();
+  }
+
+  function renderMatrix(c) {
+    let startY = parseInt($('tlStartYear').value, 10) || 1999;
+    let endY = parseInt($('tlEndYear').value, 10) || 2035;
+    if (startY > endY) { const t = startY; startY = endY; endY = t; }
+    const years = [];
+    for (let y = startY; y <= endY; y++) years.push(y);
+
+    $('tlMatrixHead').innerHTML = `<tr>
+      <th class="sticky-col c-no">No</th>
+      <th class="sticky-col c-name">機器名</th>
+      <th class="sticky-col c-place">設置場所</th>
+      <th class="sticky-col c-use">用途</th>
+      <th class="sticky-col c-rec">推奨年数</th>
+      <th class="sticky-col c-mfg">製造年</th>
+      <th class="sticky-col c-op">操作</th>
+      ${years.map(y => `<th class="${y === CURRENT_YEAR ? 'yr-now' : ''}">${y}</th>`).join('')}
+    </tr>`;
+
+    $('tlMatrixBody').innerHTML = c.items.map((it, idx) => {
+      const mfg = Number(it.mfgYear);
+      const minY = it.minYears != null && it.minYears !== '' ? Number(it.minYears) : null;
+      const maxY = it.maxYears != null && it.maxYears !== '' ? Number(it.maxYears) : null;
+      const recStr = formatYears(minY, maxY);
+      const tds = years.map(y => {
+        const nowCls = y === CURRENT_YEAR ? ' yr-now' : '';
+        if (mfg && y === mfg) return `<td class="yr-cell yr-mfg${nowCls}">製</td>`;
+        if (mfg && (minY != null || maxY != null)) {
+          const age = y - mfg;
+          if (maxY != null && age > maxY) return `<td class="yr-cell yr-over${nowCls}">超</td>`;
+          if (minY != null && age >= minY && (maxY == null || age <= maxY)) return `<td class="yr-cell yr-rec${nowCls}">更</td>`;
+        }
+        return `<td class="yr-cell${nowCls}"></td>`;
+      }).join('');
+      return `<tr>
+        <td class="sticky-col c-no">${idx + 1}</td>
+        <td class="sticky-col c-name" title="${esc(it.name)}">${esc(it.name)}</td>
+        <td class="sticky-col c-place" title="${esc(it.place)}">${esc(it.place)}</td>
+        <td class="sticky-col c-use" title="${esc(it.use)}">${esc(it.use)}</td>
+        <td class="sticky-col c-rec">${esc(recStr)}</td>
+        <td class="sticky-col c-mfg">${mfg || '—'}</td>
+        <td class="sticky-col c-op">
+          <button type="button" class="btn btn-secondary btn-xs" data-edit-row="${idx}">✏️</button>
+          <button type="button" class="btn btn-danger btn-xs" data-del-row="${idx}">🗑</button>
+        </td>
+        ${tds}
+      </tr>`;
+    }).join('');
+  }
+
+  function renderLedger(c) {
+    $('tlLedgerBody').innerHTML = c.items.map((it, idx) => `<tr>
+      <td>${idx + 1}</td>
+      <td class="txt-left">${esc(it.name)}</td>
+      <td class="txt-left">${esc(it.place)}</td>
+      <td class="txt-left">${esc(it.use)}</td>
+      <td>${esc(formatYears(it.minYears, it.maxYears))}</td>
+      <td>${esc(it.mfgYear || '—')}</td>
+      <td>${esc(it.qty)}</td>
+      <td>${esc(it.oilVol || '')}</td>
+      <td class="txt-left">${esc(it.maker)}</td>
+      <td class="txt-left">${esc(it.model)}</td>
+      <td>${esc(it.serialNo)}</td>
+      <td>${esc(it.phase)}</td>
+      <td>${esc(it.ratedVolt)}</td>
+      <td>${esc(it.ratedCurr)}</td>
+      <td>${esc(it.capacity)}</td>
+      <td>${esc(it.pfCap)}</td>
+      <td>${esc(it.setCurr)}</td>
+      <td>${esc(it.lever)}</td>
+      <td>${esc(it.instCurr)}</td>
+      <td>${esc(it.setTime)}</td>
+      <td>${esc(it.setVolt)}</td>
+      <td class="txt-left">${esc(it.note)}</td>
+      <td>
+        <button type="button" class="btn btn-secondary btn-xs" data-edit-row="${idx}">✏️</button>
+        <button type="button" class="btn btn-danger btn-xs" data-del-row="${idx}">🗑</button>
+      </td>
+    </tr>`).join('');
+  }
+
+  function populateMasterSelect() {
+    const sel = $('tlMasterSelect');
+    LIFESPAN_DATA.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = String(m.no);
+      opt.textContent = `No.${m.no} [${m.abbr}] ${m.name} (${m.years})`;
+      sel.appendChild(opt);
+    });
+  }
+
+  function renderMasterTable() {
+    const q = ($('tlMasterSearchInput').value || '').trim().toLowerCase();
+    const filtered = !q ? LIFESPAN_DATA : LIFESPAN_DATA.filter(m =>
+      [m.abbr, m.name, m.alias, m.source, m.note, m.catLabel].some(s => (s || '').toLowerCase().includes(q))
+    );
+    $('tlMasterCountBadge').textContent = `${filtered.length} / ${LIFESPAN_DATA.length}区分`;
+    $('tlMasterBody').innerHTML = filtered.map(m => `<tr>
+      <td>${m.no}</td>
+      <td>${esc(m.catLabel)}</td>
+      <td><strong>${esc(m.abbr)}</strong></td>
+      <td class="txt-left">${esc(m.name)}</td>
+      <td class="txt-left">${esc(m.alias)}</td>
+      <td>${esc(m.env)}</td>
+      <td>${esc(m.years)}</td>
+      <td>${esc(m.source)}</td>
+      <td class="txt-left">${esc(m.note)}</td>
+    </tr>`).join('');
+  }
+
+  function findMasterMatch(raw) {
+    const t = (raw || '').trim().toUpperCase();
+    if (!t) return null;
+    const exactAbbr = LIFESPAN_DATA.find(m => m.abbr.toUpperCase() === t);
+    if (exactAbbr) return exactAbbr;
+    const exactName = LIFESPAN_DATA.find(m => m.name.toUpperCase() === t);
+    if (exactName) return exactName;
+    const aliasHit = LIFESPAN_DATA.find(m => m.alias.toUpperCase().split(/\s+/).includes(t));
+    if (aliasHit) return aliasHit;
+    return LIFESPAN_DATA.find(m => m.name.toUpperCase().includes(t) || m.alias.toUpperCase().includes(t)) || null;
+  }
+
+  let matchedMaster = null;
+  function updateMatchHint() {
+    const m = findMasterMatch($('tlAddName').value);
+    matchedMaster = m;
+    const hint = $('tlAutoMatchHint');
+    if (m) {
+      hint.textContent = `タップで変換: ${m.name} (${m.years})`;
+      hint.className = 'status-pill clickable';
+    } else {
+      hint.textContent = '略称入力で自動推定';
+      hint.className = 'status-pill empty';
+    }
+  }
+
+  function applyMasterMatch(m) {
+    if (!m) return;
+    $('tlAddName').value = m.name;
+    $('tlAddMin').value = m.min != null ? m.min : '';
+    $('tlAddMax').value = m.max != null ? m.max : '';
+    $('tlAutoMatchHint').textContent = `適用済: ${m.abbr} (${m.years})`;
+    $('tlAutoMatchHint').className = 'status-pill ready';
+  }
+
+  function clearRowForm() {
+    editingRowIndex = null;
+    $('tlRowFormTitle').textContent = '＋ 設備を1行追加';
+    $('tlAddRowBtn').textContent = '＋ 台帳・年表に追加';
+    $('tlRowEditCancelBtn').style.display = 'none';
+    ['tlMasterSelect','tlAddName','tlAddPlace','tlAddMfg','tlAddMin','tlAddMax','tlAddQty','tlAddOilVol','tlAddMaker','tlAddModel','tlAddSerialNo','tlAddPhase','tlAddRatedVolt','tlAddRatedCurr','tlAddCapacity','tlAddPfCap','tlAddSetCurr','tlAddLever','tlAddInstCurr','tlAddSetTime','tlAddSetVolt','tlAddNote'].forEach(id => { $(id).value = ''; });
+    $('tlAddUse').value = '受電用';
+    updateMatchHint();
+  }
+
+  function loadRowToForm(idx) {
+    const c = getCurrentCustomer();
+    if (!c || !c.items[idx]) return;
+    const it = c.items[idx];
+    editingRowIndex = idx;
+    $('tlRowFormTitle').textContent = `✏️ No.${idx + 1} を編集中`;
+    $('tlAddRowBtn').textContent = '💾 行の変更を保存';
+    $('tlRowEditCancelBtn').style.display = 'inline-flex';
+    $('tlRowFormSection').style.display = 'flex';
+    $('tlAddName').value = it.name || '';
+    $('tlAddPlace').value = it.place || '';
+    $('tlAddUse').value = it.use || '';
+    $('tlAddMfg').value = it.mfgYear || '';
+    $('tlAddMin').value = it.minYears != null ? it.minYears : '';
+    $('tlAddMax').value = it.maxYears != null ? it.maxYears : '';
+    $('tlAddQty').value = it.qty || '';
+    $('tlAddOilVol').value = it.oilVol || '';
+    $('tlAddMaker').value = it.maker || '';
+    $('tlAddModel').value = it.model || '';
+    $('tlAddSerialNo').value = it.serialNo || '';
+    $('tlAddPhase').value = it.phase || '';
+    $('tlAddRatedVolt').value = it.ratedVolt || '';
+    $('tlAddRatedCurr').value = it.ratedCurr || '';
+    $('tlAddCapacity').value = it.capacity || '';
+    $('tlAddPfCap').value = it.pfCap || '';
+    $('tlAddSetCurr').value = it.setCurr || '';
+    $('tlAddLever').value = it.lever || '';
+    $('tlAddInstCurr').value = it.instCurr || '';
+    $('tlAddSetTime').value = it.setTime || '';
+    $('tlAddSetVolt').value = it.setVolt || '';
+    $('tlAddNote').value = it.note || '';
+    $('tlRowFormSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function exportLedgerCsv() {
+    const c = getCurrentCustomer();
+    if (!c) return;
+    const header = ['No','機器名','設置場所','用途','推奨年数','製造年','数量','油量','メーカー','型式','製造番号','相','定格電圧','定格電流','設備容量','PF容量','整定電流','レバー','瞬時電流','整定時間','整定電圧','備考'];
+    const rows = [header];
+    c.items.forEach((it, idx) => {
+      rows.push([
+        idx + 1, it.name, it.place, it.use, formatYears(it.minYears, it.maxYears), it.mfgYear || '',
+        it.qty, it.oilVol || '', it.maker, it.model, it.serialNo, it.phase, it.ratedVolt, it.ratedCurr, it.capacity,
+        it.pfCap, it.setCurr, it.lever, it.instCurr, it.setTime, it.setVolt, it.note
+      ]);
+    });
+    downloadCsvWithBom(rows, `${c.name}_詳細設備台帳.csv`);
+    showToast('詳細台帳CSV（22列）を出力しました');
+  }
+
+  function parseYearsStr(s) {
+    const t = String(s || '').trim();
+    if (!t || t === '—' || t === '-') return { min: null, max: null };
+    const nums = t.match(/\d+/g);
+    if (!nums) return { min: null, max: null };
+    if (nums.length >= 2) return { min: Number(nums[0]), max: Number(nums[1]) };
+    return { min: Number(nums[0]), max: Number(nums[0]) };
+  }
+
+  function importLedgerCsvFile(file) {
+    const c = getCurrentCustomer();
+    if (!c || !file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const buf = e.target.result;
+      let text = '';
+      try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+      catch { text = new TextDecoder('shift-jis').decode(buf); }
+      text = text.replace(/^\uFEFF/, '');
+      const rows = parseCsv(text);
+      if (rows.length < 2) { showToast('CSVにデータ行がありません', 'warn'); return; }
+      const newItems = rows.slice(1).map((r, i) => {
+        const y = parseYearsStr(r[4]);
+        return {
+          no: i + 1,
+          name: r[1] || '', place: r[2] || '', use: r[3] || '',
+          minYears: y.min, maxYears: y.max, mfgYear: Number(r[5]) || '',
+          qty: r[6] || '', oilVol: r[7] || '', maker: r[8] || '', model: r[9] || '', serialNo: r[10] || '',
+          phase: r[11] || '', ratedVolt: r[12] || '', ratedCurr: r[13] || '', capacity: r[14] || '',
+          pfCap: r[15] || '', setCurr: r[16] || '', lever: r[17] || '', instCurr: r[18] || '',
+          setTime: r[19] || '', setVolt: r[20] || '', note: r[21] || ''
+        };
+      }).filter(it => it.name.trim() !== '');
+      c.items = newItems;
+      await saveDoc();
+      autoAdjustYearRange();
+      renderAllDetail();
+      showToast(`CSVから${newItems.length}件を読み込みました`);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function openPrintMatrix() {
+    const c = getCurrentCustomer();
+    if (!c) return;
+    let startY = CURRENT_YEAR - 3;
+    let endY = CURRENT_YEAR + 3;
+    const years = [];
+    for (let y = startY; y <= endY; y++) years.push(y);
+    const w = window.open('', '_blank');
+    if (!w) { showToast('ポップアップがブロックされました', 'warn'); return; }
+    const bodyRows = c.items.map((it, idx) => {
+      const mfg = Number(it.mfgYear);
+      const minY = it.minYears != null ? Number(it.minYears) : null;
+      const maxY = it.maxYears != null ? Number(it.maxYears) : null;
+      const cells = years.map(y => {
+        const now = y === CURRENT_YEAR ? ' class="now"' : '';
+        if (mfg && y === mfg) return `<td class="mfg${y === CURRENT_YEAR ? ' now' : ''}">製</td>`;
+        if (mfg && (minY != null || maxY != null)) {
+          const age = y - mfg;
+          if (maxY != null && age > maxY) return `<td class="over${y === CURRENT_YEAR ? ' now' : ''}">超</td>`;
+          if (minY != null && age >= minY && (maxY == null || age <= maxY)) return `<td class="rec${y === CURRENT_YEAR ? ' now' : ''}">更</td>`;
+        }
+        return `<td${now}></td>`;
+      }).join('');
+      return `<tr><td>${idx + 1}</td><td class="l">${esc(it.name)}</td><td class="l">${esc(it.place)}</td><td>${esc(formatYears(minY, maxY))}</td><td>${mfg || '—'}</td>${cells}</tr>`;
+    }).join('');
+    w.document.write(`<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>${esc(c.name)} 更新年表</title>
+<style>
+@page {
+  size: A4 landscape;
+  margin: 12mm 8mm 12mm 8mm;
+  @top-left {
+    content: "${esc(c.name)} 設備更新計画 年表（基準年：${CURRENT_YEAR}年）";
+    font-family: sans-serif;
+    font-size: 9.5pt;
+    font-weight: bold;
+    color: #111;
+  }
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font-family: sans-serif;
+    font-size: 8.5pt;
+    color: #444;
+  }
+}
+body { font-family: sans-serif; font-size: 9px; color: #111; -webkit-print-color-adjust: exact; print-color-adjust: exact; margin: 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 1px solid #444; padding: 2px; text-align: center; }
+th { background: #e2e8f0; }
+td.l { text-align: center; }
+td.mfg { background: #2563eb; color: #fff; font-weight: bold; }
+td.rec { background: #eab308; color: #fff; font-weight: bold; }
+td.over { background: #dc2626; color: #fff; font-weight: bold; }
+th.now, td.now { border-left: 2px solid #0284c7; border-right: 2px solid #0284c7; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+</style></head><body>
+<table><thead><tr><th>No</th><th>機器名</th><th>設置場所</th><th>推奨</th><th>製造</th>${years.map(y => `<th class="${y === CURRENT_YEAR ? 'now' : ''}">${String(y).slice(-2)}</th>`).join('')}</tr></thead>
+<tbody>${bodyRows}</tbody></table>
+<script>window.onload=()=>window.print();<\/script></body></html>`);
+    w.document.close();
+  }
+
+  function openPrintLedger() {
+    const c = getCurrentCustomer();
+    if (!c) return;
+    const w = window.open('', '_blank');
+    if (!w) { showToast('ポップアップがブロックされました', 'warn'); return; }
+
+    const items = c.items || [];
+    const titleText = `${esc(c.name)} 詳細設備台帳（${esc(c.memo || '')}）`;
+
+    const headerHtml = `
+      <colgroup>
+        <col style="width:3%;">
+        <col style="width:13%;">
+        <col style="width:8%;">
+        <col style="width:7%;">
+        <col style="width:7%;">
+        <col style="width:5%;">
+        <col style="width:4%;">
+        <col style="width:5%;">
+        <col style="width:7%;">
+        <col style="width:8%;">
+        <col style="width:5%;">
+        <col style="width:5%;">
+        <col style="width:23%;">
+      </colgroup>
+      <thead>
+        <tr>
+          <th rowspan="2">No</th>
+          <th rowspan="2">機器名</th>
+          <th>設置場所</th><th>用途</th><th>推奨年数</th><th>製造年</th><th>数量</th><th>油量</th><th>メーカー</th><th>型式</th><th colspan="2">製造番号</th>
+          <th rowspan="2">備考</th>
+        </tr>
+        <tr>
+          <th>相</th><th>定格電圧</th><th>定格電流</th><th>設備容量</th><th>PF容量</th><th>整定電流</th><th>レバー</th><th>瞬時電流</th><th>整定時間</th><th>整定電圧</th>
+        </tr>
+      </thead>`;
+
+    // 全機器の2行セットをJSONで印刷ウィンドウに渡し、実測高さで自動ページ分割する
+    const itemsData = items.map((it, idx) => ({
+      no: idx + 1,
+      name: it.name || '',
+      place: it.place || '',
+      use: it.use || '',
+      rec: formatYears(it.minYears, it.maxYears),
+      mfg: it.mfgYear || '—',
+      qty: it.qty || '',
+      oilVol: it.oilVol || '',
+      maker: it.maker || '',
+      model: it.model || '',
+      serialNo: it.serialNo || '',
+      note: it.note || '',
+      phase: it.phase || '',
+      ratedVolt: it.ratedVolt || '',
+      ratedCurr: it.ratedCurr || '',
+      capacity: it.capacity || '',
+      pfCap: it.pfCap || '',
+      setCurr: it.setCurr || '',
+      lever: it.lever || '',
+      instCurr: it.instCurr || '',
+      setTime: it.setTime || '',
+      setVolt: it.setVolt || ''
+    }));
+
+    w.document.write(`<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>${esc(c.name)} 詳細設備台帳</title>
+<style>
+@page { size: A4 landscape; margin: 10mm 8mm; }
+* { box-sizing: border-box; }
+body { font-family: sans-serif; font-size: 8px; color: #111; -webkit-print-color-adjust: exact; print-color-adjust: exact; margin: 0; }
+.print-page { width: 100%; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; }
+.print-page:last-of-type { page-break-after: auto !important; break-after: auto !important; }
+.page-header { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 3px; border-bottom: 1.5px solid #111; padding-bottom: 2px; }
+.page-title { font-size: 10.5px; font-weight: bold; }
+.page-num { font-size: 9.5px; font-weight: bold; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { border: 1px solid #666; padding: 2px 3px; text-align: center; line-height: 1.2; word-wrap: break-word; overflow-wrap: anywhere; }
+thead th { background: #e2e8f0; font-size: 7.5px; }
+td.l { text-align: center; }
+td.no-cell { font-weight: bold; background: #f8fafc; border-bottom: 1.5px solid #111; }
+td.name-cell { font-weight: bold; background: #f8fafc; border-bottom: 1.5px solid #111; vertical-align: middle; }
+td.note-cell { background: #fafafa; border-bottom: 1.5px solid #111; vertical-align: middle; }
+tr.row-top, tr.row-bot { break-inside: avoid; }
+tr.row-bot td { border-bottom: 1.5px solid #111; background: #fafafa; }
+#pagesRoot { width: 100%; }
+</style></head><body>
+<div id="pagesRoot"></div>
+<script>
+(function(){
+  const items = ${JSON.stringify(itemsData)};
+  const titleText = ${JSON.stringify(titleText)};
+  const headerHtml = ${JSON.stringify(headerHtml)};
+  const root = document.getElementById('pagesRoot');
+
+  function esc(v){
+    return String(v ?? '').replace(/[&<>"']/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+    });
+  }
+
+  function makeRowHtml(it){
+    return '<tr class="row-top">'
+      + '<td rowspan="2" class="no-cell">' + it.no + '</td>'
+      + '<td rowspan="2" class="name-cell l">' + esc(it.name) + '</td>'
+      + '<td class="l">' + esc(it.place) + '</td>'
+      + '<td class="l">' + esc(it.use) + '</td>'
+      + '<td>' + esc(it.rec) + '</td>'
+      + '<td>' + esc(it.mfg) + '</td>'
+      + '<td>' + esc(it.qty) + '</td>'
+      + '<td>' + esc(it.oilVol) + '</td>'
+      + '<td class="l">' + esc(it.maker) + '</td>'
+      + '<td class="l">' + esc(it.model) + '</td>'
+      + '<td colspan="2">' + esc(it.serialNo) + '</td>'
+      + '<td rowspan="2" class="note-cell l">' + esc(it.note) + '</td>'
+      + '</tr>'
+      + '<tr class="row-bot">'
+      + '<td>' + esc(it.phase) + '</td>'
+      + '<td>' + esc(it.ratedVolt) + '</td>'
+      + '<td>' + esc(it.ratedCurr) + '</td>'
+      + '<td>' + esc(it.capacity) + '</td>'
+      + '<td>' + esc(it.pfCap) + '</td>'
+      + '<td>' + esc(it.setCurr) + '</td>'
+      + '<td>' + esc(it.lever) + '</td>'
+      + '<td>' + esc(it.instCurr) + '</td>'
+      + '<td>' + esc(it.setTime) + '</td>'
+      + '<td>' + esc(it.setVolt) + '</td>'
+      + '</tr>';
+  }
+
+  function createPage(){
+    const page = document.createElement('div');
+    page.className = 'print-page';
+    page.innerHTML = '<div class="page-header"><div class="page-title">' + titleText + '</div><div class="page-num"></div></div><table>' + headerHtml + '<tbody></tbody></table>';
+    root.appendChild(page);
+    return page;
+  }
+
+  // A4横(210mm) - 上下余白(10mm*2) = 190mm、少し安全余裕を持たせて184mmを1ページ上限とする
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;visibility:hidden;height:184mm;width:1px;';
+  document.body.appendChild(probe);
+  const maxPagePx = probe.getBoundingClientRect().height || 690;
+  probe.remove();
+
+  const pages = [];
+  if (items.length === 0) {
+    pages.push(createPage());
+  } else {
+    let curPage = createPage();
+    let tbody = curPage.querySelector('tbody');
+    pages.push(curPage);
+
+    for (let i = 0; i < items.length; i++) {
+      const tempWrap = document.createElement('tbody');
+      tempWrap.innerHTML = makeRowHtml(items[i]);
+      const r1 = tempWrap.children[0];
+      const r2 = tempWrap.children[1];
+      tbody.appendChild(r1);
+      tbody.appendChild(r2);
+
+      // 1件以上入った状態でページ上限高さを超えたら、その機器を次ページへ送る
+      if (tbody.children.length > 2 && curPage.getBoundingClientRect().height > maxPagePx) {
+        r1.remove();
+        r2.remove();
+        curPage = createPage();
+        tbody = curPage.querySelector('tbody');
+        pages.push(curPage);
+        tbody.appendChild(r1);
+        tbody.appendChild(r2);
+      }
+    }
+  }
+
+  // 最終的な総ページ数で「1 / N」を正確に付与
+  const total = pages.length;
+  pages.forEach(function(p, idx){
+    p.querySelector('.page-num').textContent = (idx + 1) + ' / ' + total;
+  });
+
+  window.onload = function(){ setTimeout(function(){ window.print(); }, 50); };
+})();
+<\/script></body></html>`);
+    w.document.close();
+  }
+
+  function bindEvents() {
+    $('globalConfirmYesBtn').addEventListener('click', () => { const fn = confirmCallback; closeConfirm(); if (fn) fn(); });
+    $('globalConfirmNoBtn').addEventListener('click', closeConfirm);
+
+    $('custSiteSelect').addEventListener('change', (e) => {
+      const idx = e.target.value;
+      if (idx === '' || !siteCandidates[Number(idx)]) return;
+      const picked = siteCandidates[Number(idx)];
+      $('custNameInput').value = picked.name;
+      $('custMemoInput').value = picked.memo || '';
+      showToast(`「${picked.name}」を読み込みました`);
+    });
+
+    $('custSaveBtn').addEventListener('click', async () => {
+      const name = $('custNameInput').value.trim();
+      const memo = $('custMemoInput').value.trim();
+      if (!name) { showToast('事業場名・お客さま名を入力してください', 'warn'); return; }
+      if (editingCustId) {
+        const c = dbDoc.customers.find(x => x.id === editingCustId);
+        if (c) { c.name = name; c.memo = memo; }
+        editingCustId = null;
+        $('custFormTitle').textContent = '＋ 新規お客さま追加';
+        $('custSaveBtn').textContent = '＋ お客さまを登録';
+        $('custEditCancelBtn').style.display = 'none';
+        showToast('お客さま情報を更新しました');
+      } else {
+        dbDoc.customers.push({ id: 'cust_' + Date.now(), name, memo, items: [] });
+        showToast('お客さまを追加しました');
+      }
+      $('custNameInput').value = '';
+      $('custMemoInput').value = '';
+      $('custSiteSelect').value = '';
+      await saveDoc();
+      populateSiteSelect();
+      renderCustomerList();
+    });
+
+    $('custEditCancelBtn').addEventListener('click', () => {
+      editingCustId = null;
+      $('custFormTitle').textContent = '＋ 新規お客さま追加';
+      $('custSaveBtn').textContent = '＋ お客さまを登録';
+      $('custEditCancelBtn').style.display = 'none';
+      $('custNameInput').value = '';
+      $('custMemoInput').value = '';
+    });
+
+    $('custListContainer').addEventListener('click', (e) => {
+      const openId = e.target.getAttribute('data-open-cust');
+      const editId = e.target.getAttribute('data-edit-cust');
+      const delId = e.target.getAttribute('data-del-cust');
+      if (openId) openCustomer(openId);
+      else if (editId) {
+        const c = dbDoc.customers.find(x => x.id === editId);
+        if (!c) return;
+        editingCustId = c.id;
+        $('custFormTitle').textContent = `✏️ 「${c.name}」を編集`;
+        $('custSaveBtn').textContent = '💾 変更を保存';
+        $('custEditCancelBtn').style.display = 'inline-flex';
+        $('custNameInput').value = c.name;
+        $('custMemoInput').value = c.memo || '';
+        $('custNameInput').focus();
+      } else if (delId) {
+        const c = dbDoc.customers.find(x => x.id === delId);
+        if (!c) return;
+        askConfirm(`「${c.name}」の設備台帳を削除しますか？`, async () => {
+          dbDoc.customers = dbDoc.customers.filter(x => x.id !== delId);
+          await saveDoc();
+          renderCustomerList();
+          showToast('お客さまを削除しました');
+        });
+      }
+    });
+
+    $('custExportJsonBtn').addEventListener('click', () => {
+      downloadFile(JSON.stringify({ customers: dbDoc.customers }, null, 2), `equipment_ledger_backup_${CURRENT_YEAR}.json`, 'application/json');
+      showToast('全台帳JSONを書き出しました');
+    });
+    $('custImportJsonMergeBtn').addEventListener('click', () => { jsonImportMode = 'merge'; $('custJsonFileInput').click(); });
+    $('custImportJsonOverwriteBtn').addEventListener('click', () => { jsonImportMode = 'overwrite'; $('custJsonFileInput').click(); });
+    $('custJsonFileInput').addEventListener('change', (e) => {
+      const f = e.target.files[0]; e.target.value = '';
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.customers) ? parsed.customers : null);
+          if (!list) { showToast('JSON形式が正しくありません', 'danger'); return; }
+          if (jsonImportMode === 'overwrite') {
+            dbDoc.customers = list;
+            showToast(`JSONで上書き復元しました（${list.length}社）`);
+          } else {
+            let added = 0;
+            list.forEach(c => {
+              if (!dbDoc.customers.some(x => x.id === c.id)) { dbDoc.customers.push(c); added++; }
+            });
+            showToast(`JSONをマージしました（追加${added}社）`);
+          }
+          await saveDoc();
+          renderCustomerList();
+        } catch (err) {
+          showToast('JSON解析エラー: ' + err.message, 'danger');
+        }
+      };
+      r.readAsText(f);
+    });
+
+    $('backToCustomersBtn').addEventListener('click', () => {
+      clearRowForm();
+      $('detailView').style.display = 'none';
+      $('customersView').style.display = 'flex';
+      renderCustomerList();
+    });
+
+    $('tlTabMatrixBtn').addEventListener('click', () => switchTab('matrix'));
+    $('tlTabLedgerBtn').addEventListener('click', () => switchTab('ledger'));
+    $('tlTabMasterBtn').addEventListener('click', () => switchTab('master'));
+
+    $('tlStartYear').addEventListener('change', () => { const c = getCurrentCustomer(); if (c) renderMatrix(c); });
+    $('tlEndYear').addEventListener('change', () => { const c = getCurrentCustomer(); if (c) renderMatrix(c); });
+    $('tlAutoRangeBtn').addEventListener('click', () => { autoAdjustYearRange(); const c = getCurrentCustomer(); if (c) renderMatrix(c); });
+
+    $('tlImportLedgerCsvBtn').addEventListener('click', () => $('tlImportLedgerCsvInput').click());
+    $('tlImportLedgerCsvInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; importLedgerCsvFile(f); });
+    $('tlExportLedgerCsvBtn').addEventListener('click', exportLedgerCsv);
+    $('tlPrintBtn').addEventListener('click', openPrintMatrix);
+    $('tlPrintLedgerBtn').addEventListener('click', openPrintLedger);
+
+    $('tlMasterSelect').addEventListener('change', (e) => {
+      const m = LIFESPAN_DATA.find(x => String(x.no) === e.target.value);
+      if (m) applyMasterMatch(m);
+    });
+    $('tlAddName').addEventListener('input', updateMatchHint);
+    $('tlAddName').addEventListener('blur', () => { if (matchedMaster) applyMasterMatch(matchedMaster); });
+    $('tlAddName').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && matchedMaster) { e.preventDefault(); applyMasterMatch(matchedMaster); }
+    });
+    $('tlAutoMatchHint').addEventListener('click', () => { if (matchedMaster) applyMasterMatch(matchedMaster); });
+
+    $('tlRowEditCancelBtn').addEventListener('click', () => { clearRowForm(); if (currentTab !== 'ledger') $('tlRowFormSection').style.display = 'none'; });
+    $('tlAddRowBtn').addEventListener('click', async () => {
+      const c = getCurrentCustomer();
+      if (!c) return;
+      const name = $('tlAddName').value.trim();
+      const mfgYear = Number($('tlAddMfg').value) || '';
+      if (!name) { showToast('機器名は必須です', 'warn'); return; }
+      const item = {
+        no: editingRowIndex !== null ? editingRowIndex + 1 : c.items.length + 1,
+        name,
+        place: $('tlAddPlace').value.trim(),
+        use: $('tlAddUse').value.trim(),
+        minYears: $('tlAddMin').value === '' ? null : Number($('tlAddMin').value),
+        maxYears: $('tlAddMax').value === '' ? null : Number($('tlAddMax').value),
+        mfgYear,
+        qty: $('tlAddQty').value.trim(),
+        oilVol: $('tlAddOilVol').value.trim(),
+        maker: $('tlAddMaker').value.trim(),
+        model: $('tlAddModel').value.trim(),
+        serialNo: $('tlAddSerialNo').value.trim(),
+        phase: $('tlAddPhase').value.trim(),
+        ratedVolt: $('tlAddRatedVolt').value.trim(),
+        ratedCurr: $('tlAddRatedCurr').value.trim(),
+        capacity: $('tlAddCapacity').value.trim(),
+        pfCap: $('tlAddPfCap').value.trim(),
+        setCurr: $('tlAddSetCurr').value.trim(),
+        lever: $('tlAddLever').value.trim(),
+        instCurr: $('tlAddInstCurr').value.trim(),
+        setTime: $('tlAddSetTime').value.trim(),
+        setVolt: $('tlAddSetVolt').value.trim(),
+        note: $('tlAddNote').value.trim()
+      };
+      if (editingRowIndex !== null) {
+        c.items[editingRowIndex] = item;
+        showToast('行の変更を保存しました');
+      } else {
+        c.items.push(item);
+        showToast('設備を追加しました');
+      }
+      clearRowForm();
+      await saveDoc();
+      renderAllDetail();
+    });
+
+    $('detailView').addEventListener('click', (e) => {
+      const editIdx = e.target.getAttribute('data-edit-row');
+      const delIdx = e.target.getAttribute('data-del-row');
+      if (editIdx !== null) loadRowToForm(Number(editIdx));
+      else if (delIdx !== null) {
+        const c = getCurrentCustomer();
+        const i = Number(delIdx);
+        if (!c || !c.items[i]) return;
+        askConfirm(`No.${i + 1}「${c.items[i].name}」を削除しますか？`, async () => {
+          c.items.splice(i, 1);
+          await saveDoc();
+          renderAllDetail();
+          showToast('行を削除しました');
+        });
+      }
+    });
+
+    $('tlMasterSearchInput').addEventListener('input', renderMasterTable);
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    populateMasterSelect();
+    bindEvents();
+    await loadDoc();
+    renderCustomerList();
+  });
+})();
+</script>
+</body>
+</html>

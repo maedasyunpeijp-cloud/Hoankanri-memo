@@ -11,7 +11,7 @@
   <link id="pwaFaviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230b1120'/%3E%3Ctext x='96' y='124' text-anchor='middle' font-size='96'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
   <link id="pwaAppleIconLink" rel="apple-touch-icon" href="">
   <link id="pwaManifestLink" rel="manifest" href="./manifest.json">
-  <title>保安管理メモ(実験環境)ver1.001</title>
+  <title>保安管理メモ(実験環境)ver1.02</title>
   <!-- 地図表示ライブラリ Leaflet（CDN） -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -260,7 +260,7 @@
         <div style="min-width:0;">
           <h1 class="brand-title">
             <span>⚡ 保安管理メモ(実験環境)</span>
-            <span style="font-size:10px; font-weight:700; color:#7dd3fc; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.35); padding:2px 6px; border-radius:999px;">ver1.001</span>
+            <span style="font-size:10px; font-weight:700; color:#7dd3fc; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.35); padding:2px 6px; border-radius:999px;">ver1.02</span>
           </h1>
           <div class="brand-sub">電気保安管理 現場ポータル（分割構成・完全オフライン対応）</div>
         </div>
@@ -385,6 +385,10 @@
           <input type="text" id="ptSiteAddress" class="form-input" placeholder="例: 兵庫県明石市中崎1-5-1">
           <div id="ptGeocodeStatusText" style="font-size:11px; color:var(--text-muted);"></div>
         </div>
+        <div class="form-group">
+          <label class="form-label" for="ptSitePhone">電話番号（任意・ワンタップ発信対応）</label>
+          <input type="tel" id="ptSitePhone" class="form-input" placeholder="例: 078-123-4567">
+        </div>
         <div id="pointsCalcResult"></div>
       </section>
     </div>
@@ -401,8 +405,12 @@
           <span class="section-title">📍 登録事業場マップ</span>
           <span id="mapPinCountBadge" class="status-pill ready">0件表示</span>
         </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="toggleMapDragModeBtn" class="btn btn-secondary btn-sm">🔓 ピン移動を有効にする</button>
+          <span id="mapDragModeStatus" class="status-pill empty">🔒 誤移動防止ロック中</span>
+        </div>
         <div class="form-group">
-          <label class="form-label" for="mapMonthFilterSelect">📅 点検月で絞り込み</label>
+          <label class="form-label" for="mapMonthFilterSelect">📅 点検月で絞り込み（現場メモ・マップ共通）</label>
           <select id="mapMonthFilterSelect" class="form-select">
             <option value="all" selected>すべての月</option>
             <option value="1">1月</option>
@@ -419,25 +427,25 @@
             <option value="12">12月</option>
           </select>
         </div>
-        <div id="siteMapCanvas"></div>
-        <div style="display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--text-sub); align-items:center;">
-          <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:12px; height:12px; border-radius:50%; background:#3b82f6; border:2px solid #fff; display:inline-block;"></span>毎月1回</span>
-          <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:12px; height:12px; border-radius:50%; background:#10b981; border:2px solid #fff; display:inline-block;"></span>隔月（奇数・偶数）</span>
-          <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:12px; height:12px; border-radius:50%; background:#f59e0b; border:2px solid #fff; display:inline-block;"></span>3か月に1回</span>
-          <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:12px; height:12px; border-radius:50%; background:#94a3b8; border:2px solid #fff; display:inline-block;"></span>完了（チェック済）</span>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; font-size:11.5px; color:var(--text-sub);">
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:10px; height:10px; border-radius:50%; background:#3b82f6; display:inline-block;"></span>毎月</span>
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:10px; height:10px; border-radius:50%; background:#10b981; display:inline-block;"></span>隔月</span>
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:10px; height:10px; border-radius:50%; background:#f59e0b; display:inline-block;"></span>3か月に1回</span>
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:10px; height:10px; border-radius:50%; background:#94a3b8; display:inline-block;"></span>完了</span>
         </div>
+        <div id="siteMapCanvas"></div>
         <div style="font-size:11.5px; color:var(--text-muted); line-height:1.5;">
-          ※ピンを<strong>ドラッグ＆ドロップ</strong>すると、その場で緯度・経度を微調整して自動保存できます。<br>
+          ※ピン位置を動かす際は、上の<strong>「🔓 ピン移動を有効にする」</strong>ボタンを押してからドラッグ＆ドロップしてください（自動で保存されます）。<br>
           ※オフライン環境（圏外）では地図タイルの背景が表示されない場合があります。座標（緯度・経度）が未登録の物件は下のリストから「編集」で追加してください。
         </div>
       </section>
 
-      <section class="main-card" style="gap:8px;">
+      <section class="main-card" style="gap:10px;">
         <div class="section-label-bar">
-          <div class="section-title">📋 事業場 位置情報リスト</div>
-          <div id="mapMonthCheckControls" style="display:none; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span id="mapMonthRemainBadge" class="status-pill ready">残 0件</span>
-            <button type="button" id="resetMapMonthChecksBtn" class="btn btn-danger btn-sm" style="padding:5px 9px;">🔄 チェック全リセット</button>
+          <span class="section-title">📋 事業場 位置情報リスト</span>
+          <div id="mapMonthCheckControls" style="display:none; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span id="mapMonthRemainBadge" class="status-pill empty">残 0 / 0件</span>
+            <button type="button" id="resetMapMonthChecksBtn" class="btn btn-secondary btn-sm">🔄 チェックをリセット</button>
           </div>
         </div>
         <div id="resetMapMonthConfirmBox" class="confirm-box">
@@ -456,7 +464,7 @@
     <div class="bottom-bar-inner" style="grid-template-columns:1fr 1fr 1fr;">
       <button type="button" id="customBackHomeBottomBtn" class="btn btn-secondary btn-sm">🏠 メニュー</button>
       <button type="button" id="openAddCustomNoteBtn" class="btn btn-primary btn-sm">➕ 追加</button>
-      <button type="button" id="customOpenDataBtn" class="btn btn-secondary btn-sm">💾 データ管理</button>
+      <button type="button" id="customOpenDataBtn" class="btn btn-secondary btn-sm">💾 データ</button>
     </div>
   </nav>
 
@@ -468,44 +476,44 @@
   </nav>
 
   <!-- データ管理モーダル -->
-  <div id="dataModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div id="dataModal" class="modal-backdrop">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h2 class="modal-title">💾 データ管理・公開用書き出し</h2>
+        <h2 class="modal-title">💾 データ管理・オフライン設定</h2>
         <button type="button" id="closeDataModalBtn" class="btn btn-secondary btn-sm">✕</button>
       </div>
       <div class="modal-body">
         <div id="storageUsageInfo" class="storage-card"></div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button type="button" id="exportJsonBackupBtn" class="btn btn-success btn-sm">💾 JSONバックアップ</button>
-          <button type="button" id="importJsonBackupBtn" class="btn btn-secondary btn-sm">📂 JSON復元</button>
+        <div class="storage-card">
+          <strong>JSONバックアップ（事業場＋月別チェック履歴）</strong>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" id="exportJsonBackupBtn" class="btn btn-primary btn-sm">💾 JSON保存</button>
+            <button type="button" id="importJsonBackupBtn" class="btn btn-secondary btn-sm">📂 JSON復元</button>
+          </div>
+          <input type="file" id="importJsonBackupInput" accept=".json,application/json" style="display:none;">
         </div>
-        <input type="file" id="importJsonBackupInput" accept=".json,application/json" style="display:none;">
-        <button type="button" id="exportPublicIndexBtn" class="btn btn-primary btn-sm" style="width:100%;">
-          🌐 ① 公開用 index.html を書き出し（顧客データ非包含）
-        </button>
-        <div style="font-size:11px; color:var(--text-muted); margin-top:-4px;">
-          ※事業場データ・月別チェック記録はIndexedDB保存のため、書き出されるHTMLには含まれません。
+        <div class="storage-card">
+          <strong>公開・オフライン用ファイル書き出し</strong>
+          <button type="button" id="exportSwJsBtn" class="btn btn-secondary btn-sm">⚙️ ② 完全オフライン用 sw.js を書き出し</button>
+          <button type="button" id="exportPublicIndexBtn" class="btn btn-secondary btn-sm">🌐 公開用 index.html を書き出し</button>
+          <div style="font-size:11px; color:var(--text-muted);">※事業場データ・月別チェックはIndexedDB保存のためHTMLには含まれません。</div>
         </div>
-        <button type="button" id="exportSwJsBtn" class="btn btn-secondary btn-sm" style="width:100%;">
-          ⚙️ ② 完全オフライン用 sw.js を書き出し（全5HTML対応）
-        </button>
-        <button type="button" id="askResetBtn" class="btn btn-danger btn-sm" style="width:100%;">
-          🔄 初期サンプル40件に戻す
-        </button>
-        <div id="resetConfirmBox" class="confirm-box">
-          <div style="font-size:12px; font-weight:700; color:#fca5a5;">現在のリストを初期サンプル40件に戻しますか？</div>
-          <div style="display:flex; gap:8px; justify-content:flex-end;">
-            <button type="button" id="cancelResetBtn" class="btn btn-secondary btn-sm">やめる</button>
-            <button type="button" id="confirmResetBtn" class="btn btn-danger-solid btn-sm">初期化する</button>
+        <div class="storage-card">
+          <button type="button" id="askResetBtn" class="btn btn-danger btn-sm">🔄 初期サンプル40件に戻す</button>
+          <div id="resetConfirmBox" class="confirm-box">
+            <div style="font-size:12px; font-weight:700; color:#fca5a5;">現在の事業場リストを初期サンプル40件に戻しますか？</div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button type="button" id="cancelResetBtn" class="btn btn-secondary btn-sm">やめる</button>
+              <button type="button" id="confirmResetBtn" class="btn btn-danger-solid btn-sm">戻す</button>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 事業場メモ編集モーダル -->
-  <div id="siteEditModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <!-- 事業場編集モーダル -->
+  <div id="siteEditModal" class="modal-backdrop">
     <div class="modal-dialog">
       <div class="modal-header">
         <h2 id="siteEditModalTitle" class="modal-title">事業場メモを編集</h2>
@@ -514,15 +522,15 @@
       <div class="modal-body">
         <div class="form-group">
           <label class="form-label" for="editSiteName">事業場名</label>
-          <input type="text" id="editSiteName" class="form-input">
+          <input type="text" id="editSiteName" class="form-input" placeholder="例: 〇〇工場">
         </div>
         <div class="form-row-2">
           <div class="form-group">
-            <label class="form-label" for="editSiteKva">需要設備 (kVA)</label>
+            <label class="form-label" for="editSiteKva">需要設備容量 (kVA)</label>
             <input type="number" id="editSiteKva" class="form-input" min="0" step="5">
           </div>
           <div class="form-group">
-            <label class="form-label" for="editSiteCycle">点検月</label>
+            <label class="form-label" for="editSiteCycle">点検月（頻度）</label>
             <select id="editSiteCycle" class="form-select">
               <option value="1">毎月1回</option>
               <option value="2_odd">奇数隔月</option>
@@ -560,6 +568,10 @@
           <textarea id="editSiteMemo" class="form-textarea"></textarea>
         </div>
         <div class="form-group">
+          <label class="form-label" for="editSitePhone">電話番号（任意・ワンタップ発信対応）</label>
+          <input type="tel" id="editSitePhone" class="form-input" placeholder="例: 078-123-4567">
+        </div>
+        <div class="form-group">
           <label class="form-label" for="editSiteUrl">関連URL</label>
           <input type="url" id="editSiteUrl" class="form-input" placeholder="https://...">
         </div>
@@ -585,7 +597,7 @@
     let siteMapInstance = null;
     let siteMapLayer = null;
     let selectedMonthFilter = 'all';
-
+    let isMapPinDragEnabled = false;
     function escapeHtml(s) {
       return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
@@ -652,6 +664,7 @@
         emergKw: it.emergKw,
         primeKw: 0,
         memo: '',
+        phone: '',
         url: '',
         address: it.address,
         lat: it.lat,
@@ -837,6 +850,194 @@
       switchView('custom');
     }
 
+    function switchFieldNotesTab(tab) {
+      const isCalc = tab === 'calc';
+      document.querySelectorAll('#fieldNotesTabs .fuse-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.fnTab === (isCalc ? 'calc' : 'list'));
+      });
+      const mainPanel = document.getElementById('fieldNotesMainPanel');
+      const calcPanel = document.getElementById('fieldNotesCalcPanel');
+      if (mainPanel) mainPanel.style.display = isCalc ? 'none' : 'flex';
+      if (calcPanel) calcPanel.style.display = isCalc ? 'flex' : 'none';
+      if (isCalc) calcPointsPreview();
+    }
+
+    function calcPointsPreview() {
+      const resEl = document.getElementById('pointsCalcResult');
+      if (!resEl) return;
+      const draft = {
+        demandKva: Number(document.getElementById('ptDemandKva')?.value) || 0,
+        demandCycle: document.getElementById('ptDemandCycle')?.value || '2_odd',
+        emergKw: Number(document.getElementById('ptEmergKw')?.value) || 0,
+        primeKw: Number(document.getElementById('ptPrimeKw')?.value) || 0
+      };
+      const c = calcSite(draft);
+      const sum = calcSummary();
+      const afterTotal = sum.total + c.raw;
+      resEl.innerHTML = `
+        <div class="fuse-result-box" style="${afterTotal >= 33 ? 'border-color:rgba(239,68,68,0.55); background:rgba(239,68,68,0.12);' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:12px; font-weight:800; color:var(--text-sub);">この事業場の換算点数</span>
+            <span class="status-pill ${afterTotal >= 33 ? 'empty' : 'ready'}">${afterTotal >= 33 ? '⚠️ 追加後は33点以上' : '✅ 追加後 ' + afterTotal.toFixed(2) + ' 点'}</span>
+          </div>
+          <div class="fuse-result-main">${c.raw.toFixed(3)} 点</div>
+          <div class="fuse-spec-grid">
+            <div class="fuse-spec-item"><div class="fuse-spec-label">需要設備</div><div class="fuse-spec-val">${c.demandPt.toFixed(3)} 点</div></div>
+            <div class="fuse-spec-item"><div class="fuse-spec-label">発電設備</div><div class="fuse-spec-val">${(c.emergPt + c.primePt).toFixed(3)} 点</div></div>
+          </div>
+          <button type="button" class="btn btn-success btn-sm" onclick="addDraftSite()">➕ リストに追加</button>
+        </div>
+      `;
+    }
+
+    function openSiteEditModal(siteId) {
+      editingSiteId = siteId || null;
+      const site = editingSiteId ? pointSites.find(x => x.id === editingSiteId) : null;
+      document.getElementById('siteEditModalTitle').textContent = site ? '事業場メモを編集' : '新規事業場を追加';
+      document.getElementById('editSiteName').value = site?.name || '';
+      document.getElementById('editSiteKva').value = site?.demandKva ?? 300;
+      document.getElementById('editSiteCycle').value = site?.demandCycle || '1';
+      document.getElementById('editSiteFee').value = site?.fee ?? 25000;
+      document.getElementById('editSiteAddress').value = site?.address || '';
+      document.getElementById('editSiteLat').value = site?.lat ?? '';
+      document.getElementById('editSiteLng').value = site?.lng ?? '';
+      document.getElementById('editSiteMemo').value = site?.memo || '';
+      document.getElementById('editSitePhone').value = site?.phone || '';
+      document.getElementById('editSiteUrl').value = site?.url || '';
+      const statusEl = document.getElementById('geocodeStatusText');
+      if (statusEl) statusEl.textContent = '';
+      document.getElementById('deleteSiteBtn').style.display = site ? 'inline-flex' : 'none';
+      document.getElementById('siteEditModal').classList.add('open');
+    }
+
+    function renderCustomMenuView() {
+      syncMonthFilterUI(selectedMonthFilter);
+      const sum = calcSummary();
+      const kpiEl = document.getElementById('pointsSummaryKpi');
+      if (kpiEl) {
+        kpiEl.innerHTML = `
+          <div class="fuse-result-box" style="${sum.total >= 33 ? 'border-color:rgba(239,68,68,0.55); background:rgba(239,68,68,0.12);' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <span style="font-size:12px; font-weight:800; color:var(--text-sub);">現在の合計持ち点数（上限33点未満）</span>
+              <span class="status-pill ${sum.total >= 33 ? 'empty' : 'ready'}">${pointSites.length} 件 / 小規模控除 ${Math.min(sum.smallCnt, 10)} 件</span>
+            </div>
+            <div class="fuse-result-main">${sum.total.toFixed(2)} 点</div>
+            <div class="fuse-spec-grid">
+              <div class="fuse-spec-item"><div class="fuse-spec-label">月額手数料 合計</div><div class="fuse-spec-val">${sum.feeSum.toLocaleString()} 円</div></div>
+              <div class="fuse-spec-item"><div class="fuse-spec-label">控除前 / 控除額</div><div class="fuse-spec-val">${sum.rawSum.toFixed(2)} / −${sum.deduct.toFixed(2)}</div></div>
+            </div>
+          </div>
+        `;
+      }
+
+      const container = document.getElementById('customNotesContainer');
+      if (!container) return;
+      const q = (document.getElementById('customNoteSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = pointSites.filter(s => {
+        if (!matchesInspectionMonth(s.demandCycle, selectedMonthFilter)) return false;
+        if (!q) return true;
+        return [s.name, s.memo, s.address, s.phone].some(v => String(v || '').toLowerCase().includes(q));
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="notes-box" style="text-align:center;">該当する事業場がありません。</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => {
+        const c = calcSite(s);
+        const gUrl = buildGoogleMapsUrl(s);
+        const phone = (s.phone || '').trim();
+        return `
+          <article class="custom-note-card">
+            <div class="custom-note-header">
+              <div style="min-width:0;">
+                <h3 class="custom-note-title">${escapeHtml(s.name)}</h3>
+                <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">
+                  ${s.demandKva}kVA / ${getCycleLabel(s.demandCycle)} / <strong>${c.raw.toFixed(2)}点</strong>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openSiteEditModal('${escapeHtml(s.id)}')">✏️ 編集</button>
+            </div>
+            ${s.address ? `<div style="font-size:12px; color:var(--text-sub);">📍 ${escapeHtml(s.address)}</div>` : ''}
+            ${s.memo ? `<div class="notes-box">${escapeHtml(s.memo)}</div>` : ''}
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${phone ? `<a href="tel:${escapeHtml(phone.replace(/[^0-9+*#]/g, ''))}" class="btn btn-secondary btn-sm">📞 ${escapeHtml(phone)}</a>` : ''}
+              ${gUrl ? `<a href="${escapeHtml(gUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🗺️ Googleマップ</a>` : ''}
+              ${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🔗 関連URL</a>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function importCsvFile(file) {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const text = String(reader.result || '').replace(/^\uFEFF/, '');
+          const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+          if (lines.length < 2) return showToast('⚠️ CSVにデータ行がありません');
+          const parseLine = (line) => {
+            const out = [];
+            let cur = '', inQ = false;
+            for (let i = 0; i < line.length; i++) {
+              const ch = line[i];
+              if (inQ) {
+                if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+                else if (ch === '"') inQ = false;
+                else cur += ch;
+              } else {
+                if (ch === '"') inQ = true;
+                else if (ch === ',') { out.push(cur); cur = ''; }
+                else cur += ch;
+              }
+            }
+            out.push(cur);
+            return out;
+          };
+          const headers = parseLine(lines[0]);
+          const idx = (name) => headers.findIndex(h => h.trim().includes(name));
+          const iName = idx('事業場名'), iFee = idx('月額手数料'), iKva = idx('容量'), iCycle = idx('点検月');
+          const iMemo = idx('メモ'), iUrl = idx('URL'), iAddr = idx('住所'), iLat = idx('緯度'), iLng = idx('経度'), iPhone = idx('電話');
+          const cycleFromLabel = (lbl) => {
+            const s = String(lbl || '');
+            if (s.includes('奇数')) return '2_odd';
+            if (s.includes('偶数')) return '2_even';
+            if (s.includes('3n+1')) return '3_1';
+            if (s.includes('3n+2')) return '3_2';
+            if (s.includes('3n')) return '3_0';
+            return '1';
+          };
+          pointSites = lines.slice(1).map((line, n) => {
+            const cols = parseLine(line);
+            return {
+              id: 'site_csv_' + Date.now() + '_' + n,
+              name: iName >= 0 ? (cols[iName] || '').trim() : ('事業場_' + (n + 1)),
+              fee: iFee >= 0 ? (Number(cols[iFee]) || 0) : 0,
+              demandKva: iKva >= 0 ? (Number(cols[iKva]) || 0) : 0,
+              demandCycle: iCycle >= 0 ? cycleFromLabel(cols[iCycle]) : '1',
+              emergKw: 0,
+              primeKw: 0,
+              memo: iMemo >= 0 ? (cols[iMemo] || '') : '',
+              url: iUrl >= 0 ? (cols[iUrl] || '').trim() : '',
+              address: iAddr >= 0 ? (cols[iAddr] || '').trim() : '',
+              lat: iLat >= 0 ? (cols[iLat] || '').trim() : '',
+              lng: iLng >= 0 ? (cols[iLng] || '').trim() : '',
+              phone: iPhone >= 0 ? (cols[iPhone] || '').trim() : ''
+            };
+          }).filter(x => x.name);
+          await saveData();
+          renderHomeMenu();
+          renderCustomMenuView();
+          showToast(`📥 CSV（${pointSites.length}件）を読み込みました`);
+        } catch (_) {
+          showToast('⚠️ CSVファイルの読み込みに失敗しました');
+        }
+      };
+      reader.readAsText(file);
+    }
+
     function updateMonthCheckHeader(targetSites) {
       const controlsEl = document.getElementById('mapMonthCheckControls');
       const remainBadge = document.getElementById('mapMonthRemainBadge');
@@ -910,6 +1111,7 @@
                 </div>
               </div>
               <div style="display:flex; gap:6px; flex-shrink:0;">
+                ${(s.phone || '').trim() ? `<a href="tel:${escapeHtml(String(s.phone).replace(/[^0-9+*#]/g, ''))}" class="btn btn-secondary btn-sm" style="padding:5px 8px;">📞</a>` : ''}
                 ${gUrl ? `<a href="${escapeHtml(gUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="padding:5px 8px;">🗺️</a>` : ''}
                 <button type="button" class="btn btn-primary btn-sm" style="padding:5px 8px;" onclick="openSiteEditModal('${escapeHtml(s.id)}')">✏️</button>
               </div>
@@ -921,6 +1123,16 @@
 
     function renderSiteMapView() {
       syncMonthFilterUI(selectedMonthFilter);
+      const dragBtn = document.getElementById('toggleMapDragModeBtn');
+      const dragStatus = document.getElementById('mapDragModeStatus');
+      if (dragBtn) {
+        dragBtn.textContent = isMapPinDragEnabled ? '🔒 ピン移動をロックする' : '🔓 ピン移動を有効にする';
+        dragBtn.className = 'btn btn-sm ' + (isMapPinDragEnabled ? 'btn-primary' : 'btn-secondary');
+      }
+      if (dragStatus) {
+        dragStatus.textContent = isMapPinDragEnabled ? '✋ ピン移動モード中' : '🔒 誤移動防止ロック中';
+        dragStatus.className = 'status-pill ' + (isMapPinDragEnabled ? 'ready' : 'empty');
+      }
       const targetSites = pointSites.filter(s => matchesInspectionMonth(s.demandCycle, selectedMonthFilter));
       const withCoords = targetSites.filter(s => {
         const lat = parseFloat(s.lat);
@@ -968,9 +1180,10 @@
               <strong>${escapeHtml(s.name)}</strong>${isChecked ? ' <span style="font-size:11px; color:#64748b; font-weight:700;">（完了）</span>' : ''}<br>
               <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:9px; height:9px; border-radius:50%; background:${pinColor}; display:inline-block;"></span>${s.demandKva}kVA / ${getCycleLabel(s.demandCycle)}</span><br>
               ${s.address ? '📍 ' + escapeHtml(s.address) + '<br>' : ''}
-              <div style="font-size:11px; color:#475569; margin-top:2px;">座標: ${Number(curLat).toFixed(6)}, ${Number(curLng).toFixed(6)}<br>（※ピンをドラッグして微調整可）</div>
+              <div style="font-size:11px; color:#475569; margin-top:2px;">座標: ${Number(curLat).toFixed(6)}, ${Number(curLng).toFixed(6)}<br>${isMapPinDragEnabled ? '（※ピンをドラッグして微調整可）' : '（※移動時は「ピン移動を有効にする」を押してください）'}</div>
               ${s.memo ? `<div style="margin-top:4px; padding:4px; background:#f1f5f9; border-radius:4px;">${escapeHtml(s.memo)}</div>` : ''}
               <div style="margin-top:6px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                ${(s.phone || '').trim() ? `<a href="tel:${escapeHtml(String(s.phone).replace(/[^0-9+*#]/g, ''))}" style="color:#059669; font-weight:700;">📞 ${escapeHtml(s.phone)}</a>` : ''}
                 <a href="${escapeHtml(curUrl)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7; font-weight:700;">Googleマップ ↗</a>
                 <button type="button" onclick="openSiteEditModal('${escapeHtml(s.id)}')" style="padding:2px 8px; border-radius:4px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:11px; font-weight:700; cursor:pointer;">✏️ 編集</button>
               </div>
@@ -979,7 +1192,7 @@
         };
         const marker = L.marker([lat, lng], {
           icon: createColoredPinIcon(pinColor),
-          draggable: true,
+          draggable: isMapPinDragEnabled,
           autoPan: true
         }).bindPopup(buildPopupHtml(lat, lng)).addTo(siteMapLayer);
 
@@ -1064,70 +1277,22 @@
           </div>
         </a>
 
-        <button type="button" class="menu-card disabled-menu" aria-disabled="true" onclick="showToast('🚧 停電復電シミュレーターは現在鋭意開発中です')">
+        <a href="equipment_ledger.html" class="menu-card">
+          <div class="menu-card-icon">🏢</div>
+          <div class="menu-card-body">
+            <div class="menu-card-title">設備台帳管理</div>
+            <div class="menu-card-desc">お客さま別設備台帳・更新年表マトリクス・49区分マスタ</div>
+            <div class="menu-card-meta"><span class="status-pill ready">equipment_ledger.html</span></div>
+          </div>
+        </a>
+
+        <div class="menu-card disabled-menu" aria-disabled="true">
           <div class="menu-card-icon">🏭</div>
           <div class="menu-card-body">
-            <div class="menu-card-title">停電復電シミュレーター(鋭意開発中)</div>
-            <div class="menu-card-desc">別環境にて機能強化・検証中（完了後に統合予定）</div>
-            <div class="menu-card-meta"><span class="status-pill empty">🚧 鋭意開発中</span></div>
+            <div class="menu-card-title">停電復電シミュレーター</div>
+            <div class="menu-card-desc">高圧受変電設備の停電・復電訓練（現在準備中）</div>
+            <div class="menu-card-meta"><span class="status-pill empty">🚧 鋭意製作中</span></div>
           </div>
-        </button>
-      `;
-    }
-
-    function renderCustomMenuView() {
-      syncMonthFilterUI(selectedMonthFilter);
-      const sum = calcSummary();
-      const over = sum.total >= 33;
-      document.getElementById('pointsSummaryKpi').innerHTML = `
-        <div class="main-card" style="background:${over ? 'rgba(239,68,68,0.18)' : 'rgba(16,185,129,0.14)'}; gap:6px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:12px; font-weight:800; color:var(--text-sub);">合計適用換算係数（上限 33.00点未満）</span>
-            <span class="status-pill ${over ? 'empty' : 'ready'}">${over ? '🚨 上限超過' : '残り ' + (33 - sum.total).toFixed(2) + '点'}</span>
-          </div>
-          <div style="font-size:26px; font-weight:900; color:${over ? '#fca5a5' : '#6ee7b7'};">${sum.total.toFixed(2)} <span style="font-size:13px; color:var(--text-sub);">点（${pointSites.length}件）</span></div>
-          <div style="font-size:11.5px; color:var(--text-sub);">素点 ${sum.rawSum.toFixed(2)}点 ／ 小規模控除 −${sum.deduct.toFixed(2)}点（${Math.min(10, sum.smallCnt)}/10件） ／ 月額合計 ${sum.feeSum.toLocaleString()}円</div>
-        </div>
-      `;
-
-      const q = (document.getElementById('customNoteSearchInput')?.value || '').trim().toLowerCase();
-      const filtered = sum.list.filter(({ s }) => matchesInspectionMonth(s.demandCycle, selectedMonthFilter) && (!q || (s.name + ' ' + (s.memo || '')).toLowerCase().includes(q)));
-      const cont = document.getElementById('customNotesContainer');
-      if (!filtered.length) {
-        cont.innerHTML = `<div class="notes-box" style="text-align:center;">該当する事業場がありません。</div>`;
-        return;
-      }
-      cont.innerHTML = filtered.map(({ s, c }) => `
-        <div class="custom-note-card">
-          <div class="custom-note-header">
-            <div>
-              <h3 class="custom-note-title">${escapeHtml(s.name)}</h3>
-              <div style="font-size:11.5px; color:#94a3b8;">${s.demandKva}kVA / ${getCycleLabel(s.demandCycle)} ／ 素点 <strong>${c.raw.toFixed(3)}点</strong>${c.isSmall ? '（小規模）' : ''}</div>
-              ${(s.address || '').trim() ? `<div style="font-size:11.5px; color:#7dd3fc; margin-top:2px;">📍 ${escapeHtml(s.address)}</div>` : ''}
-            </div>
-            <button type="button" class="btn btn-primary btn-sm" onclick="openSiteEditModal('${escapeHtml(s.id)}')">✏️ 編集</button>
-          </div>
-          ${(s.memo || '').trim() ? `<div class="notes-box">${escapeHtml(s.memo)}</div>` : ''}
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            ${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🔗 関連URL</a>` : ''}
-            ${buildGoogleMapsUrl(s) ? `<a href="${escapeHtml(buildGoogleMapsUrl(s))}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🗺️ Googleマップ</a>` : ''}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function calcPointsPreview() {
-      const s = {
-        demandKva: Number(document.getElementById('ptDemandKva')?.value) || 0,
-        demandCycle: document.getElementById('ptDemandCycle')?.value || '2_odd',
-        emergKw: Number(document.getElementById('ptEmergKw')?.value) || 0,
-        primeKw: Number(document.getElementById('ptPrimeKw')?.value) || 0
-      };
-      const c = calcSite(s);
-      document.getElementById('pointsCalcResult').innerHTML = `
-        <div class="fuse-result-box">
-          <div class="fuse-result-main">${c.raw.toFixed(3)} 点</div>
-          <button type="button" class="btn btn-primary" style="width:100%;" onclick="addDraftSite()">➕ リストに追加</button>
         </div>
       `;
     }
@@ -1135,6 +1300,7 @@
     async function addDraftSite() {
       const name = document.getElementById('ptSiteName').value.trim() || ('新規事業場_' + (pointSites.length + 1));
       const address = (document.getElementById('ptSiteAddress')?.value || '').trim();
+      const phone = (document.getElementById('ptSitePhone')?.value || '').trim();
       const statusEl = document.getElementById('ptGeocodeStatusText');
       let lat = '';
       let lng = '';
@@ -1157,6 +1323,7 @@
         emergKw: Number(document.getElementById('ptEmergKw')?.value) || 0,
         primeKw: Number(document.getElementById('ptPrimeKw')?.value) || 0,
         memo: '',
+        phone,
         url: '',
         address,
         lat,
@@ -1166,6 +1333,7 @@
       if (statusEl) statusEl.textContent = '';
       document.getElementById('ptSiteName').value = '';
       if (document.getElementById('ptSiteAddress')) document.getElementById('ptSiteAddress').value = '';
+      if (document.getElementById('ptSitePhone')) document.getElementById('ptSitePhone').value = '';
 
       await saveData();
       switchFieldNotesTab('list');
@@ -1218,9 +1386,24 @@
       showToast('📍 緯度・経度を自動入力しました');
     }
 
+    function openDataModal() {
+      const infoEl = document.getElementById('storageUsageInfo');
+      if (infoEl) {
+        const sum = calcSummary();
+        const checkMonths = Object.keys(monthlyChecks || {}).filter(m => Object.keys(monthlyChecks[m] || {}).length > 0);
+        infoEl.innerHTML = `
+          <div><strong>保存先：</strong>ブラウザ内 IndexedDB（${escapeHtml(DB_NAME)}）</div>
+          <div><strong>登録事業場数：</strong>${pointSites.length} 件（合計 ${sum.total.toFixed(2)} 点 / 33点未満）</div>
+          <div><strong>月別チェック履歴：</strong>${checkMonths.length > 0 ? checkMonths.map(m => `${m}月(${Object.keys(monthlyChecks[m]).length}件)`).join('・') : 'なし'}</div>
+        `;
+      }
+      document.getElementById('resetConfirmBox')?.classList.remove('open');
+      document.getElementById('dataModal')?.classList.add('open');
+    }
+
     function exportJsonBackup() {
       const payload = {
-        version: '1.001',
+        version: '1.02',
         exportedAt: new Date().toISOString(),
         pointSites,
         monthlyChecks
@@ -1246,142 +1429,54 @@
           monthlyChecks = data.monthlyChecks && typeof data.monthlyChecks === 'object' ? data.monthlyChecks : {};
           await saveData();
           renderHomeMenu();
-          if (document.getElementById('mapView').style.display === 'flex') renderSiteMapView();
-          else renderCustomMenuView();
-          document.getElementById('dataModal').classList.remove('open');
-          showToast(`📂 復元しました（${pointSites.length}件・チェック履歴含む）`);
-        } catch (_) {
+          if (document.getElementById('mapView')?.style.display === 'flex') {
+            renderSiteMapView();
+          } else {
+            renderCustomMenuView();
+          }
+          document.getElementById('dataModal')?.classList.remove('open');
+          showToast(`📂 JSONバックアップを復元しました（${pointSites.length}件）`);
+        } catch (err) {
           showToast('⚠️ JSONファイルの読み込みに失敗しました');
         }
       };
       reader.readAsText(file);
     }
 
-    function openDataModal() {
-      const checkMonths = Object.keys(monthlyChecks).filter(m => Object.keys(monthlyChecks[m] || {}).length > 0).length;
-      document.getElementById('storageUsageInfo').innerHTML = `<div><strong>登録事業場数：</strong>${pointSites.length} 件</div><div><strong>月別チェック記録：</strong>${checkMonths} ヶ月分</div>`;
-      document.getElementById('dataModal').classList.add('open');
-    }
-
-    function switchFieldNotesTab(tab) {
-      document.querySelectorAll('#fieldNotesTabs .fuse-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.fnTab === tab));
-      document.getElementById('fieldNotesMainPanel').style.display = tab === 'list' ? 'flex' : 'none';
-      document.getElementById('fieldNotesCalcPanel').style.display = tab === 'calc' ? 'flex' : 'none';
-      if (tab === 'calc') calcPointsPreview();
-    }
-
-    function openSiteEditModal(id) {
-      editingSiteId = id;
-      const s = id ? pointSites.find(x => x.id === id) : null;
-      document.getElementById('siteEditModalTitle').textContent = s ? '事業場メモを編集' : '新規事業場を追加';
-      document.getElementById('editSiteName').value = s ? s.name : '';
-      document.getElementById('editSiteKva').value = s ? s.demandKva : 300;
-      document.getElementById('editSiteCycle').value = s ? s.demandCycle : '2_odd';
-      document.getElementById('editSiteFee').value = s ? s.fee : 25000;
-      document.getElementById('editSiteAddress').value = s ? (s.address || '') : '';
-      document.getElementById('editSiteLat').value = s && s.lat !== undefined ? s.lat : '';
-      document.getElementById('editSiteLng').value = s && s.lng !== undefined ? s.lng : '';
-      document.getElementById('geocodeStatusText').textContent = '';
-      document.getElementById('editSiteMemo').value = s ? (s.memo || '') : '';
-      document.getElementById('editSiteUrl').value = s ? (s.url || '') : '';
-      document.getElementById('deleteSiteBtn').style.display = s ? 'inline-flex' : 'none';
-      document.getElementById('siteEditModal').classList.add('open');
-    }
-
     function exportCsv() {
-      const sum = calcSummary();
-      const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-      const head = ['事業場名', '月額手数料(円)', '需要設備容量(kVA)', '需要設備点検月', '適用点数', 'メモ本文', '関連URL', '住所', '緯度', '経度'];
-      const rows = sum.list.map(({ s, c }) => [
-        s.name, s.fee, s.demandKva, getCycleLabel(s.demandCycle), c.raw.toFixed(3),
-        s.memo || '', s.url || '', s.address || '', s.lat ?? '', s.lng ?? ''
-      ].map(esc).join(','));
-      const blob = new Blob(['\uFEFF' + [head.map(esc).join(','), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const headers = ['事業場名', '月額手数料(円)', '需要設備容量(kVA)', '需要設備点検月', '適用点数', 'メモ本文', '関連URL', '住所', '緯度', '経度', '電話番号'];
+      const esc = (v) => {
+        const s = String(v ?? '');
+        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const rows = pointSites.map(s => {
+        const c = calcSite(s);
+        return [
+          s.name,
+          s.fee || 0,
+          s.demandKva || 0,
+          getCycleLabel(s.demandCycle),
+          c.raw.toFixed(3),
+          s.memo || '',
+          s.url || '',
+          s.address || '',
+          s.lat ?? '',
+          s.lng ?? '',
+          s.phone || ''
+        ].map(esc).join(',');
+      });
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
       a.download = '持ち点数一覧_' + new Date().toISOString().slice(0, 10) + '.csv';
       a.click();
       URL.revokeObjectURL(a.href);
-      showToast('📤 CSV（住所・緯度経度付き）を書き出しました');
-    }
-
-    function parseCycleFromCsv(raw) {
-      const t = String(raw || '').trim();
-      if (t.includes('毎月') || t === '1') return '1';
-      if (t.includes('偶数') || t === '2_even') return '2_even';
-      if (t.includes('3n+1') || t === '3_1') return '3_1';
-      if (t.includes('3n+2') || t === '3_2') return '3_2';
-      if (t.includes('3n') || t.includes('3か月') || t === '3_0') return '3_0';
-      return '2_odd';
-    }
-
-    function parseCsvRows(text) {
-      const clean = String(text || '').replace(/^\uFEFF/, '');
-      const records = [];
-      let row = [], field = '', inQ = false;
-      for (let i = 0; i < clean.length; i++) {
-        const ch = clean[i], nx = clean[i + 1];
-        if (inQ) {
-          if (ch === '"' && nx === '"') { field += '"'; i++; }
-          else if (ch === '"') inQ = false;
-          else field += ch;
-        } else {
-          if (ch === '"') inQ = true;
-          else if (ch === ',') { row.push(field); field = ''; }
-          else if (ch === '\r' && nx === '\n') { row.push(field); records.push(row); row = []; field = ''; i++; }
-          else if (ch === '\n' || ch === '\r') { row.push(field); records.push(row); row = []; field = ''; }
-          else field += ch;
-        }
-      }
-      if (field.length > 0 || row.length > 0) { row.push(field); records.push(row); }
-      return records.filter(r => r.some(c => String(c || '').trim() !== ''));
-    }
-
-    function importCsvFile(file) {
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const rows = parseCsvRows(reader.result);
-        if (rows.length <= 1) return showToast('⚠️ 読み込めるデータ行がありません');
-        const head = rows[0].map(h => String(h || '').trim());
-        const idx = (names, fallback) => {
-          const found = head.findIndex(h => names.some(n => h.includes(n)));
-          return found >= 0 ? found : fallback;
-        };
-        const iName = idx(['事業場名', '施設名'], 0);
-        const iFee = idx(['手数料'], 1);
-        const iKva = idx(['容量', 'kVA'], 2);
-        const iCycle = idx(['点検月', '頻度'], 3);
-        const iMemo = idx(['メモ'], 5);
-        const iUrl = idx(['URL', 'リンク'], 6);
-        const iAddr = idx(['住所'], -1);
-        const iLat = idx(['緯度', 'lat'], -1);
-        const iLng = idx(['経度', 'lng', 'lon'], -1);
-
-        const parsed = rows.slice(1).map((r, i) => ({
-          id: 'site_csv_' + Date.now() + '_' + i,
-          name: r[iName] || `事業場_${i + 1}`,
-          fee: Number(String(r[iFee] || 0).replace(/,/g, '')) || 0,
-          demandKva: Number(String(r[iKva] || 0).replace(/,/g, '')) || 0,
-          demandCycle: parseCycleFromCsv(r[iCycle]),
-          emergKw: 0,
-          primeKw: 0,
-          memo: iMemo >= 0 ? (r[iMemo] || '') : '',
-          url: iUrl >= 0 ? (r[iUrl] || '') : '',
-          address: iAddr >= 0 ? (r[iAddr] || '') : '',
-          lat: iLat >= 0 ? (r[iLat] || '') : '',
-          lng: iLng >= 0 ? (r[iLng] || '') : ''
-        }));
-        pointSites = parsed;
-        await saveData();
-        renderCustomMenuView();
-        showToast(`📥 CSV ${parsed.length}件を読み込みました（旧様式互換対応）`);
-      };
-      reader.readAsText(file);
+      showToast('📤 CSV（11列・電話番号対応）を出力しました');
     }
 
     function exportSwJs() {
-      const code = `const CACHE_NAME = 'hoan-kanri-memo-v2';
-const ASSETS = ['./', './index.html', './technicaldata.html', './power-outage.html', './calculation.html', './mileage_manager.html'];
+      const code = `const CACHE_NAME = 'hoan-kanri-memo-v4';
+const ASSETS = ['./', './index.html', './manifest.json', './technicaldata.html', './calculation.html', './mileage_manager.html', './equipment_ledger.html'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(CACHE_NAME).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request).then(c => c || caches.match('./index.html')))); });`;
@@ -1452,6 +1547,11 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
       document.getElementById('mapMonthFilterSelect').addEventListener('change', (e) => {
         syncMonthFilterUI(e.target.value);
         renderSiteMapView();
+      });
+      document.getElementById('toggleMapDragModeBtn').addEventListener('click', () => {
+        isMapPinDragEnabled = !isMapPinDragEnabled;
+        renderSiteMapView();
+        showToast(isMapPinDragEnabled ? '✋ ピン移動を有効にしました（ドラッグで位置調整可）' : '🔒 ピン位置をロックしました');
       });
       document.getElementById('customNoteSearchInput').addEventListener('input', () => {
         renderCustomMenuView();
@@ -1542,6 +1642,7 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
           lat: document.getElementById('editSiteLat').value.trim(),
           lng: document.getElementById('editSiteLng').value.trim(),
           memo: document.getElementById('editSiteMemo').value,
+          phone: document.getElementById('editSitePhone').value.trim(),
           url: document.getElementById('editSiteUrl').value.trim()
         };
         if (editingSiteId) {
