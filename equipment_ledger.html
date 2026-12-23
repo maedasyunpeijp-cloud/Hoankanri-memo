@@ -500,10 +500,10 @@
         <table class="ledger-table" id="tlLedgerTable">
           <thead>
             <tr>
-              <th>No</th><th>機器名</th><th>設置場所</th><th>用途</th><th>推奨年数</th><th>製造年</th>
+              <th>No</th><th>操作</th><th>機器名</th><th>設置場所</th><th>用途</th><th>推奨年数</th><th>製造年</th>
               <th>数量</th><th>油量</th><th>メーカー</th><th>型式</th><th>製造番号</th><th>相</th><th>定格電圧</th>
               <th>定格電流</th><th>設備容量</th><th>PF容量</th><th>整定電流</th><th>レバー</th><th>瞬時電流</th>
-              <th>整定時間</th><th>整定電圧</th><th>備考</th><th>操作</th>
+              <th>整定時間</th><th>整定電圧</th><th>備考</th>
             </tr>
           </thead>
           <tbody id="tlLedgerBody"></tbody>
@@ -934,6 +934,10 @@
   function renderLedger(c) {
     $('tlLedgerBody').innerHTML = c.items.map((it, idx) => `<tr>
       <td>${idx + 1}</td>
+      <td>
+        <button type="button" class="btn btn-secondary btn-xs" data-edit-row="${idx}">✏️</button>
+        <button type="button" class="btn btn-danger btn-xs" data-del-row="${idx}">🗑</button>
+      </td>
       <td class="txt-left">${esc(it.name)}</td>
       <td class="txt-left">${esc(it.place)}</td>
       <td class="txt-left">${esc(it.use)}</td>
@@ -955,10 +959,6 @@
       <td>${esc(it.setTime)}</td>
       <td>${esc(it.setVolt)}</td>
       <td class="txt-left">${esc(it.note)}</td>
-      <td>
-        <button type="button" class="btn btn-secondary btn-xs" data-edit-row="${idx}">✏️</button>
-        <button type="button" class="btn btn-danger btn-xs" data-del-row="${idx}">🗑</button>
-      </td>
     </tr>`).join('');
   }
 
@@ -1557,12 +1557,13 @@ tr.row-bot td { border-bottom: 1.5px solid #111; background: #fafafa; }
     });
 
     $('detailView').addEventListener('click', (e) => {
-      const editIdx = e.target.getAttribute('data-edit-row');
-      const delIdx = e.target.getAttribute('data-del-row');
-      if (editIdx !== null) loadRowToForm(Number(editIdx));
-      else if (delIdx !== null) {
+      const editBtn = e.target.closest('button[data-edit-row]');
+      const delBtn = e.target.closest('button[data-del-row]');
+      if (editBtn) {
+        loadRowToForm(Number(editBtn.getAttribute('data-edit-row')));
+      } else if (delBtn) {
         const c = getCurrentCustomer();
-        const i = Number(delIdx);
+        const i = Number(delBtn.getAttribute('data-del-row'));
         if (!c || !c.items[i]) return;
         askConfirm(`No.${i + 1}「${c.items[i].name}」を削除しますか？`, async () => {
           c.items.splice(i, 1);
