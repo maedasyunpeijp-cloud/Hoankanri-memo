@@ -335,7 +335,7 @@
     <section class="main-card">
       <div class="section-label-bar">
         <span class="section-title">💾 全台帳バックアップ（JSON入出力）</span>
-        <span id="custTotalBadge" class="status-pill ready">1社</span>
+        <span id="custTotalBadge" class="status-pill ready">2社</span>
       </div>
       <input type="file" id="custJsonFileInput" accept=".json,application/json" style="display:none;">
       <div class="tl-toolbar">
@@ -517,6 +517,11 @@
         <span class="section-title">📖 49区分マスタデータ一覧（自動推定・略称変換の参照元）</span>
         <span id="tlMasterCountBadge" class="status-pill ready">49区分</span>
       </div>
+      <input type="file" id="tlImportMasterCsvInput" accept=".csv,text/csv" style="display:none;">
+      <div class="tl-toolbar">
+        <button type="button" id="tlImportMasterCsvBtn" class="btn btn-primary btn-sm">📥 マスタCSV入力</button>
+        <button type="button" id="tlExportMasterCsvBtn" class="btn btn-secondary btn-sm">📤 マスタCSV出力</button>
+      </div>
       <div class="form-group">
         <input type="text" id="tlMasterSearchInput" class="form-input" placeholder="🔍 略称（QB, TR, VCB, DS, ZPC 等）・機器名・別名・出典・備考で検索">
       </div>
@@ -535,7 +540,7 @@
     <section class="main-card">
       <div class="section-title">📜 参照マスタ根拠一覧</div>
       <ul class="fuse-note-list">
-        <li><strong>JEMA 産5216：</strong>一般社団法人 日本電機工業会「汎用電気機器 更新のおすすめ」</li>
+        <li><strong>JEMA 産5216：</strong>一般社団法人 日本電機工業会「汎用電気機器 更新のおすすめ」（2023.03版 総覧表準拠）</li>
         <li><strong>JEMA 9201：</strong>高圧限流ヒューズ（PF）更新推奨時期（屋内15年 / 屋外10年）</li>
         <li><strong>日本電線工業会 技資第107号A：</strong>電線・ケーブルの更新推奨時期（高圧CV/CE 屋内20〜30年／屋外10〜20年 等）</li>
         <li><strong>電池工業会 IPS/TS-007a：</strong>蓄電池設備・充電装置・据置蓄電池の期待寿命</li>
@@ -559,22 +564,22 @@
   const INDEX_MAIN_KEY = 'main';
   const CURRENT_YEAR = 2026;
 
-  // 全49区分マスタ（No.8 DS断路器は推奨年数なし、ZPC=零相電圧検出器、PAS末尾スペースなし）
-  const LIFESPAN_DATA = [
+  // 全49区分マスタ（DS5216_202303.pdf 準拠修正済・No.8 DS断路器は推奨年数なし、ZPC=零相電圧検出器、PAS末尾スペースなし）
+  let LIFESPAN_DATA = [
     { no: 1,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'QB',    name: '高圧受変電設備（キュービクル式）', alias: 'キュービクル 受電盤 高圧受変電', env: '屋内・屋外', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: '外箱発錆・パッキン劣化・絶縁物経年劣化' },
-    { no: 2,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'TR',    name: '油入変圧器（TR）', alias: '変圧器 トランス 油入トランス Oil TR', env: '屋内・屋外', min: 30, max: 30, years: '30年', source: 'JEMA 産5216', note: '絶縁油酸化・ガスケット劣化・低濃度PCB確認要' },
-    { no: 3,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'M-TR',  name: 'モールド変圧器（M-TR）', alias: 'モールドトランス 乾式変圧器 TR', env: '屋内', min: 25, max: 25, years: '25年', source: 'JEMA 産5216', note: '樹脂クラック・部分放電・吸湿劣化' },
-    { no: 4,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'VCB',   name: '高圧真空遮断器（VCB）', alias: '遮断器 真空遮断器', env: '屋内', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: '真空度低下・操作機構グリス硬化・開閉回数' },
-    { no: 5,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'LBS',   name: '高圧交流負荷開閉器（LBS）', alias: '負荷開閉器 高圧開閉器', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '消弧室劣化・ばね疲労・接触抵抗増大' },
-    { no: 6,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'PAS',   name: '高圧気中負荷開閉器（PAS）', alias: '気中開閉器 引込開閉器 柱上開閉器', env: '屋外', min: 10, max: 15, years: '10〜15年', source: 'JEMA 産5216', note: '紫外線・塩害・浸水によるトラッキング劣化' },
+    { no: 2,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'TR',    name: '油入変圧器（TR）', alias: '変圧器 トランス 油入トランス Oil TR', env: '屋内・屋外', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: '絶縁性能低下・シール劣化・低濃度PCB確認要' },
+    { no: 3,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'M-TR',  name: 'モールド変圧器（M-TR）', alias: 'モールドトランス 乾式変圧器 TR', env: '屋内', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: '絶縁性能低下・部分放電特性低下' },
+    { no: 4,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'VCB',   name: '高圧真空遮断器（VCB）', alias: '遮断器 真空遮断器', env: '屋内', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: '真空度低下・操作機構グリス硬化・規定開閉回数' },
+    { no: 5,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'LBS',   name: '高圧交流負荷開閉器（LBS）', alias: '負荷開閉器 高圧開閉器', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '屋内15年/屋外10年または規定開閉回数' },
+    { no: 6,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'PAS',   name: '高圧気中負荷開閉器（PAS）', alias: '気中開閉器 引込開閉器 柱上開閉器', env: '屋外', min: 10, max: 10, years: '10年', source: 'JEMA 産5216', note: '屋外10年（屋内15年）または規定開閉回数' },
     { no: 7,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'PGS',   name: '高圧ガス負荷開閉器（PGS）', alias: 'ガス開閉器 SF6開閉器', env: '屋外', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: 'ガス漏れ・ブッシング劣化・外箱発錆' },
     { no: 8,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'DS',    name: '断路器（DS）', alias: 'ディスコン 断路器 高圧断路器', env: '屋内・屋外', min: null, max: null, years: '—', source: '—', note: '推奨更新年数なし（点検時の接触状態・破損で判断）' },
     { no: 9,  cat: 'hv',      catLabel: '高圧受変電', abbr: 'SC',    name: '高圧進相コンデンサ（SC）', alias: '進相コンデンサ コンデンサ 電力用コンデンサ', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '誘電体劣化・膨らみ・油漏れ・低濃度PCB注意' },
-    { no: 10, cat: 'hv',      catLabel: '高圧受変電', abbr: 'SR',    name: '直列リアクトル（SR）', alias: 'リアクトル 直列', env: '屋内', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: '絶縁劣化・うなり音増大・過熱' },
-    { no: 11, cat: 'hv',      catLabel: '高圧受変電', abbr: 'VT',    name: '計器用変圧器（VT）', alias: 'PT 計器用変成器 変圧器', env: '屋内', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: 'モールド割れ・絶縁低下・過熱' },
-    { no: 12, cat: 'hv',      catLabel: '高圧受変電', abbr: 'CT',    name: '変流器（CT）', alias: '計器用変流器 カレントトランス', env: '屋内', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: '樹脂劣化・層間短絡・端子変色' },
+    { no: 10, cat: 'hv',      catLabel: '高圧受変電', abbr: 'SR',    name: '直列リアクトル（SR）', alias: 'リアクトル 直列', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '進相用コンデンサ・リアクトル（高圧15年）' },
+    { no: 11, cat: 'hv',      catLabel: '高圧受変電', abbr: 'VT',    name: '計器用変圧器（VT）', alias: 'PT 計器用変成器 変圧器', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: 'モールド形計器用変成器（絶縁性能低下・部分放電）' },
+    { no: 12, cat: 'hv',      catLabel: '高圧受変電', abbr: 'CT',    name: '変流器（CT）', alias: '計器用変流器 カレントトランス', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: 'モールド形計器用変成器（絶縁性能低下・部分放電）' },
     { no: 13, cat: 'hv',      catLabel: '高圧受変電', abbr: 'ZCT',   name: '零相変流器（ZCT）', alias: '零相変成器 漏電検出', env: '屋内・屋外', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '樹脂劣化・特性変動（屋外設置は早め推奨）' },
-    { no: 14, cat: 'hv',      catLabel: '高圧受変電', abbr: 'EVT',   name: '接地形計器用変圧器（EVT）', alias: 'GPT 接地変圧器', env: '屋内', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: '絶縁劣化・三次巻線異常過熱' },
+    { no: 14, cat: 'hv',      catLabel: '高圧受変電', abbr: 'EVT',   name: '接地形計器用変圧器（EVT）', alias: 'GPT 接地変圧器', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: 'モールド形計器用変成器（絶縁劣化・三次巻線過熱）' },
     { no: 15, cat: 'hv',      catLabel: '高圧受変電', abbr: 'ZPD',   name: '零相電圧検出器（ZPD）', alias: 'ZPD コンデンサ形', env: '屋内・屋外', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '静電容量変化・絶縁低下' },
     { no: 16, cat: 'hv',      catLabel: '高圧受変電', abbr: 'ZPC',   name: '零相電圧検出器（ZPC）', alias: 'ZPC 零相電圧検出器', env: '屋内・屋外', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '屋外・湿気環境での劣化注意' },
     { no: 17, cat: 'hv',      catLabel: '高圧受変電', abbr: 'LA',    name: '避雷器（LA）', alias: 'アレスター ギャップレス避雷器', env: '屋内・屋外', min: 15, max: 20, years: '15〜20年', source: 'JEMA 産5216', note: 'サージ累積による素子劣化・漏れ電流増' },
@@ -589,10 +594,10 @@
     { no: 26, cat: 'hv',      catLabel: '高圧受変電', abbr: 'OVR',   name: '過電圧継電器（OVR）', alias: '電圧継電器 過電圧', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '接点劣化・動作値変動' },
     { no: 27, cat: 'hv',      catLabel: '高圧受変電', abbr: 'OVGR',  name: '地絡過電圧継電器（OVGR）', alias: '地絡過電圧', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '電子基板の経年劣化' },
     { no: 28, cat: 'hv',      catLabel: '高圧受変電', abbr: 'RPR',   name: '逆電力継電器（RPR）', alias: '逆電力', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '太陽光・発電機連系時の誤動作注意' },
-    { no: 29, cat: 'lv',      catLabel: '低圧・制御', abbr: 'ACB',   name: '気中遮断器（ACB）', alias: '低圧主幹遮断器', env: '屋内', min: 15, max: 20, years: '15〜20年', source: 'JEMA 産5216', note: '引出機構・消弧装置・電子トリップ部' },
-    { no: 30, cat: 'lv',      catLabel: '低圧・制御', abbr: 'MCCB',  name: '配線用遮断器（MCCB）', alias: 'ブレーカ ノーヒューズ遮断器 NFB', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '熱動部劣化・開閉ばね疲労' },
-    { no: 31, cat: 'lv',      catLabel: '低圧・制御', abbr: 'ELCB',  name: '漏電遮断器（ELCB）', alias: 'ELB 漏電ブレーカ', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: 'テストボタン動作確認要' },
-    { no: 32, cat: 'lv',      catLabel: '低圧・制御', abbr: 'MG',    name: '電磁接触器（MG / MC）', alias: 'マグネットスイッチ MC 電磁開閉器', env: '屋内', min: 10, max: 10, years: '10年', source: 'JEMA 産5216', note: '接点摩耗・コイル焼損リスク' },
+    { no: 29, cat: 'lv',      catLabel: '低圧・制御', abbr: 'ACB',   name: '気中遮断器（ACB）', alias: '低圧主幹遮断器', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '低圧遮断器（15年または規定開閉回数）' },
+    { no: 30, cat: 'lv',      catLabel: '低圧・制御', abbr: 'MCCB',  name: '配線用遮断器（MCCB）', alias: 'ブレーカ ノーヒューズ遮断器 NFB', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '熱動部劣化・開閉ばね疲労・規定開閉回数' },
+    { no: 31, cat: 'lv',      catLabel: '低圧・制御', abbr: 'ELCB',  name: '漏電遮断器（ELCB）', alias: 'ELB 漏電ブレーカ', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: 'テストボタン動作確認要・規定開閉回数' },
+    { no: 32, cat: 'lv',      catLabel: '低圧・制御', abbr: 'MG',    name: '電磁接触器（MG / MC）', alias: 'マグネットスイッチ MC 電磁開閉器', env: '屋内', min: 10, max: 10, years: '10年', source: 'JEMA 産5216', note: '接点摩耗・コイル焼損リスク・規定開閉回数' },
     { no: 33, cat: 'lv',      catLabel: '低圧・制御', abbr: 'WHM',   name: '電力量計（WHM）', alias: 'メーター 子メーター 積算電力計', env: '屋内・屋外', min: 10, max: 10, years: '10年', source: '計量法', note: '検定有効期間（電子式・機械式で確認）' },
     { no: 34, cat: 'lv',      catLabel: '低圧・制御', abbr: 'L-SC',  name: '低圧進相コンデンサ', alias: '低圧コンデンサ', env: '屋内', min: 10, max: 10, years: '10年', source: 'JEMA 産5216', note: '膨れ・液漏れ・保安機能確認' },
     { no: 35, cat: 'lv',      catLabel: '低圧・制御', abbr: 'PANEL', name: '低圧配電盤・分電盤', alias: '分電盤 動力盤 電灯盤', env: '屋内', min: 20, max: 20, years: '20年', source: 'JEMA 産5216', note: '銅帯接続緩み・内線劣化' },
@@ -606,15 +611,71 @@
     { no: 43, cat: 'battery', catLabel: '蓄電池設備', abbr: 'MSE',   name: '制御弁式据置鉛蓄電池（MSE等）', alias: '鉛蓄電池 MSE シール蓄電池 バッテリー', env: '25℃基準', min: 7,  max: 9,  years: '7〜9年', source: 'IPS/TS-007a', note: '周囲温度10℃上昇で寿命半減' },
     { no: 44, cat: 'battery', catLabel: '蓄電池設備', abbr: 'CS',    name: 'ベント形据置鉛蓄電池（CS等）', alias: 'CS 開放形鉛蓄電池', env: '25℃基準', min: 9,  max: 12, years: '9〜12年', source: 'IPS/TS-007a', note: '補水・比重・極板劣化確認' },
     { no: 45, cat: 'battery', catLabel: '蓄電池設備', abbr: 'CHG',   name: '蓄電池用充電装置（整流器）', alias: '充電器 整流器', env: '屋内', min: 15, max: 15, years: '15年', source: 'IPS/TS-007a', note: '電解コンデンサ・冷却ファン' },
-    { no: 46, cat: 'motor',   catLabel: '電動機・UPS', abbr: 'IM',    name: '低圧・高圧誘導電動機（モーター）', alias: '電動機 モーター', env: '屋内', min: 15, max: 20, years: '15〜20年', source: 'JEMA 産5216', note: '軸受摩耗・巻線絶縁低下' },
-    { no: 47, cat: 'motor',   catLabel: '電動機・UPS', abbr: 'UPS',   name: '無停電電源装置（UPS）', alias: 'UPS 本体', env: '屋内', min: 10, max: 10, years: '10年', source: 'JEMA 産5216', note: '内蔵電池・コンデンサ・ファン交換要' },
-    { no: 48, cat: 'motor',   catLabel: '電動機・UPS', abbr: 'INV',   name: '汎用インバータ', alias: 'インバータ VVVF', env: '屋内', min: 10, max: 10, years: '10年', source: 'JEMA 産5216', note: '主回路平滑コンデンサ劣化' },
-    { no: 49, cat: 'pv',      catLabel: '太陽光・パワコン', abbr: 'PCS', name: '太陽光パワーコンディショナ（PCS）', alias: 'パワコン パワーコンディショナ', env: '屋内・屋外', min: 10, max: 15, years: '10〜15年', source: 'JEMA 産5216', note: 'コンデンサ・基板・冷却ファン' }
+    { no: 46, cat: 'motor',   catLabel: '電動機・UPS', abbr: 'IM',    name: '低圧・高圧誘導電動機（モーター）', alias: '電動機 モーター', env: '屋内', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '高圧20年・低圧15年（防滴保護形10年）・軸受2万時間' },
+    { no: 47, cat: 'motor',   catLabel: '電動機・UPS', abbr: 'UPS',   name: '無停電電源装置（UPS）', alias: 'UPS 本体', env: '屋内', min: 5,  max: 10, years: '5〜10年', source: 'JEMA 産5216', note: '10kVA以下 5,6年 / 10kVA超 6〜10年（電池・ファン定期交換）' },
+    { no: 48, cat: 'motor',   catLabel: '電動機・UPS', abbr: 'INV',   name: '汎用インバータ', alias: 'インバータ VVVF', env: '屋内', min: 5,  max: 10, years: '5〜10年', source: 'JEMA 産5216', note: '使用環境により変動（電解コンデンサ5〜10年・ファン3〜5年）' },
+    { no: 49, cat: 'pv',      catLabel: '太陽光・パワコン', abbr: 'PCS', name: '太陽光パワーコンディショナ（PCS）', alias: 'パワコン パワーコンディショナ', env: '屋内・屋外', min: 15, max: 15, years: '15年', source: 'JEMA 産5216', note: '産業用は5・10年毎の交換部品あり（ファン・LCD・ヒューズ）' }
   ];
-  // 初期サンプルデータ29件（詳細設備台帳サンプル_3.csv 準拠・全22列）
-  function buildSampleItems() {
+
+  // 初期サンプルデータ①：全49区分マスタ網羅サンプル（49件・JEMA 産5216修正済）
+  function buildSampleItemsAll49() {
     return [
-      { no: 1,  name: '高圧気中負荷開閉器（PAS）', place: '引込柱', use: '受電用', minYears: 10, maxYears: 15, mfgYear: 2012, qty: '1台', oilVol: '乾式', maker: '戸上電機', model: 'KLT', serialNo: '1111', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '300A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '方向性' },
+      { no: 1,  name: '高圧受変電設備（キュービクル式）', place: '屋上', use: '受電用', minYears: 20, maxYears: 20, mfgYear: 2004, qty: '1面', oilVol: '乾式', maker: '日東工業', model: 'QB-6.6kV', serialNo: 'SN-001', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '350kVA', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'サンプル：超過確認用' },
+      { no: 2,  name: '油入変圧器（TR）', place: '受電盤', use: '電灯用', minYears: 20, maxYears: 20, mfgYear: 2002, qty: '1台', oilVol: '102L', maker: '日立', model: 'OT-150kVA', serialNo: 'SN-002', phase: '単相', ratedVolt: '6600/210-105V', ratedCurr: '-', capacity: '150kVA', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '低濃度PCB非含有' },
+      { no: 3,  name: 'モールド変圧器（M-TR）', place: '受電盤', use: '動力用', minYears: 20, maxYears: 20, mfgYear: 2001, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'MT-200kVA', serialNo: 'SN-003', phase: '三相', ratedVolt: '6600/210V', ratedCurr: '-', capacity: '200kVA', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'サンプル：推奨中' },
+      { no: 4,  name: '高圧真空遮断器（VCB）', place: '受電盤', use: '主遮断', minYears: 20, maxYears: 20, mfgYear: 2006, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'VF-13A', serialNo: 'SN-004', phase: '三相', ratedVolt: '7.2kV', ratedCurr: '400A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'サンプル：推奨中' },
+      { no: 5,  name: '高圧交流負荷開閉器（LBS）', place: '電灯盤', use: '変圧器一次', minYears: 15, maxYears: 15, mfgYear: 2011, qty: '1台', oilVol: '乾式', maker: '東芝', model: 'LBS-200', serialNo: 'SN-005', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '200A', capacity: '-', pfCap: '20A', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'PF付' },
+      { no: 6,  name: '高圧気中負荷開閉器（PAS）', place: '引込柱', use: '責任分界点', minYears: 10, maxYears: 10, mfgYear: 2013, qty: '1台', oilVol: '乾式', maker: '戸上電機', model: 'KLT', serialNo: 'SN-006', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '300A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '方向性' },
+      { no: 7,  name: '高圧ガス負荷開閉器（PGS）', place: '引込柱', use: '責任分界点', minYears: 15, maxYears: 15, mfgYear: 2010, qty: '1台', oilVol: 'SF6', maker: 'エナジーサポート', model: 'PGS-300', serialNo: 'SN-007', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '300A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'ガス圧確認' },
+      { no: 8,  name: '断路器（DS）', place: '受電盤', use: '受電用', minYears: null, maxYears: null, mfgYear: 2002, qty: '1台', oilVol: '乾式', maker: '富士電機', model: 'DS-3', serialNo: 'SN-008', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '200A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '推奨年数なし' },
+      { no: 9,  name: '高圧進相コンデンサ（SC）', place: 'SC盤', use: '力率改善', minYears: 15, maxYears: 15, mfgYear: 2012, qty: '1台', oilVol: '8L', maker: 'ニチコン', model: 'AF-50', serialNo: 'SN-009', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '50kvar', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'PCB非含有' },
+      { no: 10, name: '直列リアクトル（SR）', place: 'SC盤', use: '高調波対策', minYears: 15, maxYears: 15, mfgYear: 2012, qty: '1台', oilVol: '8L', maker: 'ニチコン', model: 'SR-6%', serialNo: 'SN-010', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '3kvar', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 11, name: '計器用変圧器（VT）', place: '受電盤', use: '計器用', minYears: 15, maxYears: 15, mfgYear: 2006, qty: '2台', oilVol: '乾式', maker: '三菱電機', model: 'PD-50HF', serialNo: 'SN-011', phase: '単相', ratedVolt: '6600/110V', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 12, name: '変流器（CT）', place: '受電盤', use: '計器・保護', minYears: 15, maxYears: 15, mfgYear: 2006, qty: '2台', oilVol: '乾式', maker: '三菱電機', model: 'CD-25ANB', serialNo: 'SN-012', phase: '単相', ratedVolt: '6.6kV', ratedCurr: '50/5A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 13, name: '零相変流器（ZCT）', place: '受電盤', use: '地絡検出', minYears: 15, maxYears: 15, mfgYear: 2011, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'ZCT-1', serialNo: 'SN-013', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 14, name: '接地形計器用変圧器（EVT）', place: '受電盤', use: '地絡検出', minYears: 15, maxYears: 15, mfgYear: 2006, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'EVT-6.6', serialNo: 'SN-014', phase: '三相', ratedVolt: '6600/110-190V', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 15, name: '零相電圧検出器（ZPD）', place: '引込柱', use: '地絡電圧', minYears: 15, maxYears: 15, mfgYear: 2012, qty: '1台', oilVol: '乾式', maker: '戸上電機', model: 'ZPD-1', serialNo: 'SN-015', phase: '単相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 16, name: '零相電圧検出器（ZPC）', place: '受電盤', use: '地絡電圧', minYears: 15, maxYears: 15, mfgYear: 2012, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'ZPC-1', serialNo: 'SN-016', phase: '単相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 17, name: '避雷器（LA）', place: '受電盤', use: '雷保護', minYears: 15, maxYears: 20, mfgYear: 2008, qty: '3台', oilVol: '乾式', maker: '音羽電機', model: 'LA-8.4kV', serialNo: 'SN-017', phase: '単相', ratedVolt: '8.4kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 18, name: '高圧限流ヒューズ（PF・屋内）', place: '電灯盤', use: '短絡保護', minYears: 15, maxYears: 15, mfgYear: 2011, qty: '3本', oilVol: '乾式', maker: '富士電機', model: 'PF-20A', serialNo: 'SN-018', phase: '-', ratedVolt: '6.6kV', ratedCurr: '20A', capacity: '-', pfCap: '20A', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '屋内15年' },
+      { no: 19, name: '高圧限流ヒューズ（PF・屋外）', place: '屋外盤', use: '短絡保護', minYears: 10, maxYears: 10, mfgYear: 2016, qty: '3本', oilVol: '乾式', maker: '富士電機', model: 'PF-O-20A', serialNo: 'SN-019', phase: '-', ratedVolt: '6.6kV', ratedCurr: '20A', capacity: '-', pfCap: '20A', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '屋外10年' },
+      { no: 20, name: '計器用変成器（MOF）', place: '引込柱', use: '受電用', minYears: 20, maxYears: 20, mfgYear: 2018, qty: '1台', oilVol: '乾式', maker: '電力会社', model: 'MOF-6.6', serialNo: 'SN-020', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '50/5A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '検満確認要' },
+      { no: 21, name: '高圧ブッシング・支持がいし', place: '受電盤', use: '絶縁支持', minYears: 20, maxYears: 20, mfgYear: 2005, qty: '1式', oilVol: '乾式', maker: '日本ガイシ', model: 'BUSH-6.6', serialNo: 'SN-021', phase: '-', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 22, name: '過電流継電器（OCR）', place: '受電盤扉', use: '過電流保護', minYears: 15, maxYears: 15, mfgYear: 2011, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'MOC-A3V', serialNo: 'SN-022', phase: '三相', ratedVolt: 'AC110V', ratedCurr: '5A', capacity: '-', pfCap: '-', setCurr: '4A', lever: '1', instCurr: '40', setTime: '-', setVolt: '-', note: '限時・瞬時' },
+      { no: 23, name: '地絡方向継電器（DGR）', place: '受電盤扉', use: '地絡保護', minYears: 15, maxYears: 15, mfgYear: 2012, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'MDG-A3V', serialNo: 'SN-023', phase: '三相', ratedVolt: 'AC110V', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '0.2A', lever: '-', instCurr: '-', setTime: '0.2S', setVolt: '5%', note: '' },
+      { no: 24, name: '高圧地絡継電器（HGR）', place: '受電盤扉', use: '無方向地絡', minYears: 15, maxYears: 15, mfgYear: 2012, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'MGR-A3V', serialNo: 'SN-024', phase: '単相', ratedVolt: 'AC110V', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '0.2A', lever: '-', instCurr: '-', setTime: '0.2S', setVolt: '-', note: '' },
+      { no: 25, name: '不足電圧継電器（UVR）', place: '受電盤扉', use: '電圧保護', minYears: 15, maxYears: 15, mfgYear: 2012, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'MUV-A3V', serialNo: 'SN-025', phase: '単相', ratedVolt: 'AC110V', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '1.0S', setVolt: '70%', note: '' },
+      { no: 26, name: '過電圧継電器（OVR）', place: '受電盤扉', use: '電圧保護', minYears: 15, maxYears: 15, mfgYear: 2012, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'MOV-A3V', serialNo: 'SN-026', phase: '単相', ratedVolt: 'AC110V', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '0.5S', setVolt: '120%', note: '' },
+      { no: 27, name: '地絡過電圧継電器（OVGR）', place: '受電盤扉', use: '地絡保護', minYears: 15, maxYears: 15, mfgYear: 2012, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'MOG-A3V', serialNo: 'SN-027', phase: '単相', ratedVolt: 'AC110V', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '0.2S', setVolt: '5%', note: '' },
+      { no: 28, name: '逆電力継電器（RPR）', place: '受電盤扉', use: '連系保護', minYears: 15, maxYears: 15, mfgYear: 2018, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'MRP-A3V', serialNo: 'SN-028', phase: '三相', ratedVolt: 'AC110V', ratedCurr: '5A', capacity: '-', pfCap: '-', setCurr: '5%', lever: '-', instCurr: '-', setTime: '0.5S', setVolt: '-', note: '太陽光連系' },
+      { no: 29, name: '気中遮断器（ACB）', place: '低圧盤', use: '低圧主幹', minYears: 15, maxYears: 15, mfgYear: 2009, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'AE1000-SW', serialNo: 'SN-029', phase: '三相', ratedVolt: 'AC210V', ratedCurr: '1000A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 30, name: '配線用遮断器（MCCB）', place: '分電盤', use: '分岐保護', minYears: 15, maxYears: 15, mfgYear: 2012, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'NF250-CV', serialNo: 'SN-030', phase: '三相', ratedVolt: 'AC210V', ratedCurr: '225A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 31, name: '漏電遮断器（ELCB）', place: '分電盤', use: '漏電保護', minYears: 15, maxYears: 15, mfgYear: 2012, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'NV250-CV', serialNo: 'SN-031', phase: '三相', ratedVolt: 'AC210V', ratedCurr: '225A', capacity: '-', pfCap: '-', setCurr: '100mA', lever: '-', instCurr: '-', setTime: '0.1S', setVolt: '-', note: '' },
+      { no: 32, name: '電磁接触器（MG / MC）', place: '動力盤', use: '電動機制御', minYears: 10, maxYears: 10, mfgYear: 2016, qty: '1台', oilVol: '乾式', maker: '富士電機', model: 'SC-N2', serialNo: 'SN-032', phase: '三相', ratedVolt: 'AC200V', ratedCurr: '50A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 33, name: '電力量計（WHM）', place: '計器盤', use: '子メーター', minYears: 10, maxYears: 10, mfgYear: 2018, qty: '1台', oilVol: '乾式', maker: '大崎電気', model: 'A7EA-R', serialNo: 'SN-033', phase: '三相', ratedVolt: 'AC210V', ratedCurr: '120A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '検定有効期間確認' },
+      { no: 34, name: '低圧進相コンデンサ', place: '動力盤', use: '力率改善', minYears: 10, maxYears: 10, mfgYear: 2015, qty: '1台', oilVol: '乾式', maker: 'ニチコン', model: 'LC-10kvar', serialNo: 'SN-034', phase: '三相', ratedVolt: 'AC210V', ratedCurr: '-', capacity: '10kvar', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 35, name: '低圧配電盤・分電盤', place: '電気室', use: '配電用', minYears: 20, maxYears: 20, mfgYear: 2006, qty: '1面', oilVol: '乾式', maker: '日東工業', model: 'LP-200', serialNo: 'SN-035', phase: '三相', ratedVolt: 'AC210V', ratedCurr: '200A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 36, name: '高圧CV / CVTケーブル（屋内・水なし）', place: '屋内ラック', use: '送り用', minYears: 20, maxYears: 30, mfgYear: 2004, qty: '1式', oilVol: '乾式', maker: '住友電工', model: 'CVT 38sq', serialNo: 'SN-036', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '水影響小' },
+      { no: 37, name: '高圧CV / CVTケーブル（屋外・水あり）', place: '屋外埋設', use: '受電用', minYears: 10, maxYears: 20, mfgYear: 2010, qty: '1式', oilVol: '乾式', maker: 'SWCC', model: 'CVT 38sq', serialNo: 'SN-037', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '水トリー注意' },
+      { no: 38, name: '高圧CE / CETケーブル（屋内・水なし）', place: '屋内ラック', use: '送り用', minYears: 20, maxYears: 30, mfgYear: 2018, qty: '1式', oilVol: '乾式', maker: 'フジクラ', model: 'CET 38sq', serialNo: 'SN-038', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'エコケーブル' },
+      { no: 39, name: '高圧CE / CETケーブル（屋外・水あり）', place: '屋外埋設', use: '送り用', minYears: 10, maxYears: 20, mfgYear: 2012, qty: '1式', oilVol: '乾式', maker: '矢崎総業', model: 'CET 38sq', serialNo: 'SN-039', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 40, name: '600V CVケーブル', place: '低圧ピット', use: '幹線用', minYears: 20, maxYears: 30, mfgYear: 2005, qty: '1式', oilVol: '乾式', maker: '住友電工', model: 'CV 60sq', serialNo: 'SN-040', phase: '三相', ratedVolt: '600V', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 41, name: '低圧ビニル電線（IV / HIV / VV）', place: '屋内配管', use: '分岐配線', minYears: 20, maxYears: 30, mfgYear: 2005, qty: '1式', oilVol: '乾式', maker: '矢崎総業', model: 'HIV 5.5sq', serialNo: 'SN-041', phase: '単相', ratedVolt: '600V', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 42, name: '高圧ケーブル端末処理材（屋外/屋内）', place: '受電盤', use: '端末処理', minYears: 15, maxYears: 20, mfgYear: 2010, qty: '2組', oilVol: '乾式', maker: 'スリーエム', model: 'T-KIT', serialNo: 'SN-042', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 43, name: '制御弁式据置鉛蓄電池（MSE等）', place: '受電盤下', use: '操作電源', minYears: 7, maxYears: 9, mfgYear: 2018, qty: '1組', oilVol: '乾式', maker: 'GSユアサ', model: 'MSE-100', serialNo: 'SN-043', phase: '直流', ratedVolt: 'DC108V', ratedCurr: '-', capacity: '100Ah', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '次回交換推奨' },
+      { no: 44, name: 'ベント形据置鉛蓄電池（CS等）', place: '蓄電池室', use: '非常電源', minYears: 9, maxYears: 12, mfgYear: 2015, qty: '1組', oilVol: '液式', maker: 'GSユアサ', model: 'CS-200', serialNo: 'SN-044', phase: '直流', ratedVolt: 'DC108V', ratedCurr: '-', capacity: '200Ah', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '補水確認' },
+      { no: 45, name: '蓄電池用充電装置（整流器）', place: '蓄電池室', use: '充電用', minYears: 15, maxYears: 15, mfgYear: 2011, qty: '1台', oilVol: '乾式', maker: 'GSユアサ', model: 'CHG-108', serialNo: 'SN-045', phase: '単相', ratedVolt: 'AC200V/DC108V', ratedCurr: '20A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 46, name: '低圧・高圧誘導電動機（モーター）', place: 'ポンプ室', use: 'ポンプ用', minYears: 15, maxYears: 15, mfgYear: 2010, qty: '1台', oilVol: '乾式', maker: '東芝', model: 'IKK-15kW', serialNo: 'SN-046', phase: '三相', ratedVolt: 'AC200V', ratedCurr: '-', capacity: '15kW', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 47, name: '無停電電源装置（UPS）', place: '監視室', use: '監視電源', minYears: 5, maxYears: 10, mfgYear: 2016, qty: '1台', oilVol: '乾式', maker: 'オムロン', model: 'BN300T', serialNo: 'SN-047', phase: '単相', ratedVolt: 'AC100V', ratedCurr: '-', capacity: '3kVA', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '内蔵電池確認' },
+      { no: 48, name: '汎用インバータ', place: '空調機械室', use: 'ファン制御', minYears: 5, maxYears: 10, mfgYear: 2016, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'FR-A820', serialNo: 'SN-048', phase: '三相', ratedVolt: 'AC200V', ratedCurr: '-', capacity: '7.5kW', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 49, name: '太陽光パワーコンディショナ（PCS）', place: '屋上', use: '発電連系', minYears: 15, maxYears: 15, mfgYear: 2015, qty: '1台', oilVol: '乾式', maker: 'オムロン', model: 'KP55M', serialNo: 'SN-049', phase: '三相', ratedVolt: 'AC200V', ratedCurr: '-', capacity: '5.5kW', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' }
+    ];
+  }
+
+  // 初期サンプルデータ②：詳細設備台帳サンプル_3.csv 準拠（29件・JEMA 産5216修正済）
+  function buildSampleItems29() {
+    return [
+      { no: 1,  name: '高圧気中負荷開閉器（PAS）', place: '引込柱', use: '受電用', minYears: 10, maxYears: 10, mfgYear: 2012, qty: '1台', oilVol: '乾式', maker: '戸上電機', model: 'KLT', serialNo: '1111', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '300A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '方向性' },
       { no: 2,  name: '地絡方向継電器（DGR）', place: '引込柱', use: '受電用', minYears: 15, maxYears: 15, mfgYear: 2012, qty: '1台', oilVol: '乾式', maker: '戸上電機', model: 'LTR', serialNo: '1112', phase: '三相', ratedVolt: 'AC110V', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '0.2A', lever: '-', instCurr: '-', setTime: '0.2S', setVolt: '5%', note: '' },
       { no: 3,  name: '高圧CV / CVTケーブル（屋外・水あり）', place: '屋外埋設', use: '受電用', minYears: 10, maxYears: 20, mfgYear: 2020, qty: '1式', oilVol: '乾式', maker: 'SWCC', model: '-', serialNo: '1113', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '水トリー注意' },
       { no: 4,  name: '高圧受変電設備（キュービクル式）', place: '地下電気室', use: '受電用', minYears: 20, maxYears: 20, mfgYear: 2002, qty: '1面', oilVol: '乾式', maker: '日東工業', model: 'CB', serialNo: '1114', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '350kVA', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'パッキン劣化あり' },
@@ -622,27 +683,27 @@
       { no: 6,  name: '避雷器（LA）', place: '地下電気室', use: '避雷器用', minYears: 15, maxYears: 20, mfgYear: 2002, qty: '3台', oilVol: '乾式', maker: '音羽電機', model: 'LA-8.4kV', serialNo: '1116', phase: '単相', ratedVolt: '8.4kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
       { no: 7,  name: '断路器（DS）', place: '地下電気室', use: '受電用', minYears: null, maxYears: null, mfgYear: 2002, qty: '1台', oilVol: '乾式', maker: '富士電機', model: 'DS-3', serialNo: '1117', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '200A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '推奨年数なし' },
       { no: 8,  name: '高圧真空遮断器（VCB）', place: '地下電気室', use: '受電用', minYears: 20, maxYears: 20, mfgYear: 2002, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'VF-13A', serialNo: '1118', phase: '三相', ratedVolt: '7.2kV', ratedCurr: '400A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '更新提案中' },
-      { no: 9,  name: '変流器（CT）', place: '地下電気室', use: '受電用', minYears: 20, maxYears: 20, mfgYear: 2002, qty: '2台', oilVol: '乾式', maker: '三菱電機', model: 'CD-25ANB', serialNo: '1119', phase: '単相', ratedVolt: '6.6kV', ratedCurr: '50/5A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
-      { no: 10, name: '計器用変圧器（VT）', place: '地下電気室', use: '受電用', minYears: 20, maxYears: 20, mfgYear: 2002, qty: '2台', oilVol: '乾式', maker: '三菱電機', model: 'PD-50HF', serialNo: '1120', phase: '単相', ratedVolt: '6600/110V', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 9,  name: '変流器（CT）', place: '地下電気室', use: '受電用', minYears: 15, maxYears: 15, mfgYear: 2002, qty: '2台', oilVol: '乾式', maker: '三菱電機', model: 'CD-25ANB', serialNo: '1119', phase: '単相', ratedVolt: '6.6kV', ratedCurr: '50/5A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 10, name: '計器用変圧器（VT）', place: '地下電気室', use: '受電用', minYears: 15, maxYears: 15, mfgYear: 2002, qty: '2台', oilVol: '乾式', maker: '三菱電機', model: 'PD-50HF', serialNo: '1120', phase: '単相', ratedVolt: '6600/110V', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
       { no: 11, name: '過電流継電器（OCR）', place: '地下電気室', use: '過電流保護', minYears: 15, maxYears: 15, mfgYear: 2002, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'MOC-A3V', serialNo: '1121', phase: '三相', ratedVolt: 'AC110V', ratedCurr: '5A', capacity: '-', pfCap: '-', setCurr: '4A', lever: '1', instCurr: '40', setTime: '-', setVolt: '-', note: '限時・瞬時' },
       { no: 12, name: '高圧交流負荷開閉器（LBS）', place: '地下電気室', use: '電灯用', minYears: 15, maxYears: 15, mfgYear: 2002, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'LBS-200', serialNo: '1122', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '200A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'PF付' },
-      { no: 13, name: '油入変圧器（TR）', place: '地下電気室', use: '電灯用', minYears: 30, maxYears: 30, mfgYear: 2002, qty: '1台', oilVol: '102L', maker: '日立', model: 'OT-150kVA', serialNo: '1123', phase: '単相', ratedVolt: '6600/210-105V', ratedCurr: '-', capacity: '150kVA', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '低濃度PCB非含有' },
+      { no: 13, name: '油入変圧器（TR）', place: '地下電気室', use: '電灯用', minYears: 20, maxYears: 20, mfgYear: 2002, qty: '1台', oilVol: '102L', maker: '日立', model: 'OT-150kVA', serialNo: '1123', phase: '単相', ratedVolt: '6600/210-105V', ratedCurr: '-', capacity: '150kVA', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '低濃度PCB非含有' },
       { no: 14, name: '高圧交流負荷開閉器（LBS）', place: '地下電気室', use: '動力用', minYears: 15, maxYears: 15, mfgYear: 2002, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'LBS-200', serialNo: '1124', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '200A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'PF付' },
-      { no: 15, name: 'モールド変圧器（M-TR）', place: '地下電気室', use: '動力用', minYears: 25, maxYears: 25, mfgYear: 2002, qty: '1台', oilVol: '乾式', maker: '日立', model: 'MT-200kVA', serialNo: '1125', phase: '三相', ratedVolt: '6600/210V', ratedCurr: '-', capacity: '200kVA', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 15, name: 'モールド変圧器（M-TR）', place: '地下電気室', use: '動力用', minYears: 20, maxYears: 20, mfgYear: 2002, qty: '1台', oilVol: '乾式', maker: '日立', model: 'MT-200kVA', serialNo: '1125', phase: '三相', ratedVolt: '6600/210V', ratedCurr: '-', capacity: '200kVA', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
       { no: 16, name: '高圧進相コンデンサ（SC）', place: '地下電気室', use: '進相用', minYears: 15, maxYears: 15, mfgYear: 2002, qty: '1台', oilVol: '8L', maker: 'ニチコン', model: 'AF***', serialNo: '1126', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '50kvar', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'PCB非含有' },
-      { no: 17, name: '直列リアクトル（SR）', place: '地下電気室', use: '進相用', minYears: 20, maxYears: 20, mfgYear: 2002, qty: '1台', oilVol: '8L', maker: 'ニチコン', model: 'SR***', serialNo: '1127', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '3kvar', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 17, name: '直列リアクトル（SR）', place: '地下電気室', use: '進相用', minYears: 15, maxYears: 15, mfgYear: 2002, qty: '1台', oilVol: '8L', maker: 'ニチコン', model: 'SR***', serialNo: '1127', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '3kvar', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
       { no: 18, name: '制御弁式据置鉛蓄電池（MSE等）', place: '地下電気室', use: '制御用', minYears: 7, maxYears: 9, mfgYear: 2002, qty: '1組', oilVol: '乾式', maker: 'GSユアサ', model: 'MSE-100', serialNo: '1128', phase: '直流', ratedVolt: 'DC108V', ratedCurr: '-', capacity: '100Ah', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '次回交換推奨' },
       { no: 19, name: '断路器（DS）', place: '地下電気室', use: '第2送り用', minYears: null, maxYears: null, mfgYear: 2022, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'DS-6', serialNo: '1129', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '200A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '推奨年数なし' },
       { no: 20, name: '高圧真空遮断器（VCB）', place: '地下電気室', use: '第2送り用', minYears: 20, maxYears: 20, mfgYear: 2022, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'VF-13A', serialNo: '1130', phase: '三相', ratedVolt: '7.2kV', ratedCurr: '400A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '更新提案中' },
       { no: 21, name: '過電流継電器（OCR）', place: '地下電気室', use: '第2送り用', minYears: 15, maxYears: 15, mfgYear: 2022, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'MOC-A3V', serialNo: '1131', phase: '三相', ratedVolt: 'AC110V', ratedCurr: '5A', capacity: '-', pfCap: '-', setCurr: '4A', lever: '0.5', instCurr: '40', setTime: '-', setVolt: '-', note: '限時・瞬時' },
-      { no: 22, name: '変流器（CT）', place: '地下電気室', use: '第2送り用', minYears: 20, maxYears: 20, mfgYear: 2022, qty: '2台', oilVol: '乾式', maker: '三菱電機', model: 'CW-15', serialNo: '1132', phase: '単相', ratedVolt: '6.6kV', ratedCurr: '50/5A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
+      { no: 22, name: '変流器（CT）', place: '地下電気室', use: '第2送り用', minYears: 15, maxYears: 15, mfgYear: 2022, qty: '2台', oilVol: '乾式', maker: '三菱電機', model: 'CW-15', serialNo: '1132', phase: '単相', ratedVolt: '6.6kV', ratedCurr: '50/5A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
       { no: 23, name: '地絡方向継電器（DGR）', place: '地下電気室', use: '第2送り用', minYears: 15, maxYears: 15, mfgYear: 2022, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'MDG-A3V', serialNo: '1133', phase: '三相', ratedVolt: 'AC110V', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '0.2A', lever: '-', instCurr: '-', setTime: '0.2S', setVolt: '5%', note: '' },
       { no: 24, name: '零相変流器（ZCT）', place: '地下電気室', use: '第2送り用', minYears: 15, maxYears: 15, mfgYear: 2022, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'ZCT-1', serialNo: '1134', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
       { no: 25, name: '零相電圧検出器（ZPC）', place: '地下電気室', use: '第2送り用', minYears: 15, maxYears: 15, mfgYear: 2022, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'ZPC-1', serialNo: '1135', phase: '単相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '' },
       { no: 26, name: '高圧CV / CVTケーブル（屋外・水あり）', place: '屋内', use: '第2送り用', minYears: 10, maxYears: 20, mfgYear: 2022, qty: '1式', oilVol: '乾式', maker: '矢崎総業', model: '-', serialNo: '1136', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '水トリー注意' },
       { no: 27, name: '高圧受変電設備（キュービクル式）', place: '第2ｷｭｰﾋﾞｸﾙ', use: '受電用', minYears: 20, maxYears: 20, mfgYear: 2022, qty: '1面', oilVol: '乾式', maker: '日東工業', model: 'QB-6.6kV', serialNo: '1137', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'パッキン劣化あり' },
       { no: 28, name: '高圧交流負荷開閉器（LBS）', place: '第2ｷｭｰﾋﾞｸﾙ', use: '動力用', minYears: 15, maxYears: 15, mfgYear: 2022, qty: '1台', oilVol: '乾式', maker: '三菱電機', model: 'LBS-200', serialNo: '1138', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '200A', capacity: '-', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: 'PF付' },
-      { no: 29, name: '油入変圧器（TR）', place: '第2ｷｭｰﾋﾞｸﾙ', use: '動力用', minYears: 30, maxYears: 30, mfgYear: 2022, qty: '1台', oilVol: '120L', maker: '日立', model: 'OT-150kVA', serialNo: '1139', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '500kVA', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '低濃度PCB非含有' }
+      { no: 29, name: '油入変圧器（TR）', place: '第2ｷｭｰﾋﾞｸﾙ', use: '動力用', minYears: 20, maxYears: 20, mfgYear: 2022, qty: '1台', oilVol: '120L', maker: '日立', model: 'OT-150kVA', serialNo: '1139', phase: '三相', ratedVolt: '6.6kV', ratedCurr: '-', capacity: '500kVA', pfCap: '-', setCurr: '-', lever: '-', instCurr: '-', setTime: '-', setVolt: '-', note: '低濃度PCB非含有' }
     ];
   }
 
@@ -797,21 +858,34 @@
       if (data && typeof data === 'object') {
         dbDoc = data;
         if (!Array.isArray(dbDoc.customers)) dbDoc.customers = [];
+        if (Array.isArray(dbDoc.lifespanMaster) && dbDoc.lifespanMaster.length > 0) {
+          LIFESPAN_DATA = dbDoc.lifespanMaster;
+        }
       }
     } catch (e) {
       showToast('IndexedDB読込エラー: ' + e.message, 'danger');
     }
     if (dbDoc.customers.length === 0) {
-      dbDoc.customers.push({
-        id: 'cust_sample_' + Date.now(),
-        name: 'サンプル事業場（屋上キュービクル）',
-        memo: '年次点検：10月 / 受電：6.6kV',
-        items: buildSampleItems()
-      });
+      const ts = Date.now();
+      dbDoc.customers.push(
+        {
+          id: 'cust_sample_all49_' + ts,
+          name: 'サンプル事業場①（全49区分マスタ網羅）',
+          memo: '全49区分サンプル / 受電：6.6kV',
+          items: buildSampleItemsAll49()
+        },
+        {
+          id: 'cust_sample_29_' + ts,
+          name: 'サンプル事業場②（屋上・地下・第2キュービクル）',
+          memo: '年次点検：10月 / 受電：6.6kV',
+          items: buildSampleItems29()
+        }
+      );
       await saveDoc();
     }
     indexPointSites = await loadIndexPointSites();
     populateSiteSelect();
+    populateMasterSelect();
   }
 
   function populateSiteSelect() {
@@ -820,7 +894,6 @@
     siteCandidates = [];
     const seen = new Set();
 
-    // 1. index.html（HoanKanriMemoDB / appState / 'main' の pointSites）を最優先で収集
     indexPointSites.forEach((s) => {
       const name = String((s && s.name) || '').trim();
       if (!name || seen.has(name)) return;
@@ -840,7 +913,6 @@
       });
     });
 
-    // 2. 同一DB内（HoanKanriMemoTechDocsDB）の既存候補も補完
     const rawLists = [
       ...(Array.isArray(dbDoc.sites) ? dbDoc.sites : []),
       ...(Array.isArray(dbDoc.pointsSites) ? dbDoc.pointsSites : []),
@@ -1040,6 +1112,8 @@
 
   function populateMasterSelect() {
     const sel = $('tlMasterSelect');
+    if (!sel) return;
+    sel.innerHTML = '<option value="">-- マスタから選ぶと機器名・推奨年数を自動入力 --</option>';
     LIFESPAN_DATA.forEach(m => {
       const opt = document.createElement('option');
       opt.value = String(m.no);
@@ -1065,6 +1139,72 @@
       <td>${esc(m.source)}</td>
       <td class="txt-left">${esc(m.note)}</td>
     </tr>`).join('');
+  }
+
+  function exportMasterCsv() {
+    const header = ['No', 'カテゴリコード', 'カテゴリ名', '略称', '機器名', '検索用別名(alias)', '設置環境', '推奨下限(年)', '推奨上限(年)', '推奨年数(表示)', '出典', '判定基準・備考'];
+    const rows = [header];
+    LIFESPAN_DATA.forEach((m, idx) => {
+      rows.push([
+        m.no ?? (idx + 1),
+        m.cat || '',
+        m.catLabel || '',
+        m.abbr || '',
+        m.name || '',
+        m.alias || '',
+        m.env || '',
+        m.min != null ? m.min : '',
+        m.max != null ? m.max : '',
+        m.years || formatYears(m.min, m.max),
+        m.source || '',
+        m.note || ''
+      ]);
+    });
+    downloadCsvWithBom(rows, `lifespan_master_${LIFESPAN_DATA.length}.csv`);
+    showToast(`マスタCSV（${LIFESPAN_DATA.length}区分）を出力しました`);
+  }
+
+  function importMasterCsvFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const buf = e.target.result;
+      let text = '';
+      try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+      catch { text = new TextDecoder('shift-jis').decode(buf); }
+      text = text.replace(/^\uFEFF/, '');
+      const rows = parseCsv(text);
+      if (rows.length < 2) { showToast('マスタCSVにデータ行がありません', 'warn'); return; }
+      const newMaster = rows.slice(1).map((r, i) => {
+        const minVal = (r[7] !== undefined && String(r[7]).trim() !== '' && String(r[7]).trim() !== '—' && String(r[7]).trim() !== '-') ? Number(r[7]) : null;
+        const maxVal = (r[8] !== undefined && String(r[8]).trim() !== '' && String(r[8]).trim() !== '—' && String(r[8]).trim() !== '-') ? Number(r[8]) : null;
+        const parsedY = (minVal === null && maxVal === null && r[9]) ? parseYearsStr(r[9]) : { min: minVal, max: maxVal };
+        const yearsStr = (r[9] && r[9].trim() !== '') ? r[9].trim() : formatYears(parsedY.min, parsedY.max);
+        return {
+          no: Number(r[0]) || (i + 1),
+          cat: (r[1] || '').trim(),
+          catLabel: (r[2] || '').trim(),
+          abbr: (r[3] || '').trim(),
+          name: (r[4] || '').trim(),
+          alias: (r[5] || '').trim(),
+          env: (r[6] || '').trim(),
+          min: Number.isNaN(parsedY.min) ? null : parsedY.min,
+          max: Number.isNaN(parsedY.max) ? null : parsedY.max,
+          years: yearsStr,
+          source: (r[10] || '').trim(),
+          note: (r[11] || '').trim()
+        };
+      }).filter(m => m.name !== '');
+      if (!newMaster.length) { showToast('有効なマスタ行が見つかりませんでした', 'warn'); return; }
+      LIFESPAN_DATA = newMaster;
+      dbDoc.lifespanMaster = newMaster;
+      await saveDoc();
+      populateMasterSelect();
+      renderMasterTable();
+      updateMatchHint();
+      showToast(`マスタCSVから${newMaster.length}区分を読み込み・保存しました`);
+    };
+    reader.readAsArrayBuffer(file);
   }
 
   function findMasterMatch(raw) {
@@ -1303,7 +1443,6 @@ tr { break-inside: avoid; }
         </tr>
       </thead>`;
 
-    // 全機器の2行セットをJSONで印刷ウィンドウに渡し、実測高さで自動ページ分割する
     const itemsData = items.map((it, idx) => ({
       no: idx + 1,
       name: it.name || '',
@@ -1401,7 +1540,6 @@ tr.row-bot td { border-bottom: 1.5px solid #111; background: #fafafa; }
     return page;
   }
 
-  // A4横(210mm) - 上下余白(10mm*2) = 190mm、少し安全余裕を持たせて184mmを1ページ上限とする
   const probe = document.createElement('div');
   probe.style.cssText = 'position:absolute;visibility:hidden;height:184mm;width:1px;';
   document.body.appendChild(probe);
@@ -1424,7 +1562,6 @@ tr.row-bot td { border-bottom: 1.5px solid #111; background: #fafafa; }
       tbody.appendChild(r1);
       tbody.appendChild(r2);
 
-      // 1件以上入った状態でページ上限高さを超えたら、その機器を次ページへ送る
       if (tbody.children.length > 2 && curPage.getBoundingClientRect().height > maxPagePx) {
         r1.remove();
         r2.remove();
@@ -1437,7 +1574,6 @@ tr.row-bot td { border-bottom: 1.5px solid #111; background: #fafafa; }
     }
   }
 
-  // 最終的な総ページ数で「1 / N」を正確に付与
   const total = pages.length;
   pages.forEach(function(p, idx){
     p.querySelector('.page-num').textContent = (idx + 1) + ' / ' + total;
@@ -1523,7 +1659,7 @@ tr.row-bot td { border-bottom: 1.5px solid #111; background: #fafafa; }
     });
 
     $('custExportJsonBtn').addEventListener('click', () => {
-      downloadFile(JSON.stringify({ customers: dbDoc.customers }, null, 2), `equipment_ledger_backup_${CURRENT_YEAR}.json`, 'application/json');
+      downloadFile(JSON.stringify({ customers: dbDoc.customers, lifespanMaster: dbDoc.lifespanMaster }, null, 2), `equipment_ledger_backup_${CURRENT_YEAR}.json`, 'application/json');
       showToast('全台帳JSONを書き出しました');
     });
     $('custImportJsonMergeBtn').addEventListener('click', () => { jsonImportMode = 'merge'; $('custJsonFileInput').click(); });
@@ -1546,6 +1682,11 @@ tr.row-bot td { border-bottom: 1.5px solid #111; background: #fafafa; }
               if (!dbDoc.customers.some(x => x.id === c.id)) { dbDoc.customers.push(c); added++; }
             });
             showToast(`JSONをマージしました（追加${added}社）`);
+          }
+          if (Array.isArray(parsed.lifespanMaster) && parsed.lifespanMaster.length > 0) {
+            dbDoc.lifespanMaster = parsed.lifespanMaster;
+            LIFESPAN_DATA = parsed.lifespanMaster;
+            populateMasterSelect();
           }
           await saveDoc();
           renderCustomerList();
@@ -1576,6 +1717,10 @@ tr.row-bot td { border-bottom: 1.5px solid #111; background: #fafafa; }
     $('tlExportLedgerCsvBtn').addEventListener('click', exportLedgerCsv);
     $('tlPrintBtn').addEventListener('click', openPrintMatrix);
     $('tlPrintLedgerBtn').addEventListener('click', openPrintLedger);
+
+    $('tlImportMasterCsvBtn').addEventListener('click', () => $('tlImportMasterCsvInput').click());
+    $('tlImportMasterCsvInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; importMasterCsvFile(f); });
+    $('tlExportMasterCsvBtn').addEventListener('click', exportMasterCsv);
 
     $('tlMasterSelect').addEventListener('change', (e) => {
       const m = LIFESPAN_DATA.find(x => String(x.no) === e.target.value);
