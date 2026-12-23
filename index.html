@@ -410,6 +410,10 @@
           <button type="button" id="toggleMapDragModeBtn" class="btn btn-secondary btn-sm">🔓 ピン移動を有効にする</button>
           <span id="mapDragModeStatus" class="status-pill empty">🔒 誤移動防止ロック中</span>
         </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="batchGeocodeMissingBtn" class="btn btn-primary btn-sm">📍 未登録の座標を自動取得</button>
+          <span id="batchGeocodeStatus" class="status-pill empty">未取得: 0件</span>
+        </div>
         <div class="form-group">
           <label class="form-label" for="mapMonthFilterSelect">📅 点検月で絞り込み（現場メモ・マップ共通）</label>
           <select id="mapMonthFilterSelect" class="form-select">
@@ -437,7 +441,7 @@
         <div id="siteMapCanvas"></div>
         <div style="font-size:11.5px; color:var(--text-muted); line-height:1.5;">
           ※ピン位置を動かす際は、上の<strong>「🔓 ピン移動を有効にする」</strong>ボタンを押してからドラッグ＆ドロップしてください（自動で保存されます）。<br>
-          ※オフライン環境（圏外）では地図タイルの背景が表示されない場合があります。座標（緯度・経度）が未登録の物件は下のリストから「編集」で追加してください。
+          ※オフライン環境（圏外）では地図タイルの背景が表示されない場合があります。座標（緯度・経度）が未登録の物件は上の「📍 未登録の座標を自動取得」ボタン、または下のリストの「編集」から追加してください。
         </div>
       </section>
 
@@ -1029,10 +1033,31 @@
               phone: iPhone >= 0 ? (cols[iPhone] || '').trim() : ''
             };
           }).filter(x => x.name);
+
+          // 住所があり、かつ緯度・経度が未入力の事業場を自動で座標取得（国土地理院API）
+          const needGeo = pointSites.filter(s => s.address && (!String(s.lat).trim() || !String(s.lng).trim()));
+          let geoCount = 0;
+          if (needGeo.length > 0) {
+            for (let i = 0; i < needGeo.length; i++) {
+              const s = needGeo[i];
+              showToast(`📍 住所から座標を自動取得中 (${i + 1}/${needGeo.length})...`);
+              const geo = await fetchCoordsByAddress(s.address);
+              if (geo && Number.isFinite(geo.lat) && Number.isFinite(geo.lng)) {
+                s.lat = geo.lat.toFixed(6);
+                s.lng = geo.lng.toFixed(6);
+                geoCount++;
+              }
+            }
+          }
+
           await saveData();
           renderHomeMenu();
           renderCustomMenuView();
-          showToast(`📥 CSV（${pointSites.length}件）を読み込みました`);
+          showToast(
+            geoCount > 0
+              ? `📥 CSV（${pointSites.length}件）を読み込み、${geoCount}件の緯度経度を自動取得しました`
+              : `📥 CSV（${pointSites.length}件）を読み込みました`
+          );
         } catch (_) {
           showToast('⚠️ CSVファイルの読み込みに失敗しました');
         }
@@ -1123,8 +1148,66 @@
       }).join('');
     }
 
+    function updateBatchGeocodeBadge() {
+      const statusEl = document.getElementById('batchGeocodeStatus');
+      const btn = document.getElementById('batchGeocodeMissingBtn');
+      const missingCount = pointSites.filter(s => {
+        const hasAddr = Boolean(String(s.address || '').trim());
+        const lat = parseFloat(s.lat);
+        const lng = parseFloat(s.lng);
+        return hasAddr && !(Number.isFinite(lat) && Number.isFinite(lng));
+      }).length;
+      if (statusEl) {
+        statusEl.textContent = missingCount > 0 ? `未取得: ${missingCount}件` : '✅ 全件取得済';
+        statusEl.className = 'status-pill ' + (missingCount > 0 ? 'empty' : 'ready');
+      }
+      if (btn) {
+        btn.disabled = missingCount === 0;
+        btn.style.opacity = missingCount === 0 ? '0.6' : '1';
+      }
+    }
+
+    async function batchGeocodeMissingSites() {
+      const targets = pointSites.filter(s => {
+        const hasAddr = Boolean(String(s.address || '').trim());
+        const lat = parseFloat(s.lat);
+        const lng = parseFloat(s.lng);
+        return hasAddr && !(Number.isFinite(lat) && Number.isFinite(lng));
+      });
+      if (targets.length === 0) {
+        showToast('📍 座標未登録（住所あり）の事業場はありません');
+        return;
+      }
+      const btn = document.getElementById('batchGeocodeMissingBtn');
+      const statusEl = document.getElementById('batchGeocodeStatus');
+      if (btn) btn.disabled = true;
+
+      let successCount = 0;
+      for (let i = 0; i < targets.length; i++) {
+        const s = targets[i];
+        if (statusEl) statusEl.textContent = `取得中 (${i + 1}/${targets.length})`;
+        showToast(`📍 座標を取得中 (${i + 1}/${targets.length}): ${s.name}`);
+        const geo = await fetchCoordsByAddress(s.address);
+        if (geo && Number.isFinite(geo.lat) && Number.isFinite(geo.lng)) {
+          s.lat = geo.lat.toFixed(6);
+          s.lng = geo.lng.toFixed(6);
+          successCount++;
+        }
+      }
+
+      await saveData();
+      renderSiteMapView();
+      if (btn) btn.disabled = false;
+      showToast(
+        successCount > 0
+          ? `✅ ${successCount} / ${targets.length} 件の緯度・経度を自動入力しました`
+          : '⚠️ 座標を取得できませんでした（住所・通信環境をご確認ください）'
+      );
+    }
+
     function renderSiteMapView() {
       syncMonthFilterUI(selectedMonthFilter);
+      updateBatchGeocodeBadge();
       const dragBtn = document.getElementById('toggleMapDragModeBtn');
       const dragStatus = document.getElementById('mapDragModeStatus');
       if (dragBtn) {
@@ -1579,6 +1662,7 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
         renderSiteMapView();
         showToast(isMapPinDragEnabled ? '✋ ピン移動を有効にしました（ドラッグで位置調整可）' : '🔒 ピン位置をロックしました');
       });
+      document.getElementById('batchGeocodeMissingBtn').addEventListener('click', batchGeocodeMissingSites);
       document.getElementById('customNoteSearchInput').addEventListener('input', () => {
         renderCustomMenuView();
       });
