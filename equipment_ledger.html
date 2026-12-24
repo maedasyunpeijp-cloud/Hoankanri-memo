@@ -314,7 +314,7 @@
       <div class="form-group">
         <label class="form-label" for="custSiteSelect">保存済み事業場データから読み込み（任意・プルダウン選択）</label>
         <select id="custSiteSelect" class="form-select">
-          <option value="">-- 事業場を選ぶと名前・メモを自動入力 --</option>
+          <option value="">-- 事業場一覧より追加 --</option>
         </select>
       </div>
       <div class="form-row-2">
@@ -349,8 +349,33 @@
     </section>
 
     <section class="main-card">
-      <div class="section-title">📋 登録済みお客さま一覧（基準年：2026年）</div>
+      <div class="title">📋 登録済みお客さま一覧（基準年：2026年）</div>
       <div id="custListContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </section>
+
+    <section class="main-card" id="tlMasterSection">
+      <div class="section-label-bar">
+        <span class="section-title">📖 49区分マスタデータ一覧（全事業場共通・自動推定の参照元）</span>
+        <span id="tlMasterCountBadge" class="status-pill ready">49区分</span>
+      </div>
+      <input type="file" id="tlImportMasterCsvInput" accept=".csv,text/csv" style="display:none;">
+      <div class="tl-toolbar">
+        <button type="button" id="tlImportMasterCsvBtn" class="btn btn-primary btn-sm">📥 マスタCSV入力</button>
+        <button type="button" id="tlExportMasterCsvBtn" class="btn btn-secondary btn-sm">📤 マスタCSV出力</button>
+      </div>
+      <div class="form-group">
+        <input type="text" id="tlMasterSearchInput" class="form-input" placeholder="🔍 略称（QB, TR, VCB, DS, ZPC 等）・機器名・別名・出典・備考で検索">
+      </div>
+      <div class="tl-table-wrap">
+        <table class="ledger-table" id="tlMasterTable">
+          <thead>
+            <tr>
+              <th>No</th><th>カテゴリ</th><th>略称</th><th>機器名</th><th>検索用別名 (alias)</th><th>設置環境</th><th>推奨年数</th><th>出典</th><th>判定基準・備考</th>
+            </tr>
+          </thead>
+          <tbody id="tlMasterBody"></tbody>
+        </table>
+      </div>
     </section>
   </div>
 
@@ -389,9 +414,9 @@
     </section>
 
     <div class="tl-tabs" role="tablist">
+    <div class="tl-tabs" role="tablist" style="grid-template-columns: repeat(2, 1fr);">
       <button type="button" class="tl-tab-btn active" id="tlTabMatrixBtn" role="tab" aria-selected="true">📅 更新計画 年表マトリクス</button>
       <button type="button" class="tl-tab-btn" id="tlTabLedgerBtn" role="tab" aria-selected="false">📋 詳細設備台帳（バックデータ）</button>
-      <button type="button" class="tl-tab-btn" id="tlTabMasterBtn" role="tab" aria-selected="false">📖 49区分マスタ確認</button>
     </div>
 
     <!-- タブ1: 年表マトリクス -->
@@ -717,6 +742,7 @@
   let toastTimer = null;
   let siteCandidates = [];
   let indexPointSites = [];
+  let selectedSiteId = null;
   const $ = (id) => document.getElementById(id);
 
   function showToast(msg, type = 'info') {
@@ -907,6 +933,7 @@
       if (s.address) memoParts.push(`住所：${s.address}`);
       if (s.memo) memoParts.push(String(s.memo).replace(/\r?\n/g, ' ').trim());
       siteCandidates.push({
+        id: s.id != null ? String(s.id) : null,
         name,
         memo: memoParts.join(' / '),
         source: 'index'
@@ -927,10 +954,10 @@
       if (s.memo) memoParts.push(s.memo);
       if (s.month || s.inspectMonth) memoParts.push(`点検月：${s.month || s.inspectMonth}`);
       if (s.voltage || s.receiveType) memoParts.push(`受電：${s.voltage || s.receiveType}`);
-      siteCandidates.push({ name, memo: memoParts.join(' / '), source: 'local' });
+      siteCandidates.push({ id: s.id != null ? String(s.id) : null, name, memo: memoParts.join(' / '), source: 'local' });
     });
 
-    sel.innerHTML = '<option value="">-- index.htmlの事業場を選ぶと名前・メモを自動入力 --</option>'
+    sel.innerHTML = '<option value="">-- 事業場一覧より追加 --</option>'
       + siteCandidates.map((c, idx) => {
         return `<option value="${idx}">${esc(c.name)}</option>`;
       }).join('');
@@ -972,12 +999,17 @@
     }
     list.innerHTML = dbDoc.customers.map(c => {
       const st = calcStats(c.items);
+      const linkedSite = c.siteId ? indexPointSites.find(s => String(s.id) === String(c.siteId)) : null;
+      const linkBadge = linkedSite
+        ? `<span class="status-pill ready" title="index.htmlの事業場と紐づけ済み">🔗 index連携</span>`
+        : '';
       return `
         <div class="cust-card">
           <div class="cust-card-info">
             <div class="cust-card-name">${esc(c.name)}</div>
             <div class="cust-card-memo">${esc(c.memo || 'メモなし')}</div>
             <div class="cust-card-badges">
+              ${linkBadge}
               <span class="status-pill ready">登録 ${st.total}件</span>
               <span class="status-pill warn">推奨中 ${st.rec}件</span>
               <span class="status-pill danger">超過 ${st.over}件</span>
@@ -1006,14 +1038,12 @@
   }
 
   function switchTab(tab) {
-    currentTab = tab;
-    $('tlTabMatrixBtn').classList.toggle('active', tab === 'matrix');
-    $('tlTabLedgerBtn').classList.toggle('active', tab === 'ledger');
-    $('tlTabMasterBtn').classList.toggle('active', tab === 'master');
-    $('tlMatrixSection').style.display = tab === 'matrix' ? 'flex' : 'none';
-    $('tlLedgerSection').style.display = tab === 'ledger' ? 'flex' : 'none';
-    $('tlMasterSection').style.display = tab === 'master' ? 'flex' : 'none';
-    $('tlRowFormSection').style.display = (tab === 'ledger' || editingRowIndex !== null) ? 'flex' : 'none';
+    currentTab = tab === 'ledger' ? 'ledger' : 'matrix';
+    $('tlTabMatrixBtn').classList.toggle('active', currentTab === 'matrix');
+    $('tlTabLedgerBtn').classList.toggle('active', currentTab === 'ledger');
+    $('tlMatrixSection').style.display = currentTab === 'matrix' ? 'flex' : 'none';
+    $('tlLedgerSection').style.display = currentTab === 'ledger' ? 'flex' : 'none';
+    $('tlRowFormSection').style.display = (currentTab === 'ledger' || editingRowIndex !== null) ? 'flex' : 'none';
   }
 
   function autoAdjustYearRange() {
@@ -1591,11 +1621,57 @@ tr.row-bot td { border-bottom: 1.5px solid #111; background: #fafafa; }
 
     $('custSiteSelect').addEventListener('change', (e) => {
       const idx = e.target.value;
-      if (idx === '' || !siteCandidates[Number(idx)]) return;
+      if (idx === '' || !siteCandidates[Number(idx)]) {
+        selectedSiteId = null;
+        return;
+      }
       const picked = siteCandidates[Number(idx)];
+      selectedSiteId = picked.source === 'index' ? picked.id : null;
       $('custNameInput').value = picked.name;
       $('custMemoInput').value = picked.memo || '';
       showToast(`「${picked.name}」を読み込みました`);
+    });
+
+    $('custSaveBtn').addEventListener('click', async () => {
+      const name = $('custNameInput').value.trim();
+      const memo = $('custMemoInput').value.trim();
+      if (!name) { showToast('事業場名・お客さま名を入力してください', 'warn'); return; }
+      if (editingCustId) {
+        const c = dbDoc.customers.find(x => x.id === editingCustId);
+        if (c) {
+          c.name = name;
+          c.memo = memo;
+          if (selectedSiteId) c.siteId = selectedSiteId;
+        }
+        editingCustId = null;
+        $('custFormTitle').textContent = '＋ 新規お客さま追加';
+        $('custSaveBtn').textContent = '＋ お客さまを登録';
+        $('custEditCancelBtn').style.display = 'none';
+        showToast('お客さま情報を更新しました');
+      } else {
+        const newCust = { id: 'cust_' + Date.now(), name, memo, items: [] };
+        if (selectedSiteId) newCust.siteId = selectedSiteId;
+        dbDoc.customers.push(newCust);
+        showToast('お客さまを追加しました');
+      }
+      selectedSiteId = null;
+      $('custNameInput').value = '';
+      $('custMemoInput').value = '';
+      $('custSiteSelect').value = '';
+      await saveDoc();
+      populateSiteSelect();
+      renderCustomerList();
+    });
+
+    $('custEditCancelBtn').addEventListener('click', () => {
+      editingCustId = null;
+      selectedSiteId = null;
+      $('custFormTitle').textContent = '＋ 新規お客さま追加';
+      $('custSaveBtn').textContent = '＋ お客さまを登録';
+      $('custEditCancelBtn').style.display = 'none';
+      $('custNameInput').value = '';
+      $('custMemoInput').value = '';
+      $('custSiteSelect').value = '';
     });
 
     $('custSaveBtn').addEventListener('click', async () => {
@@ -1706,7 +1782,6 @@ tr.row-bot td { border-bottom: 1.5px solid #111; background: #fafafa; }
 
     $('tlTabMatrixBtn').addEventListener('click', () => switchTab('matrix'));
     $('tlTabLedgerBtn').addEventListener('click', () => switchTab('ledger'));
-    $('tlTabMasterBtn').addEventListener('click', () => switchTab('master'));
 
     $('tlStartYear').addEventListener('change', () => { const c = getCurrentCustomer(); if (c) renderMatrix(c); });
     $('tlEndYear').addEventListener('change', () => { const c = getCurrentCustomer(); if (c) renderMatrix(c); });
@@ -1803,6 +1878,7 @@ tr.row-bot td { border-bottom: 1.5px solid #111; background: #fafafa; }
     bindEvents();
     await loadDoc();
     renderCustomerList();
+    renderMasterTable();
   });
 })();
 </script>
