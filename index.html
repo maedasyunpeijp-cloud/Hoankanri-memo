@@ -335,9 +335,22 @@
               <option value="12">12月</option>
             </select>
           </div>
-          <div class="form-group" style="justify-content:flex-end;">
-            <span id="monthFilterBadge" class="status-pill ready" style="text-align:center; padding:10px 12px;">全月表示</span>
+          <div class="form-group">
+            <label class="form-label" for="sortSelect">↕️ 並び替え（ソート）</label>
+            <select id="sortSelect" class="form-select">
+              <option value="default" selected>登録順</option>
+              <option value="name_asc">事業場名（五十音順）</option>
+              <option value="pt_desc">点数が高い順</option>
+              <option value="pt_asc">点数が低い順</option>
+              <option value="kva_desc">容量（kVA）が大きい順</option>
+              <option value="kva_asc">容量（kVA）が小さい順</option>
+              <option value="unit_desc">1点あたりの単価が高い順</option>
+              <option value="unit_asc">1点あたりの単価が低い順</option>
+            </select>
           </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
+          <span id="monthFilterBadge" class="status-pill ready" style="text-align:center; padding:6px 12px;">全月表示</span>
         </div>
 
         <div id="customNotesContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
@@ -930,7 +943,8 @@
             <div class="fuse-result-main">${sum.total.toFixed(2)} 点</div>
             <div class="fuse-spec-grid">
               <div class="fuse-spec-item"><div class="fuse-spec-label">月額手数料 合計</div><div class="fuse-spec-val">${sum.feeSum.toLocaleString()} 円</div></div>
-              <div class="fuse-spec-item"><div class="fuse-spec-label">控除前 / 控除額</div><div class="fuse-spec-val">${sum.rawSum.toFixed(2)} / −${sum.deduct.toFixed(2)}</div></div>
+              <div class="fuse-spec-item"><div class="fuse-spec-label">年額手数料（×12）</div><div class="fuse-spec-val">${(sum.feeSum * 12).toLocaleString()} 円</div></div>
+              <div class="fuse-spec-item" style="grid-column: 1 / -1;"><div class="fuse-spec-label">控除前 / 控除額</div><div class="fuse-spec-val">${sum.rawSum.toFixed(2)} / −${sum.deduct.toFixed(2)}</div></div>
             </div>
           </div>
         `;
@@ -939,11 +953,30 @@
       const container = document.getElementById('customNotesContainer');
       if (!container) return;
       const q = (document.getElementById('customNoteSearchInput')?.value || '').trim().toLowerCase();
+      const sortKey = document.getElementById('sortSelect')?.value || 'default';
       const filtered = pointSites.filter(s => {
         if (!matchesInspectionMonth(s.demandCycle, selectedMonthFilter)) return false;
         if (!q) return true;
         return [s.name, s.memo, s.address, s.phone].some(v => String(v || '').toLowerCase().includes(q));
       });
+
+      if (sortKey !== 'default') {
+        const getUnitPrice = (s) => {
+          const pt = calcSite(s).raw;
+          const fee = Number(s.fee) || 0;
+          return pt > 0 ? fee / pt : 0;
+        };
+        filtered.sort((a, b) => {
+          if (sortKey === 'name_asc') return String(a.name || '').localeCompare(String(b.name || ''), 'ja');
+          if (sortKey === 'pt_desc') return calcSite(b).raw - calcSite(a).raw;
+          if (sortKey === 'pt_asc') return calcSite(a).raw - calcSite(b).raw;
+          if (sortKey === 'kva_desc') return (Number(b.demandKva) || 0) - (Number(a.demandKva) || 0);
+          if (sortKey === 'kva_asc') return (Number(a.demandKva) || 0) - (Number(b.demandKva) || 0);
+          if (sortKey === 'unit_desc') return getUnitPrice(b) - getUnitPrice(a);
+          if (sortKey === 'unit_asc') return getUnitPrice(a) - getUnitPrice(b);
+          return 0;
+        });
+      }
 
       if (!filtered.length) {
         container.innerHTML = `<div class="notes-box" style="text-align:center;">該当する事業場がありません。</div>`;
@@ -954,13 +987,15 @@
         const c = calcSite(s);
         const gUrl = buildGoogleMapsUrl(s);
         const phone = (s.phone || '').trim();
+        const fee = Number(s.fee) || 0;
+        const unitPrice = c.raw > 0 ? Math.round(fee / c.raw) : 0;
         return `
           <article class="custom-note-card">
             <div class="custom-note-header">
               <div style="min-width:0;">
                 <h3 class="custom-note-title">${escapeHtml(s.name)}</h3>
                 <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">
-                  ${s.demandKva}kVA / ${getCycleLabel(s.demandCycle)} / <strong>${c.raw.toFixed(2)}点</strong>
+                  ${s.demandKva}kVA / ${getCycleLabel(s.demandCycle)} / <strong>${c.raw.toFixed(2)}点</strong>${unitPrice > 0 ? ` / ${unitPrice.toLocaleString()}円/点` : ''}
                 </div>
               </div>
               <button type="button" class="btn btn-primary btn-sm" onclick="openSiteEditModal('${escapeHtml(s.id)}')">✏️ 編集</button>
@@ -1651,6 +1686,9 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
       });
       document.getElementById('monthFilterSelect').addEventListener('change', (e) => {
         syncMonthFilterUI(e.target.value);
+        renderCustomMenuView();
+      });
+      document.getElementById('sortSelect').addEventListener('change', () => {
         renderCustomMenuView();
       });
       document.getElementById('mapMonthFilterSelect').addEventListener('change', (e) => {
