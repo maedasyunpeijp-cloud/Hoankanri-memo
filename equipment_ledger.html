@@ -329,8 +329,18 @@
           <input type="text" id="custNameInput" class="form-input" placeholder="例: 〇〇ビル、△△工場">
         </div>
         <div class="form-group">
-          <label class="form-label" for="custMemoInput">メモ（点検月・受電方式など）</label>
-          <input type="text" id="custMemoInput" class="form-input" placeholder="例: 年次点検：10月 / 受電：6.6kV">
+          <label class="form-label" for="custDemandKvaInput">設備容量（kVA・自動セット可）</label>
+          <input type="number" id="custDemandKvaInput" class="form-input" step="any" min="0" placeholder="例: 350">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="custPrimeKwInput">常用発電機容量（kW・自動セット可）</label>
+          <input type="number" id="custPrimeKwInput" class="form-input" step="any" min="0" placeholder="例: 100">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="custEmergKwInput">非常用発電機容量（kW・自動セット可）</label>
+          <input type="number" id="custEmergKwInput" class="form-input" step="any" min="0" placeholder="例: 200">
         </div>
       </div>
       <div style="display:flex; justify-content:flex-end;">
@@ -340,22 +350,9 @@
 
     <section class="main-card">
       <div class="section-label-bar">
-        <span class="section-title">💾 全台帳バックアップ（JSON入出力）</span>
-        <span id="custTotalBadge" class="status-pill ready">2社</span>
+        <span class="title" id="custListTitle">📋 登録済みお客さま一覧</span>
+        <span id="custTotalBadge" class="status-pill ready">0社</span>
       </div>
-      <input type="file" id="custJsonFileInput" accept=".json,application/json" style="display:none;">
-      <div class="tl-toolbar">
-        <button type="button" id="custExportJsonBtn" class="btn btn-primary btn-sm">💾 全台帳JSON書き出し</button>
-        <button type="button" id="custImportJsonMergeBtn" class="btn btn-secondary btn-sm">📂 JSON復元（マージ）</button>
-        <button type="button" id="custImportJsonOverwriteBtn" class="btn btn-danger btn-sm">📂 JSON復元（上書き）</button>
-      </div>
-      <div class="notes-box">
-        💡 ブラウザのキャッシュ消去に備えて定期的にJSON書き出ししておくと安全です。PCで入力した台帳をスマホへ移行する用途にも使えます。
-      </div>
-    </section>
-
-    <section class="main-card">
-      <div class="title" id="custListTitle">📋 登録済みお客さま一覧</div>
       <div id="custListContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
     </section>
 
@@ -745,7 +742,6 @@
   let currentTab = 'matrix';
   let editingCustId = null;
   let editingRowIndex = null;
-  let jsonImportMode = 'merge';
   let confirmCallback = null;
   let confirmNoCallback = null;
   let indexPointSites = [];
@@ -973,18 +969,12 @@
       const name = String((s && s.name) || '').trim();
       if (!name || seen.has(name)) return;
       seen.add(name);
-      const memoParts = [];
-      const cycleLabel = formatDemandCycle(s.demandCycle);
-      if (cycleLabel) memoParts.push(`点検周期：${cycleLabel}`);
-      if (s.demandKva !== undefined && s.demandKva !== null && String(s.demandKva) !== '') {
-        memoParts.push(`容量：${s.demandKva}kVA`);
-      }
-      if (s.address) memoParts.push(`住所：${s.address}`);
-      if (s.memo) memoParts.push(String(s.memo).replace(/\r?\n/g, ' ').trim());
       siteCandidates.push({
         id: s.id != null ? String(s.id) : null,
         name,
-        memo: memoParts.join(' / '),
+        demandKva: s.demandKva !== undefined && s.demandKva !== null ? String(s.demandKva) : '',
+        primeKw: s.primeKw !== undefined && s.primeKw !== null ? String(s.primeKw) : '',
+        emergKw: s.emergKw !== undefined && s.emergKw !== null ? String(s.emergKw) : '',
         source: 'index'
       });
     });
@@ -992,18 +982,20 @@
     const rawLists = [
       ...(Array.isArray(dbDoc.sites) ? dbDoc.sites : []),
       ...(Array.isArray(dbDoc.pointsSites) ? dbDoc.pointsSites : []),
-      ...(Array.isArray(dbDoc.fieldNotes) ? dbDoc.fieldNotes : []),
-      ...(Array.isArray(dbDoc.customers) ? dbDoc.customers : [])
+      ...(Array.isArray(dbDoc.fieldNotes) ? dbDoc.fieldNotes : [])
     ];
     rawLists.forEach((s) => {
       const name = String((s && (s.name || s.siteName || s.title)) || '').trim();
       if (!name || seen.has(name)) return;
       seen.add(name);
-      const memoParts = [];
-      if (s.memo) memoParts.push(s.memo);
-      if (s.month || s.inspectMonth) memoParts.push(`点検月：${s.month || s.inspectMonth}`);
-      if (s.voltage || s.receiveType) memoParts.push(`受電：${s.voltage || s.receiveType}`);
-      siteCandidates.push({ id: s.id != null ? String(s.id) : null, name, memo: memoParts.join(' / '), source: 'local' });
+      siteCandidates.push({
+        id: s.id != null ? String(s.id) : null,
+        name,
+        demandKva: s.demandKva !== undefined && s.demandKva !== null ? String(s.demandKva) : '',
+        primeKw: s.primeKw !== undefined && s.primeKw !== null ? String(s.primeKw) : '',
+        emergKw: s.emergKw !== undefined && s.emergKw !== null ? String(s.emergKw) : '',
+        source: 'local'
+      });
     });
 
     sel.innerHTML = '<option value="">-- 事業場一覧より追加 --</option>'
@@ -1052,11 +1044,16 @@
       const linkBadge = linkedSite
         ? `<span class="status-pill ready" title="index.htmlの事業場と紐づけ済み">🔗 index連携</span>`
         : '';
+      const capParts = [];
+      if (c.demandKva !== undefined && c.demandKva !== null && String(c.demandKva) !== '') capParts.push(`設備容量：${c.demandKva}kVA`);
+      if (c.primeKw !== undefined && c.primeKw !== null && String(c.primeKw) !== '') capParts.push(`常用発電：${c.primeKw}kW`);
+      if (c.emergKw !== undefined && c.emergKw !== null && String(c.emergKw) !== '') capParts.push(`非常用発電：${c.emergKw}kW`);
+      const capSummary = capParts.length > 0 ? capParts.join(' / ') : (c.memo || '容量未設定');
       return `
         <div class="cust-card">
           <div class="cust-card-info">
             <div class="cust-card-name">${esc(c.name)}</div>
-            <div class="cust-card-memo">${esc(c.memo || 'メモなし')}</div>
+            <div class="cust-card-memo">${esc(capSummary)}</div>
             <div class="cust-card-badges">
               ${linkBadge}
               <span class="status-pill ready">登録 ${st.total}件</span>
@@ -1078,7 +1075,11 @@
     const c = getCurrentCustomer();
     if (!c) return;
     $('tlCustomerTitle').textContent = `🏢 ${c.name}`;
-    $('tlCustomerMemo').textContent = c.memo || 'メモなし';
+    const capParts = [];
+    if (c.demandKva !== undefined && c.demandKva !== null && String(c.demandKva) !== '') capParts.push(`設備容量：${c.demandKva}kVA`);
+    if (c.primeKw !== undefined && c.primeKw !== null && String(c.primeKw) !== '') capParts.push(`常用発電：${c.primeKw}kW`);
+    if (c.emergKw !== undefined && c.emergKw !== null && String(c.emergKw) !== '') capParts.push(`非常用発電：${c.emergKw}kW`);
+    $('tlCustomerMemo').textContent = capParts.length > 0 ? capParts.join(' / ') : (c.memo || '容量未設定');
     $('customersView').style.display = 'none';
     $('detailView').style.display = 'flex';
     autoAdjustYearRange();
@@ -1718,9 +1719,26 @@ tbody.item-block td.span2-cell { background: #ffffff; border-top: 1.5px solid #2
       if (fn) fn();
     });
 
+    $('custSiteSelect').addEventListener('change', (e) => {
+      const idxStr = e.target.value;
+      if (idxStr === '') {
+        selectedSiteId = null;
+        return;
+      }
+      const cand = siteCandidates[Number(idxStr)];
+      if (!cand) return;
+      selectedSiteId = cand.id || null;
+      $('custNameInput').value = cand.name || '';
+      $('custDemandKvaInput').value = cand.demandKva !== undefined && cand.demandKva !== null ? cand.demandKva : '';
+      $('custPrimeKwInput').value = cand.primeKw !== undefined && cand.primeKw !== null ? cand.primeKw : '';
+      $('custEmergKwInput').value = cand.emergKw !== undefined && cand.emergKw !== null ? cand.emergKw : '';
+    });
+
     $('custSaveBtn').addEventListener('click', async () => {
       const name = $('custNameInput').value.trim();
-      const memo = $('custMemoInput').value.trim();
+      const demandKva = $('custDemandKvaInput').value.trim();
+      const primeKw = $('custPrimeKwInput').value.trim();
+      const emergKw = $('custEmergKwInput').value.trim();
       if (!name) { showToast('事業場名・お客さま名を入力してください', 'warn'); return; }
       const isDuplicate = dbDoc.customers.some(x => x.name.trim() === name && x.id !== editingCustId);
       if (isDuplicate) {
@@ -1731,7 +1749,9 @@ tbody.item-block td.span2-cell { background: #ffffff; border-top: 1.5px solid #2
         const c = dbDoc.customers.find(x => x.id === editingCustId);
         if (c) {
           c.name = name;
-          c.memo = memo;
+          c.demandKva = demandKva;
+          c.primeKw = primeKw;
+          c.emergKw = emergKw;
           if (selectedSiteId) c.siteId = selectedSiteId;
         }
         editingCustId = null;
@@ -1740,14 +1760,16 @@ tbody.item-block td.span2-cell { background: #ffffff; border-top: 1.5px solid #2
         $('custEditCancelBtn').style.display = 'none';
         showToast('お客さま情報を更新しました');
       } else {
-        const newCust = { id: 'cust_' + Date.now(), name, memo, items: [] };
+        const newCust = { id: 'cust_' + Date.now(), name, demandKva, primeKw, emergKw, items: [] };
         if (selectedSiteId) newCust.siteId = selectedSiteId;
         dbDoc.customers.push(newCust);
         showToast('お客さまを追加しました');
       }
       selectedSiteId = null;
       $('custNameInput').value = '';
-      $('custMemoInput').value = '';
+      $('custDemandKvaInput').value = '';
+      $('custPrimeKwInput').value = '';
+      $('custEmergKwInput').value = '';
       $('custSiteSelect').value = '';
       await saveDoc();
       populateSiteSelect();
@@ -1761,7 +1783,9 @@ tbody.item-block td.span2-cell { background: #ffffff; border-top: 1.5px solid #2
       $('custSaveBtn').textContent = '＋ お客さまを登録';
       $('custEditCancelBtn').style.display = 'none';
       $('custNameInput').value = '';
-      $('custMemoInput').value = '';
+      $('custDemandKvaInput').value = '';
+      $('custPrimeKwInput').value = '';
+      $('custEmergKwInput').value = '';
       $('custSiteSelect').value = '';
     });
 
@@ -1779,7 +1803,9 @@ tbody.item-block td.span2-cell { background: #ffffff; border-top: 1.5px solid #2
         $('custSaveBtn').textContent = '💾 変更を保存';
         $('custEditCancelBtn').style.display = 'inline-flex';
         $('custNameInput').value = c.name;
-        $('custMemoInput').value = c.memo || '';
+        $('custDemandKvaInput').value = c.demandKva !== undefined && c.demandKva !== null ? c.demandKva : '';
+        $('custPrimeKwInput').value = c.primeKw !== undefined && c.primeKw !== null ? c.primeKw : '';
+        $('custEmergKwInput').value = c.emergKw !== undefined && c.emergKw !== null ? c.emergKw : '';
         const matchIdx = c.siteId ? siteCandidates.findIndex(s => s.source === 'index' && String(s.id) === String(c.siteId)) : -1;
         $('custSiteSelect').value = matchIdx >= 0 ? String(matchIdx) : '';
         $('custNameInput').focus();
@@ -1793,51 +1819,6 @@ tbody.item-block td.span2-cell { background: #ffffff; border-top: 1.5px solid #2
           showToast('お客さまを削除しました');
         }, e.target);
       }
-    });
-
-    $('custExportJsonBtn').addEventListener('click', () => {
-      const now = new Date();
-      const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-      downloadFile(
-        JSON.stringify({ customers: dbDoc.customers, lifespanMaster: dbDoc.lifespanMaster }, null, 2),
-        `equipment_ledger_backup_${ymd}.json`,
-        'application/json'
-      );
-      showToast('全台帳JSONを書き出しました');
-    });
-    $('custImportJsonMergeBtn').addEventListener('click', () => { jsonImportMode = 'merge'; $('custJsonFileInput').click(); });
-    $('custImportJsonOverwriteBtn').addEventListener('click', () => { jsonImportMode = 'overwrite'; $('custJsonFileInput').click(); });
-    $('custJsonFileInput').addEventListener('change', (e) => {
-      const f = e.target.files[0]; e.target.value = '';
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = async () => {
-        try {
-          const parsed = JSON.parse(r.result);
-          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.customers) ? parsed.customers : null);
-          if (!list) { showToast('JSON形式が正しくありません', 'danger'); return; }
-          if (jsonImportMode === 'overwrite') {
-            dbDoc.customers = list;
-            showToast(`JSONで上書き復元しました（${list.length}社）`);
-          } else {
-            let added = 0;
-            list.forEach(c => {
-              if (!dbDoc.customers.some(x => x.id === c.id)) { dbDoc.customers.push(c); added++; }
-            });
-            showToast(`JSONをマージしました（追加${added}社）`);
-          }
-          if (Array.isArray(parsed.lifespanMaster) && parsed.lifespanMaster.length > 0) {
-            dbDoc.lifespanMaster = parsed.lifespanMaster;
-            LIFESPAN_DATA = parsed.lifespanMaster;
-            populateMasterSelect();
-          }
-          await saveDoc();
-          renderCustomerList();
-        } catch (err) {
-          showToast('JSON解析エラー: ' + err.message, 'danger');
-        }
-      };
-      r.readAsText(f);
     });
 
     $('backToCustomersBtn').addEventListener('click', () => {
