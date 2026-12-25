@@ -144,6 +144,7 @@
       width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: var(--bg-body);
       color: var(--text-main); font-size: 14px; font-family: inherit; outline: none;
+      color-scheme: dark;
     }
     .form-textarea { min-height: 90px; resize: vertical; }
     .search-box { position: relative; width: 100%; }
@@ -403,6 +404,34 @@
           <label class="form-label" for="ptSitePhone">電話番号（任意・ワンタップ発信対応）</label>
           <input type="tel" id="ptSitePhone" class="form-input" placeholder="例: 078-123-4567">
         </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="ptLastOutageYm">最終停電年月（任意）</label>
+            <input type="text" id="ptLastOutageYm" class="form-input" placeholder="例: 2026-05 / 2026年5月">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ptAnnualMonth">年次月（任意）</label>
+            <select id="ptAnnualMonth" class="form-select">
+              <option value="" selected>未設定</option>
+              <option value="1月">1月</option>
+              <option value="2月">2月</option>
+              <option value="3月">3月</option>
+              <option value="4月">4月</option>
+              <option value="5月">5月</option>
+              <option value="6月">6月</option>
+              <option value="7月">7月</option>
+              <option value="8月">8月</option>
+              <option value="9月">9月</option>
+              <option value="10月">10月</option>
+              <option value="11月">11月</option>
+              <option value="12月">12月</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ptServiceSwitch">引込開閉器（任意）</label>
+          <input type="text" id="ptServiceSwitch" class="form-input" placeholder="例: PAS / PGS / UGS / なし">
+        </div>
         <div id="pointsCalcResult"></div>
       </section>
     </div>
@@ -589,6 +618,34 @@
           <label class="form-label" for="editSitePhone">電話番号（任意・ワンタップ発信対応）</label>
           <input type="tel" id="editSitePhone" class="form-input" placeholder="例: 078-123-4567">
         </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="editLastOutageYm">最終停電年月（任意）</label>
+            <input type="text" id="editLastOutageYm" class="form-input" placeholder="例: 2026-05 / 2026年5月">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editAnnualMonth">年次月（任意）</label>
+            <select id="editAnnualMonth" class="form-select">
+              <option value="">未設定</option>
+              <option value="1月">1月</option>
+              <option value="2月">2月</option>
+              <option value="3月">3月</option>
+              <option value="4月">4月</option>
+              <option value="5月">5月</option>
+              <option value="6月">6月</option>
+              <option value="7月">7月</option>
+              <option value="8月">8月</option>
+              <option value="9月">9月</option>
+              <option value="10月">10月</option>
+              <option value="11月">11月</option>
+              <option value="12月">12月</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editServiceSwitch">引込開閉器（任意）</label>
+          <input type="text" id="editServiceSwitch" class="form-input" placeholder="例: PAS / PGS / UGS / なし">
+        </div>
         <div class="form-group">
           <label class="form-label" for="editSiteUrl">関連URL</label>
           <input type="url" id="editSiteUrl" class="form-input" placeholder="https://...">
@@ -684,6 +741,9 @@
         primeKw: 0,
         memo: '',
         phone: '',
+        lastOutageYm: '',
+        annualMonth: '',
+        serviceSwitch: '',
         url: '',
         address: it.address,
         lat: it.lat,
@@ -922,6 +982,9 @@
       document.getElementById('editSiteLng').value = site?.lng ?? '';
       document.getElementById('editSiteMemo').value = site?.memo || '';
       document.getElementById('editSitePhone').value = site?.phone || '';
+      document.getElementById('editLastOutageYm').value = site?.lastOutageYm || '';
+      document.getElementById('editAnnualMonth').value = site?.annualMonth || '';
+      document.getElementById('editServiceSwitch').value = site?.serviceSwitch || '';
       document.getElementById('editSiteUrl').value = site?.url || '';
       const statusEl = document.getElementById('geocodeStatusText');
       if (statusEl) statusEl.textContent = '';
@@ -957,7 +1020,7 @@
       const filtered = pointSites.filter(s => {
         if (!matchesInspectionMonth(s.demandCycle, selectedMonthFilter)) return false;
         if (!q) return true;
-        return [s.name, s.memo, s.address, s.phone].some(v => String(v || '').toLowerCase().includes(q));
+        return [s.name, s.memo, s.address, s.phone, s.lastOutageYm, s.annualMonth, s.serviceSwitch].some(v => String(v || '').toLowerCase().includes(q));
       });
 
       if (sortKey !== 'default') {
@@ -987,6 +1050,9 @@
         const c = calcSite(s);
         const gUrl = buildGoogleMapsUrl(s);
         const phone = (s.phone || '').trim();
+        const lastOutageYm = (s.lastOutageYm || '').trim();
+        const annualMonth = (s.annualMonth || '').trim();
+        const serviceSwitch = (s.serviceSwitch || '').trim();
         const fee = Number(s.fee) || 0;
         const unitPrice = c.raw > 0 ? Math.round(fee / c.raw) : 0;
         return `
@@ -1000,6 +1066,11 @@
               </div>
               <button type="button" class="btn btn-primary btn-sm" onclick="openSiteEditModal('${escapeHtml(s.id)}')">✏️ 編集</button>
             </div>
+            ${(lastOutageYm || annualMonth || serviceSwitch) ? `<div style="display:flex; gap:6px; flex-wrap:wrap; font-size:11.5px;">
+              ${lastOutageYm ? `<span class="status-pill empty">🗓️ 最終停電: ${escapeHtml(lastOutageYm)}</span>` : ''}
+              ${annualMonth ? `<span class="status-pill empty">📅 年次月: ${escapeHtml(annualMonth)}</span>` : ''}
+              ${serviceSwitch ? `<span class="status-pill empty">🔌 引込開閉器: ${escapeHtml(serviceSwitch)}</span>` : ''}
+            </div>` : ''}
             ${s.address ? `<div style="font-size:12px; color:var(--text-sub);">📍 ${escapeHtml(s.address)}</div>` : ''}
             ${s.memo ? `<div class="notes-box">${escapeHtml(s.memo)}</div>` : ''}
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1041,6 +1112,9 @@
           const idx = (name) => headers.findIndex(h => h.trim().includes(name));
           const iName = idx('事業場名'), iFee = idx('月額手数料'), iKva = idx('容量'), iCycle = idx('点検月');
           const iMemo = idx('メモ'), iUrl = idx('URL'), iAddr = idx('住所'), iLat = idx('緯度'), iLng = idx('経度'), iPhone = idx('電話');
+          const iLastOutage = idx('最終停電年月') >= 0 ? idx('最終停電年月') : idx('年次点検周期');
+          const iAnnualMonth = idx('年次月');
+          const iSwitch = idx('引込開閉器');
           const cycleFromLabel = (lbl) => {
             const s = String(lbl || '');
             if (s.includes('奇数')) return '2_odd';
@@ -1065,7 +1139,10 @@
               address: iAddr >= 0 ? (cols[iAddr] || '').trim() : '',
               lat: iLat >= 0 ? (cols[iLat] || '').trim() : '',
               lng: iLng >= 0 ? (cols[iLng] || '').trim() : '',
-              phone: iPhone >= 0 ? (cols[iPhone] || '').trim() : ''
+              phone: iPhone >= 0 ? (cols[iPhone] || '').trim() : '',
+              lastOutageYm: iLastOutage >= 0 ? (cols[iLastOutage] || '').trim() : '',
+              annualMonth: iAnnualMonth >= 0 ? (cols[iAnnualMonth] || '').trim() : '',
+              serviceSwitch: iSwitch >= 0 ? (cols[iSwitch] || '').trim() : ''
             };
           }).filter(x => x.name);
 
@@ -1299,6 +1376,9 @@
             <div style="font-size:12.5px; line-height:1.45; min-width:190px; color:#0f172a;">
               <strong>${escapeHtml(s.name)}</strong>${isChecked ? ' <span style="font-size:11px; color:#64748b; font-weight:700;">（完了）</span>' : ''}<br>
               <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:9px; height:9px; border-radius:50%; background:${pinColor}; display:inline-block;"></span>${s.demandKva}kVA / ${getCycleLabel(s.demandCycle)}</span><br>
+              ${(s.lastOutageYm || '').trim() ? `🗓️ 最終停電: ${escapeHtml(s.lastOutageYm)}<br>` : ''}
+              ${(s.annualMonth || '').trim() ? `📅 年次月: ${escapeHtml(s.annualMonth)}<br>` : ''}
+              ${(s.serviceSwitch || '').trim() ? `🔌 引込開閉器: ${escapeHtml(s.serviceSwitch)}<br>` : ''}
               ${s.address ? '📍 ' + escapeHtml(s.address) + '<br>' : ''}
               <div style="font-size:11px; color:#475569; margin-top:2px;">座標: ${Number(curLat).toFixed(6)}, ${Number(curLng).toFixed(6)}<br>${isMapPinDragEnabled ? '（※ピンをドラッグして微調整可）' : '（※移動時は「ピン移動を有効にする」を押してください）'}</div>
               ${s.memo ? `<div style="margin-top:4px; padding:4px; background:#f1f5f9; border-radius:4px;">${escapeHtml(s.memo)}</div>` : ''}
@@ -1421,6 +1501,9 @@
       const name = document.getElementById('ptSiteName').value.trim() || ('新規事業場_' + (pointSites.length + 1));
       const address = (document.getElementById('ptSiteAddress')?.value || '').trim();
       const phone = (document.getElementById('ptSitePhone')?.value || '').trim();
+      const lastOutageYm = (document.getElementById('ptLastOutageYm')?.value || '').trim();
+      const annualMonth = (document.getElementById('ptAnnualMonth')?.value || '').trim();
+      const serviceSwitch = (document.getElementById('ptServiceSwitch')?.value || '').trim();
       const statusEl = document.getElementById('ptGeocodeStatusText');
       let lat = '';
       let lng = '';
@@ -1444,6 +1527,9 @@
         primeKw: Number(document.getElementById('ptPrimeKw')?.value) || 0,
         memo: '',
         phone,
+        lastOutageYm,
+        annualMonth,
+        serviceSwitch,
         url: '',
         address,
         lat,
@@ -1454,6 +1540,9 @@
       document.getElementById('ptSiteName').value = '';
       if (document.getElementById('ptSiteAddress')) document.getElementById('ptSiteAddress').value = '';
       if (document.getElementById('ptSitePhone')) document.getElementById('ptSitePhone').value = '';
+      if (document.getElementById('ptLastOutageYm')) document.getElementById('ptLastOutageYm').value = '';
+      if (document.getElementById('ptAnnualMonth')) document.getElementById('ptAnnualMonth').value = '';
+      if (document.getElementById('ptServiceSwitch')) document.getElementById('ptServiceSwitch').value = '';
 
       await saveData();
       switchFieldNotesTab('list');
@@ -1564,7 +1653,7 @@
     }
 
     function exportCsv() {
-      const headers = ['事業場名', '月額手数料(円)', '需要設備容量(kVA)', '需要設備点検月', '適用点数', 'メモ本文', '関連URL', '住所', '緯度', '経度', '電話番号'];
+      const headers = ['事業場名', '月額手数料(円)', '需要設備容量(kVA)', '需要設備点検月', '適用点数', 'メモ本文', '関連URL', '住所', '緯度', '経度', '電話番号', '最終停電年月', '年次月', '引込開閉器'];
       const esc = (v) => {
         const s = String(v ?? '');
         return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -1582,7 +1671,10 @@
           s.address || '',
           s.lat ?? '',
           s.lng ?? '',
-          s.phone || ''
+          s.phone || '',
+          s.lastOutageYm || '',
+          s.annualMonth || '',
+          s.serviceSwitch || ''
         ].map(esc).join(',');
       });
       const csv = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
@@ -1591,7 +1683,7 @@
       a.download = '持ち点数一覧_' + new Date().toISOString().slice(0, 10) + '.csv';
       a.click();
       URL.revokeObjectURL(a.href);
-      showToast('📤 CSV（11列・電話番号対応）を出力しました');
+      showToast('📤 CSV（14列・最終停電年月/年次月/引込開閉器対応）を出力しました');
     }
 
     function exportSwJs() {
@@ -1791,6 +1883,9 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
           lng: document.getElementById('editSiteLng').value.trim(),
           memo: document.getElementById('editSiteMemo').value,
           phone: document.getElementById('editSitePhone').value.trim(),
+          lastOutageYm: document.getElementById('editLastOutageYm').value.trim(),
+          annualMonth: document.getElementById('editAnnualMonth').value.trim(),
+          serviceSwitch: document.getElementById('editServiceSwitch').value.trim(),
           url: document.getElementById('editSiteUrl').value.trim()
         };
         if (editingSiteId) {
