@@ -622,6 +622,14 @@
               <button type="button" id="confirmResetBtn" class="btn btn-danger-solid btn-sm">戻す</button>
             </div>
           </div>
+          <button type="button" id="askFactoryResetBtn" class="btn btn-danger btn-sm" style="margin-top:4px;">⚠️ 全アプリを全初期化（全データ消去）</button>
+          <div id="factoryResetConfirmBox" class="confirm-box">
+            <div style="font-size:12px; font-weight:700; color:#fca5a5;">現場メモ・告示PDF・設備台帳・技術資料PDF・車の距離按分（localStorage）をすべて消去します。元に戻せません。実行しますか？</div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button type="button" id="cancelFactoryResetBtn" class="btn btn-secondary btn-sm">やめる</button>
+              <button type="button" id="confirmFactoryResetBtn" class="btn btn-danger-solid btn-sm">全初期化を実行</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -895,6 +903,7 @@
         `;
       }
       document.getElementById('resetConfirmBox')?.classList.remove('open');
+      document.getElementById('factoryResetConfirmBox')?.classList.remove('open');
       document.getElementById('dataModal')?.classList.add('open');
     }
 
@@ -2113,6 +2122,44 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
         renderHomeMenu();
         renderCustomMenuView();
         showToast('🔄 初期サンプル40件に戻しました');
+      });
+
+      document.getElementById('askFactoryResetBtn').addEventListener('click', () => document.getElementById('factoryResetConfirmBox').classList.add('open'));
+      document.getElementById('cancelFactoryResetBtn').addEventListener('click', () => document.getElementById('factoryResetConfirmBox').classList.remove('open'));
+      document.getElementById('confirmFactoryResetBtn').addEventListener('click', async () => {
+        pointSites = [];
+        monthlyChecks = {};
+        kokujiPdfData = { name: '', dataUrl: '', url: DEFAULT_KOKUJI_URL };
+        try {
+          await saveData();
+        } catch (_) {}
+        try {
+          const dbReq = indexedDB.open('HoanKanriMemoTechDocsDB', 1);
+          dbReq.onupgradeneeded = () => {
+            if (!dbReq.result.objectStoreNames.contains('docs')) {
+              dbReq.result.createObjectStore('docs');
+            }
+          };
+          const tdb = await new Promise((res, rej) => {
+            dbReq.onsuccess = () => res(dbReq.result);
+            dbReq.onerror = () => rej(dbReq.error);
+          });
+          await new Promise((res, rej) => {
+            const tx = tdb.transaction('docs', 'readwrite');
+            tx.objectStore('docs').clear();
+            tx.oncomplete = res;
+            tx.onerror = () => rej(tx.error);
+          });
+        } catch (_) {}
+        try {
+          localStorage.clear();
+        } catch (_) {}
+        document.getElementById('factoryResetConfirmBox').classList.remove('open');
+        document.getElementById('dataModal').classList.remove('open');
+        renderHomeMenu();
+        renderCustomMenuView();
+        renderKokujiPdfArea();
+        showToast('⚠️ 全アプリのデータを全初期化しました');
       });
 
       document.getElementById('askClearAllPointsBtn').addEventListener('click', () => {
