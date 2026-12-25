@@ -236,6 +236,16 @@
           機器種別・メーカー・製造年・油交換歴から検査（採油分析）要否を自動判定／判明後の届出手続き／令和9年(2027年)4月1日施行 改正PCB特措法対応
         </div>
       </button>
+
+      <button type="button" class="sim-scenario-card" id="openTechDocKansaiSwitchBtn">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span style="font-size:15px; font-weight:800; color:#fde047;">⚡ 関電送配電 引込開閉器操作 費用・手続き</span>
+          <span class="status-pill ready">▶ 開く</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-sub);">
+          有償・無償の判断例（PAS有無）／平日昼間 19,630円・夜間休日 48,720円（税込）／希望日1か月以上前の申込手続き
+        </div>
+      </button>
     </div>
 
     <!-- サブメニュー1: 更新推奨時期（耐用年数） -->
@@ -521,6 +531,89 @@
         <div id="pcbPdfActionArea" style="display:flex; flex-direction:column; gap:8px;"></div>
       </section>
     </div>
+
+    <!-- サブメニュー4: 関西電力送配電 引込開閉器操作 費用・手続き -->
+    <div id="techDocKansaiSwitchPanel" style="display:none; flex-direction:column; gap:12px;">
+      <div class="home-hero">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div>
+            <div class="home-hero-title">⚡ 関電送配電 引込開閉器操作 費用・手続き</div>
+            <div class="home-hero-sub">出典：関西電力送配電（2022年10月1日以降の申込みより適用）</div>
+          </div>
+          <button type="button" id="backToTechDocsHubFromKansaiBtn" class="btn btn-secondary btn-sm">← 技術資料一覧へ</button>
+        </div>
+      </div>
+
+      <section class="main-card">
+        <div class="section-title">💰 標準的な作業費用（実費相当額・税込）</div>
+        <table class="fuse-mini-table">
+          <thead>
+            <tr>
+              <th>時間帯</th>
+              <th>作業費用（税込）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>平日昼間</strong>【09:00〜17:00】</td>
+              <td style="font-size:15px; font-weight:900; color:#7dd3fc;">19,630円</td>
+            </tr>
+            <tr>
+              <td><strong>夜間・休日</strong>（土曜日含む／上記以外）</td>
+              <td style="font-size:15px; font-weight:900; color:#fca5a5;">48,720円</td>
+            </tr>
+          </tbody>
+        </table>
+        <ul class="fuse-note-list">
+          <li>平日昼間と夜間休日の時間帯を<strong>またがる操作申込は、夜間休日の作業費用</strong>を適用。</li>
+          <li>平日昼間の申込でも、当日の操作時刻変更で休日夜間帯になった場合は<strong>追加請求</strong>の可能性あり。</li>
+          <li>委託電気主任技術者が関電引込開閉器を操作する場合等は、上記標準費用によらない場合あり。</li>
+        </ul>
+      </section>
+
+      <section class="main-card">
+        <div class="section-title">✅ 有償・無償の判断例</div>
+        <table class="fuse-mini-table">
+          <thead>
+            <tr>
+              <th>設備形態</th>
+              <th>関電作業の有無</th>
+              <th>有償・無償区分</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>お客さま開閉器（PAS）を<strong>設置している</strong>場合</td>
+              <td>なし</td>
+              <td><strong style="color:#6ee7b7;">無償</strong><br><span style="font-size:11px; color:var(--text-muted);">※関電引込開閉器での停電希望時は有償</span></td>
+            </tr>
+            <tr>
+              <td>お客さま開閉器（PAS）を<strong>設置していない</strong>場合</td>
+              <td>あり（関電引込開閉器の操作）</td>
+              <td><strong style="color:#fca5a5;">有償</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="main-card">
+        <div class="section-title">📅 お申込み手続きフロー（期間注意）</div>
+        <div class="techdoc-meta-box">
+          <div class="techdoc-meta-label">申込期限</div>
+          <div>開閉器操作希望日までに<strong>1か月以上</strong>の期間が必要（<strong>1年以上先の申込は受付不可</strong>）。</div>
+        </div>
+        <div class="techdoc-meta-box">
+          <div class="techdoc-meta-label">手続きの流れ</div>
+          <div>① HP申込フォームから申込 → ② 日程調整 → ③ 請求書送付 → ④ お支払い → ⑤ 入金確認 → ⑥ 開閉器操作希望日</div>
+        </div>
+        <div class="notes-box" style="font-size:12px;">
+          ※受電設備の工事を伴う場合は、<strong>高圧たくそう君</strong>よりお申込みください。
+        </div>
+        <a href="https://www.kansai-td.co.jp/application/switch/notification.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="width:100%;">
+          🌐 関西電力送配電 公式ページを開く（配電営業所検索・申込フォーム）
+        </a>
+      </section>
+    </div>
   </main>
 
   <nav class="bottom-bar">
@@ -748,7 +841,13 @@
     };
 
     function showPanel(panel) {
-      const map = { hub: 'techDocsHubPanel', lifespan: 'techDocLifespanPanel', cableAmp: 'techDocCableAmpPanel', pcb: 'techDocPcbPanel' };
+      const map = {
+        hub: 'techDocsHubPanel',
+        lifespan: 'techDocLifespanPanel',
+        cableAmp: 'techDocCableAmpPanel',
+        pcb: 'techDocPcbPanel',
+        kansaiSwitch: 'techDocKansaiSwitchPanel'
+      };
       Object.entries(map).forEach(([k, id]) => {
         const el = document.getElementById(id);
         if (el) el.style.display = k === panel ? 'flex' : 'none';
@@ -941,9 +1040,11 @@
       document.getElementById('openTechDocLifespanBtn').addEventListener('click', () => showPanel('lifespan'));
       document.getElementById('openTechDocCableAmpBtn').addEventListener('click', () => showPanel('cableAmp'));
       document.getElementById('openTechDocPcbBtn').addEventListener('click', () => showPanel('pcb'));
+      document.getElementById('openTechDocKansaiSwitchBtn').addEventListener('click', () => showPanel('kansaiSwitch'));
       document.getElementById('backToTechDocsHubBtn').addEventListener('click', () => showPanel('hub'));
       document.getElementById('backToTechDocsHubFromCableBtn').addEventListener('click', () => showPanel('hub'));
       document.getElementById('backToTechDocsHubFromPcbBtn').addEventListener('click', () => showPanel('hub'));
+      document.getElementById('backToTechDocsHubFromKansaiBtn').addEventListener('click', () => showPanel('hub'));
       document.getElementById('bottomHubBtn').addEventListener('click', () => showPanel('hub'));
 
       document.getElementById('tdLifespanSearch').addEventListener('input', renderLifespanList);
