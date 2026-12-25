@@ -965,12 +965,26 @@
     siteCandidates = [];
     const seen = new Set();
 
+    // すでに登録済みお客さま一覧にある事業場（siteId または 名称）を除外セットへ
+    const existingIds = new Set(
+      dbDoc.customers
+        .map(c => (c.siteId != null && c.siteId !== '') ? String(c.siteId) : null)
+        .filter(Boolean)
+    );
+    const existingNames = new Set(
+      dbDoc.customers
+        .map(c => String(c.name || '').trim())
+        .filter(Boolean)
+    );
+
     indexPointSites.forEach((s) => {
+      const id = s && s.id != null ? String(s.id) : null;
       const name = String((s && s.name) || '').trim();
       if (!name || seen.has(name)) return;
+      if ((id && existingIds.has(id)) || existingNames.has(name)) return;
       seen.add(name);
       siteCandidates.push({
-        id: s.id != null ? String(s.id) : null,
+        id,
         name,
         demandKva: s.demandKva !== undefined && s.demandKva !== null ? String(s.demandKva) : '',
         primeKw: s.primeKw !== undefined && s.primeKw !== null ? String(s.primeKw) : '',
@@ -985,11 +999,13 @@
       ...(Array.isArray(dbDoc.fieldNotes) ? dbDoc.fieldNotes : [])
     ];
     rawLists.forEach((s) => {
+      const id = s && s.id != null ? String(s.id) : null;
       const name = String((s && (s.name || s.siteName || s.title)) || '').trim();
       if (!name || seen.has(name)) return;
+      if ((id && existingIds.has(id)) || existingNames.has(name)) return;
       seen.add(name);
       siteCandidates.push({
-        id: s.id != null ? String(s.id) : null,
+        id,
         name,
         demandKva: s.demandKva !== undefined && s.demandKva !== null ? String(s.demandKva) : '',
         primeKw: s.primeKw !== undefined && s.primeKw !== null ? String(s.primeKw) : '',
@@ -1815,6 +1831,7 @@ tbody.item-block td.span2-cell { background: #ffffff; border-top: 1.5px solid #2
         askConfirm(`「${c.name}」の設備台帳を削除しますか？`, async () => {
           dbDoc.customers = dbDoc.customers.filter(x => x.id !== delId);
           await saveDoc();
+          populateSiteSelect();
           renderCustomerList();
           showToast('お客さまを削除しました');
         }, e.target);
