@@ -108,10 +108,6 @@
     .menu-card.primary-menu .menu-card-title { font-size: 17px; }
     .menu-card-desc { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
     .menu-card-meta { margin-top: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .menu-add-card {
-      border: 2px dashed var(--border); background: rgba(15, 23, 42, 0.4);
-      align-items: center; justify-content: center; text-align: center; min-height: 120px;
-    }
     .main-card {
       background: var(--bg-card); border: 1px solid var(--border);
       border-radius: var(--radius-lg); padding: 14px;
@@ -153,11 +149,6 @@
       width: 100%; padding: 10px 12px 10px 36px; background: var(--bg-card);
       border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text-main); font-size: 14px;
     }
-    .fuse-quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-    .fuse-quick-chip {
-      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--bg-surface); color: var(--text-sub); font-size: 12px; font-weight: 700; cursor: pointer;
-    }
     .fuse-result-box {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(15, 23, 42, 0.92));
       border: 1px solid rgba(16, 185, 129, 0.45);
@@ -186,6 +177,11 @@
       background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border);
       border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; color: var(--text-sub);
       white-space: pre-wrap; word-break: break-word;
+    }
+    .pdf-open-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+      padding: 12px 14px; border-radius: var(--radius-sm);
+      background: #dc2626; color: #ffffff; font-size: 13px; font-weight: 800; text-decoration: none;
     }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -314,7 +310,7 @@
 
         <div class="search-box">
           <span class="search-icon">🔍</span>
-          <input type="text" id="customNoteSearchInput" class="search-input" placeholder="事業場名・メモ内容を検索">
+          <input type="text" id="customNoteSearchInput" class="search-input" placeholder="事業場名・住所・電話・開閉器・メモ内容を検索">
         </div>
 
         <div class="form-row-2">
@@ -385,16 +381,104 @@
             </select>
           </div>
         </div>
+
         <div class="form-row-2">
           <div class="form-group">
-            <label class="form-label" for="ptEmergKw">非常用発電 (kW)</label>
-            <input type="number" id="ptEmergKw" class="form-input" value="0" min="0" step="5">
+            <label class="form-label" for="ptLastOutageYm">最終停電年月（任意）</label>
+            <input type="text" id="ptLastOutageYm" class="form-input" placeholder="例: 2026-05">
           </div>
           <div class="form-group">
-            <label class="form-label" for="ptPrimeKw">常用発電 (kW)</label>
-            <input type="number" id="ptPrimeKw" class="form-input" value="0" min="0" step="5">
+            <label class="form-label" for="ptAnnualMonth">年次点検月（任意）</label>
+            <select id="ptAnnualMonth" class="form-select">
+              <option value="">未設定</option>
+              <option value="1">1月</option><option value="2">2月</option><option value="3">3月</option>
+              <option value="4">4月</option><option value="5">5月</option><option value="6">6月</option>
+              <option value="7">7月</option><option value="8">8月</option><option value="9">9月</option>
+              <option value="10">10月</option><option value="11">11月</option><option value="12">12月</option>
+            </select>
           </div>
         </div>
+        <div class="form-group">
+          <label class="form-label" for="ptLeadInSwitch">引込開閉器（任意）</label>
+          <input type="text" id="ptLeadInSwitch" class="form-input" placeholder="例: PAS / PGS / UGS / 電力会社開閉器">
+        </div>
+
+        <!-- 常用・非常用発電設備（告示第249号 第3条・第4条対応） -->
+        <div class="diagram-block" style="gap:10px;">
+          <div class="section-title" style="color:#fb923c;">🔥 常用・非常用発電設備（告示第249号 第3条・第4条）</div>
+          <div style="font-size:11.5px; color:var(--text-sub); line-height:1.45;">
+            例：<strong>非常用</strong>（ディーゼル・ガスタービン非常用予備発電装置）／<strong>常用</strong>（コージェネレーション［ガスエンジン・ガスタービン］、風力、水力、バイオマス、燃料電池など）
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="ptEmergKw">🚨 非常用発電 出力 (kW)</label>
+              <input type="number" id="ptEmergKw" class="form-input" value="0" min="0" step="5">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ptEmergMult">非常用 点検頻度係数</label>
+              <select id="ptEmergMult" class="form-select">
+                <option value="1.0">毎月1回以上（×1.0）</option>
+                <option value="0.45">3月に1回以上（×0.45）</option>
+                <option value="0.25" selected>6月に1回以上（×0.25）</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="ptPrimeKw">⚙️ 常用発電 出力 (kW)</label>
+              <input type="number" id="ptPrimeKw" class="form-input" value="0" min="0" step="5">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ptPrimeMult">常用 点検頻度係数</label>
+              <select id="ptPrimeMult" class="form-select">
+                <option value="1.0">毎月1回以上（×1.0）</option>
+                <option value="0.45" selected>3月に1回以上（×0.45）</option>
+                <option value="0.25">6月に1回以上（×0.25）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 太陽光・蓄電所（告示第249号 第3条対応） -->
+        <div class="diagram-block" style="gap:10px;">
+          <div class="section-title" style="color:#fde047;">☀️ 太陽電池発電所・🔋 蓄電所（告示第249号 第3条）</div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="ptSolarKw">☀️ 太陽光発電所 出力 (kW)</label>
+              <input type="number" id="ptSolarKw" class="form-input" value="0" min="0" step="5">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ptSolarMult">太陽光 点検頻度係数</label>
+              <select id="ptSolarMult" class="form-select">
+                <option value="0.25" selected>6月に1回以上（×0.25）</option>
+                <option value="0.31">5月に1回・監視体制あり（×0.31）</option>
+                <option value="0.32">4月に1回 / 3月・監視あり（×0.32）</option>
+                <option value="0.33">3月に1回 / 2月・監視あり（×0.33）</option>
+                <option value="0.36">2月に1回以上（×0.36）</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="ptBatteryKw">🔋 蓄電所 出力 (kW)</label>
+              <input type="number" id="ptBatteryKw" class="form-input" value="0" min="0" step="5">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ptBatteryMult">蓄電所 点検頻度係数</label>
+              <select id="ptBatteryMult" class="form-select">
+                <option value="0.25" selected>6月に1回以上（×0.25）</option>
+                <option value="0.31">5月に1回・監視体制あり（×0.31）</option>
+                <option value="0.32">4月に1回 / 3月・監視あり（×0.32）</option>
+                <option value="0.33">3月に1回 / 2月・監視あり（×0.33）</option>
+                <option value="0.36">2月に1回以上（×0.36）</option>
+              </select>
+            </div>
+          </div>
+          <div style="font-size:11px; color:var(--text-muted);">
+            ※50kW未満の太陽光（小規模発電設備）は発電所換算係数の対象外のため、需要設備の構内連系でも通常0kWとして扱います。
+          </div>
+        </div>
+
         <div class="form-group">
           <label class="form-label" for="ptSiteAddress">住所（任意・入力すると緯度経度を自動取得）</label>
           <input type="text" id="ptSiteAddress" class="form-input" placeholder="例: 兵庫県明石市中崎1-5-1">
@@ -404,35 +488,17 @@
           <label class="form-label" for="ptSitePhone">電話番号（任意・ワンタップ発信対応）</label>
           <input type="tel" id="ptSitePhone" class="form-input" placeholder="例: 078-123-4567">
         </div>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label class="form-label" for="ptLastOutageYm">最終停電年月（任意）</label>
-            <input type="text" id="ptLastOutageYm" class="form-input" placeholder="例: 2026-05 / 2026年5月">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="ptAnnualMonth">年次月（任意）</label>
-            <select id="ptAnnualMonth" class="form-select">
-              <option value="" selected>未設定</option>
-              <option value="1月">1月</option>
-              <option value="2月">2月</option>
-              <option value="3月">3月</option>
-              <option value="4月">4月</option>
-              <option value="5月">5月</option>
-              <option value="6月">6月</option>
-              <option value="7月">7月</option>
-              <option value="8月">8月</option>
-              <option value="9月">9月</option>
-              <option value="10月">10月</option>
-              <option value="11月">11月</option>
-              <option value="12月">12月</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="ptServiceSwitch">引込開閉器（任意）</label>
-          <input type="text" id="ptServiceSwitch" class="form-input" placeholder="例: PAS / PGS / UGS / なし">
-        </div>
         <div id="pointsCalcResult"></div>
+
+        <!-- 根拠資料（告示第249号 URL＆PDF添付） -->
+        <div class="diagram-block" style="margin-top:6px;">
+          <div class="section-label-bar">
+            <span class="section-title">📜 根拠資料（経済産業省告示第249号）</span>
+            <span id="kokujiPdfStatusBadge" class="status-pill empty">公式PDFリンク</span>
+          </div>
+          <input type="file" id="kokujiPdfFileInput" accept="application/pdf,.pdf" style="display:none;">
+          <div id="kokujiPdfActionArea" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
       </section>
     </div>
 
@@ -532,10 +598,11 @@
       <div class="modal-body">
         <div id="storageUsageInfo" class="storage-card"></div>
         <div class="storage-card">
-          <strong>JSONバックアップ（事業場＋月別チェック履歴）</strong>
+          <strong>JSONバックアップ（全アプリ一括保存・復元）</strong>
+          <div style="font-size:11px; color:var(--text-muted);">現場メモ・チェック履歴・告示PDF・設備台帳・技術資料PDF・車の距離按分（localStorage）を1ファイルにまとめて保存します。</div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <button type="button" id="exportJsonBackupBtn" class="btn btn-primary btn-sm">💾 JSON保存</button>
-            <button type="button" id="importJsonBackupBtn" class="btn btn-secondary btn-sm">📂 JSON復元</button>
+            <button type="button" id="exportJsonBackupBtn" class="btn btn-primary btn-sm">💾 一括JSON保存</button>
+            <button type="button" id="importJsonBackupBtn" class="btn btn-secondary btn-sm">📂 一括JSON復元</button>
           </div>
           <input type="file" id="importJsonBackupInput" accept=".json,application/json" style="display:none;">
         </div>
@@ -588,6 +655,95 @@
             </select>
           </div>
         </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="editSiteLastOutageYm">最終停電年月（任意）</label>
+            <input type="text" id="editSiteLastOutageYm" class="form-input" placeholder="例: 2026-05">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editSiteAnnualMonth">年次点検月（任意）</label>
+            <select id="editSiteAnnualMonth" class="form-select">
+              <option value="">未設定</option>
+              <option value="1">1月</option><option value="2">2月</option><option value="3">3月</option>
+              <option value="4">4月</option><option value="5">5月</option><option value="6">6月</option>
+              <option value="7">7月</option><option value="8">8月</option><option value="9">9月</option>
+              <option value="10">10月</option><option value="11">11月</option><option value="12">12月</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editSiteLeadInSwitch">引込開閉器（任意）</label>
+          <input type="text" id="editSiteLeadInSwitch" class="form-input" placeholder="例: PAS / PGS / UGS / 電力会社開閉器">
+        </div>
+        <div class="diagram-block" style="gap:8px;">
+          <div class="section-title" style="font-size:12px; color:#fb923c;">🔥 常用・非常用発電設備</div>
+          <div style="font-size:11px; color:var(--text-sub); line-height:1.4;">
+            例：<strong>非常用</strong>（ディーゼル・GT）／<strong>常用</strong>（コージェネ、風力、水力、バイオマス、燃料電池）
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="editSiteEmergKw">🚨 非常用発電 (kW)</label>
+              <input type="number" id="editSiteEmergKw" class="form-input" min="0" step="5" value="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editSiteEmergMult">非常用 点検頻度係数</label>
+              <select id="editSiteEmergMult" class="form-select">
+                <option value="1.0">毎月1回以上（×1.0）</option>
+                <option value="0.45">3月に1回以上（×0.45）</option>
+                <option value="0.25">6月に1回以上（×0.25）</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="editSitePrimeKw">⚙️ 常用発電 (kW)</label>
+              <input type="number" id="editSitePrimeKw" class="form-input" min="0" step="5" value="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editSitePrimeMult">常用 点検頻度係数</label>
+              <select id="editSitePrimeMult" class="form-select">
+                <option value="1.0">毎月1回以上（×1.0）</option>
+                <option value="0.45">3月に1回以上（×0.45）</option>
+                <option value="0.25">6月に1回以上（×0.25）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="diagram-block" style="gap:8px;">
+          <div class="section-title" style="font-size:12px; color:#fde047;">☀️ 太陽電池発電所・🔋 蓄電所</div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="editSiteSolarKw">太陽光発電所 (kW)</label>
+              <input type="number" id="editSiteSolarKw" class="form-input" min="0" step="5" value="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editSiteSolarMult">太陽光 点検頻度係数</label>
+              <select id="editSiteSolarMult" class="form-select">
+                <option value="0.25">6月に1回以上（×0.25）</option>
+                <option value="0.31">5月に1回・監視あり（×0.31）</option>
+                <option value="0.32">4月に1回 / 3月・監視あり（×0.32）</option>
+                <option value="0.33">3月に1回 / 2月・監視あり（×0.33）</option>
+                <option value="0.36">2月に1回以上（×0.36）</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="editSiteBatteryKw">蓄電所 (kW)</label>
+              <input type="number" id="editSiteBatteryKw" class="form-input" min="0" step="5" value="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editSiteBatteryMult">蓄電所 点検頻度係数</label>
+              <select id="editSiteBatteryMult" class="form-select">
+                <option value="0.25">6月に1回以上（×0.25）</option>
+                <option value="0.31">5月に1回・監視あり（×0.31）</option>
+                <option value="0.32">4月に1回 / 3月・監視あり（×0.32）</option>
+                <option value="0.33">3月に1回 / 2月・監視あり（×0.33）</option>
+                <option value="0.36">2月に1回以上（×0.36）</option>
+              </select>
+            </div>
+          </div>
+        </div>
         <div class="form-group">
           <label class="form-label" for="editSiteFee">月額手数料 (円)</label>
           <input type="number" id="editSiteFee" class="form-input" min="0" step="100">
@@ -618,34 +774,6 @@
           <label class="form-label" for="editSitePhone">電話番号（任意・ワンタップ発信対応）</label>
           <input type="tel" id="editSitePhone" class="form-input" placeholder="例: 078-123-4567">
         </div>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label class="form-label" for="editLastOutageYm">最終停電年月（任意）</label>
-            <input type="text" id="editLastOutageYm" class="form-input" placeholder="例: 2026-05 / 2026年5月">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="editAnnualMonth">年次月（任意）</label>
-            <select id="editAnnualMonth" class="form-select">
-              <option value="">未設定</option>
-              <option value="1月">1月</option>
-              <option value="2月">2月</option>
-              <option value="3月">3月</option>
-              <option value="4月">4月</option>
-              <option value="5月">5月</option>
-              <option value="6月">6月</option>
-              <option value="7月">7月</option>
-              <option value="8月">8月</option>
-              <option value="9月">9月</option>
-              <option value="10月">10月</option>
-              <option value="11月">11月</option>
-              <option value="12月">12月</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="editServiceSwitch">引込開閉器（任意）</label>
-          <input type="text" id="editServiceSwitch" class="form-input" placeholder="例: PAS / PGS / UGS / なし">
-        </div>
         <div class="form-group">
           <label class="form-label" for="editSiteUrl">関連URL</label>
           <input type="url" id="editSiteUrl" class="form-input" placeholder="https://...">
@@ -666,14 +794,17 @@
   <script>
     const DB_NAME = 'HoanKanriMemoDB';
     const STORE_NAME = 'appState';
+    const DEFAULT_KOKUJI_URL = 'https://www.meti.go.jp/policy/safety_security/industrial_safety/law/files/tenkenhindokokuji.pdf';
     let pointSites = [];
     let monthlyChecks = {};
+    let kokujiPdfData = { name: '', dataUrl: '', url: DEFAULT_KOKUJI_URL };
     let editingSiteId = null;
     let siteMapInstance = null;
     let siteMapLayer = null;
     let selectedMonthFilter = 'all';
     let isMapPinDragEnabled = false;
     let deferredInstallPrompt = null;
+
     function escapeHtml(s) {
       return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
@@ -686,6 +817,84 @@
       el.classList.add('show');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result || ''));
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    function renderKokujiPdfArea() {
+      const badge = document.getElementById('kokujiPdfStatusBadge');
+      const area = document.getElementById('kokujiPdfActionArea');
+      if (!badge || !area) return;
+      const has = Boolean(kokujiPdfData?.dataUrl);
+      badge.className = 'status-pill ' + (has ? 'ready' : 'empty');
+      badge.textContent = has ? '添付済' : '公式PDFリンク';
+      area.innerHTML = `
+        ${has ? `<a href="${kokujiPdfData.dataUrl}" download="${escapeHtml(kokujiPdfData.name || 'tenkenhindokokuji.pdf')}" class="pdf-open-btn">📄 添付済 告示PDFを開く（${escapeHtml(kokujiPdfData.name)}）</a>` : ''}
+        <a href="${escapeHtml(DEFAULT_KOKUJI_URL)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="width:100%;">🌐 経産省 告示第249号（公式PDF）を開く</a>
+        <div style="display:grid; grid-template-columns:${has ? '1fr auto' : '1fr'}; gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('kokujiPdfFileInput').click()">📎 告示PDFを添付（オフライン用）</button>
+          ${has ? `<button type="button" class="btn btn-danger btn-sm" onclick="kokujiPdfData={name:'',dataUrl:'',url:DEFAULT_KOKUJI_URL}; saveData().then(renderKokujiPdfArea);">解除</button>` : ''}
+        </div>
+      `;
+    }
+
+    async function fetchCoordsByAddress(address) {
+      const q = String(address || '').trim();
+      if (!q) return null;
+      try {
+        const res = await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(q));
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0 && Array.isArray(data[0]?.geometry?.coordinates)) {
+          const [lng, lat] = data[0].geometry.coordinates;
+          if (Number.isFinite(lat) && Number.isFinite(lng)) return { lat, lng };
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    async function geocodeAddressFromGsi(forceToast) {
+      const addrEl = document.getElementById('editSiteAddress');
+      const latEl = document.getElementById('editSiteLat');
+      const lngEl = document.getElementById('editSiteLng');
+      const statusEl = document.getElementById('geocodeStatusText');
+      const addr = (addrEl?.value || '').trim();
+      if (!addr) {
+        if (forceToast) showToast('⚠️ 住所を入力してください');
+        return;
+      }
+      if (!forceToast && latEl?.value && lngEl?.value) return;
+      if (statusEl) statusEl.textContent = '🔍 座標を取得中...';
+      const geo = await fetchCoordsByAddress(addr);
+      if (geo) {
+        if (latEl) latEl.value = geo.lat.toFixed(6);
+        if (lngEl) lngEl.value = geo.lng.toFixed(6);
+        if (statusEl) statusEl.textContent = `✅ 取得成功: ${geo.lat.toFixed(6)}, ${geo.lng.toFixed(6)}`;
+        if (forceToast) showToast('📍 住所から緯度・経度を取得しました');
+      } else {
+        if (statusEl) statusEl.textContent = '⚠️ 座標を取得できませんでした';
+        if (forceToast) showToast('⚠️ 座標を取得できませんでした');
+      }
+    }
+
+    function openDataModal() {
+      const infoEl = document.getElementById('storageUsageInfo');
+      if (infoEl) {
+        infoEl.innerHTML = `
+          <div><strong>登録事業場数:</strong> ${pointSites.length} 件</div>
+          <div><strong>月別チェック記録:</strong> ${Object.keys(monthlyChecks || {}).length} ヶ月分</div>
+          <div><strong>告示第249号PDF:</strong> ${kokujiPdfData?.dataUrl ? escapeHtml(kokujiPdfData.name) : '未添付'}</div>
+        `;
+      }
+      document.getElementById('resetConfirmBox')?.classList.remove('open');
+      document.getElementById('dataModal')?.classList.add('open');
     }
 
     function buildDefaultSampleSites() {
@@ -738,12 +947,18 @@
         demandCycle: it.cycle,
         fee: 25000,
         emergKw: it.emergKw,
+        emergMult: 0.25,
         primeKw: 0,
+        primeMult: 0.45,
+        solarKw: 0,
+        solarMult: 0.25,
+        batteryKw: 0,
+        batteryMult: 0.25,
+        lastOutageYm: idx % 3 === 0 ? '2026-05' : '',
+        annualMonth: String((idx % 12) + 1),
+        leadInSwitch: idx % 4 === 0 ? 'PAS' : (idx % 4 === 1 ? 'PGS' : (idx % 4 === 2 ? 'UGS' : '電力会社開閉器')),
         memo: '',
         phone: '',
-        lastOutageYm: '',
-        annualMonth: '',
-        serviceSwitch: '',
         url: '',
         address: it.address,
         lat: it.lat,
@@ -768,7 +983,7 @@
         const db = await openDb();
         await new Promise((res, rej) => {
           const tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).put({ pointSites, monthlyChecks }, 'main');
+          tx.objectStore(STORE_NAME).put({ pointSites, monthlyChecks, kokujiPdfData }, 'main');
           tx.oncomplete = res;
           tx.onerror = () => rej(tx.error);
         });
@@ -784,6 +999,9 @@
           req.onsuccess = () => res(req.result);
           req.onerror = () => rej(req.error);
         });
+        if (stored && stored.kokujiPdfData) {
+          kokujiPdfData = stored.kokujiPdfData;
+        }
         if (stored && Array.isArray(stored.pointSites) && stored.pointSites.length > 0) {
           pointSites = stored.pointSites;
           monthlyChecks = stored.monthlyChecks && typeof stored.monthlyChecks === 'object' ? stored.monthlyChecks : {};
@@ -798,32 +1016,34 @@
     function getHvBaseCoeff(kva) {
       const v = Number(kva) || 0;
       if (v <= 0) return 0;
-      if (v <= 50) return 0.40;
-      if (v <= 100) return 0.50;
-      if (v <= 200) return 0.65;
-      if (v <= 300) return 0.80;
-      if (v <= 500) return 1.00;
-      if (v <= 750) return 1.15;
-      if (v <= 1000) return 1.30;
-      if (v <= 1500) return 1.50;
-      if (v <= 2000) return 1.70;
-      if (v <= 3000) return 1.90;
-      if (v <= 4000) return 2.10;
-      if (v <= 5000) return 2.30;
-      return 2.50;
+      if (v < 64) return 0.40;
+      if (v < 150) return 0.60;
+      if (v < 350) return 0.80;
+      if (v < 550) return 1.00;
+      if (v < 750) return 1.20;
+      if (v < 1000) return 1.40;
+      if (v < 1300) return 1.60;
+      if (v < 1650) return 1.80;
+      if (v < 2000) return 2.00;
+      if (v < 2700) return 2.20;
+      if (v < 4000) return 2.40;
+      if (v < 6000) return 2.60;
+      if (v < 8800) return 2.80;
+      return 3.00;
     }
 
     function getGenBaseCoeff(kw) {
       const v = Number(kw) || 0;
       if (v <= 0) return 0;
-      if (v < 50) return 0.30;
-      if (v < 100) return 0.35;
-      if (v < 200) return 0.40;
-      if (v < 300) return 0.50;
-      if (v < 500) return 0.65;
+      if (v < 100) return 0.30;
+      if (v < 300) return 0.40;
+      if (v < 600) return 0.60;
       if (v < 1000) return 0.80;
-      if (v < 2000) return 1.00;
-      return 1.20;
+      if (v < 1500) return 1.00;
+      if (v < 2000) return 1.20;
+      if (v < 2500) return 1.40;
+      if (v < 3500) return 1.60;
+      return 1.80;
     }
 
     function getCycleLabel(c) {
@@ -832,9 +1052,9 @@
     }
 
     function getCyclePinColor(c) {
-      if (c === '1') return '#3b82f6'; // 毎月：青
-      if (c === '2_odd' || c === '2_even') return '#10b981'; // 隔月：緑
-      if (c === '3_0' || c === '3_1' || c === '3_2') return '#f59e0b'; // 3か月：オレンジ
+      if (c === '1') return '#3b82f6';
+      if (c === '2_odd' || c === '2_even') return '#10b981';
+      if (c === '3_0' || c === '3_1' || c === '3_2') return '#f59e0b';
       return '#64748b';
     }
 
@@ -874,23 +1094,31 @@
     function calcSite(s) {
       const kva = Number(s.demandKva) || 0;
       const eKw = Number(s.emergKw) || 0;
+      const eMult = Number(s.emergMult) || 0.25;
       const pKw = Number(s.primeKw) || 0;
+      const pMult = Number(s.primeMult) || 0.45;
+      const solarKw = Number(s.solarKw) || 0;
+      const solarMult = Number(s.solarMult) || 0.25;
+      const batteryKw = Number(s.batteryKw) || 0;
+      const batteryMult = Number(s.batteryMult) || 0.25;
       const cycle = s.demandCycle || '1';
-      const isSmall = kva > 0 && kva <= 100 && cycle === '1' && eKw === 0 && pKw === 0;
+      const isSmall = kva > 0 && kva < 64 && eKw === 0;
       const mult = cycle === '1' ? 1.0 : (cycle === '2_odd' || cycle === '2_even') ? 0.6 : 0.45;
-      const demandPt = kva > 0 ? getHvBaseCoeff(kva) * mult : 0;
-      const emergPt = eKw > 0 ? getGenBaseCoeff(eKw) * 0.25 : 0;
-      const primePt = pKw > 0 ? getGenBaseCoeff(pKw) * 0.45 : 0;
-      const raw = demandPt + emergPt + primePt;
-      return { raw, demandPt, emergPt, primePt, isSmall, mult };
+      const demandPt = kva > 0 ? (isSmall ? 0.2 : getHvBaseCoeff(kva) * mult) : 0;
+      const emergPt = eKw > 0 ? getGenBaseCoeff(eKw) * eMult : 0;
+      const primePt = pKw > 0 ? getGenBaseCoeff(pKw) * pMult : 0;
+      const solarPt = solarKw > 0 ? getGenBaseCoeff(solarKw) * solarMult : 0;
+      const batteryPt = batteryKw > 0 ? getGenBaseCoeff(batteryKw) * batteryMult : 0;
+      const raw = demandPt + emergPt + primePt + solarPt + batteryPt;
+      return { raw, demandPt, emergPt, primePt, solarPt, batteryPt, isSmall, mult };
     }
 
     function calcSummary() {
       const list = pointSites.map(s => ({ s, c: calcSite(s) }));
       const rawSum = list.reduce((acc, x) => acc + x.c.raw, 0);
-      const smallList = list.filter(x => x.c.isSmall).sort((a, b) => b.c.raw - a.c.raw);
+      const smallList = list.filter(x => x.c.isSmall);
       const smallCnt = smallList.length;
-      const deduct = smallList.slice(0, 10).reduce((acc, x) => acc + Math.max(0, x.c.raw - 0.2), 0);
+      const deduct = smallList.slice(0, 10).reduce((acc, x) => acc + x.c.demandPt, 0);
       const total = Math.max(0, rawSum - deduct);
       const feeSum = list.reduce((acc, x) => acc + (Number(x.s.fee) || 0), 0);
       return { list, rawSum, smallCnt, deduct, total, feeSum };
@@ -938,7 +1166,10 @@
       const calcPanel = document.getElementById('fieldNotesCalcPanel');
       if (mainPanel) mainPanel.style.display = isCalc ? 'none' : 'flex';
       if (calcPanel) calcPanel.style.display = isCalc ? 'flex' : 'none';
-      if (isCalc) calcPointsPreview();
+      if (isCalc) {
+        calcPointsPreview();
+        renderKokujiPdfArea();
+      }
     }
 
     function calcPointsPreview() {
@@ -948,7 +1179,13 @@
         demandKva: Number(document.getElementById('ptDemandKva')?.value) || 0,
         demandCycle: document.getElementById('ptDemandCycle')?.value || '2_odd',
         emergKw: Number(document.getElementById('ptEmergKw')?.value) || 0,
-        primeKw: Number(document.getElementById('ptPrimeKw')?.value) || 0
+        emergMult: Number(document.getElementById('ptEmergMult')?.value) || 0.25,
+        primeKw: Number(document.getElementById('ptPrimeKw')?.value) || 0,
+        primeMult: Number(document.getElementById('ptPrimeMult')?.value) || 0.45,
+        solarKw: Number(document.getElementById('ptSolarKw')?.value) || 0,
+        solarMult: Number(document.getElementById('ptSolarMult')?.value) || 0.25,
+        batteryKw: Number(document.getElementById('ptBatteryKw')?.value) || 0,
+        batteryMult: Number(document.getElementById('ptBatteryMult')?.value) || 0.25
       };
       const c = calcSite(draft);
       const sum = calcSummary();
@@ -962,7 +1199,9 @@
           <div class="fuse-result-main">${c.raw.toFixed(3)} 点</div>
           <div class="fuse-spec-grid">
             <div class="fuse-spec-item"><div class="fuse-spec-label">需要設備</div><div class="fuse-spec-val">${c.demandPt.toFixed(3)} 点</div></div>
-            <div class="fuse-spec-item"><div class="fuse-spec-label">発電設備</div><div class="fuse-spec-val">${(c.emergPt + c.primePt).toFixed(3)} 点</div></div>
+            <div class="fuse-spec-item"><div class="fuse-spec-label">発電設備（非常/常用）</div><div class="fuse-spec-val">${(c.emergPt + c.primePt).toFixed(3)} 点</div></div>
+            <div class="fuse-spec-item"><div class="fuse-spec-label">☀️ 太陽光発電所</div><div class="fuse-spec-val">${c.solarPt.toFixed(3)} 点</div></div>
+            <div class="fuse-spec-item"><div class="fuse-spec-label">🔋 蓄電所</div><div class="fuse-spec-val">${c.batteryPt.toFixed(3)} 点</div></div>
           </div>
           <button type="button" class="btn btn-success btn-sm" onclick="addDraftSite()">➕ リストに追加</button>
         </div>
@@ -976,15 +1215,23 @@
       document.getElementById('editSiteName').value = site?.name || '';
       document.getElementById('editSiteKva').value = site?.demandKva ?? 300;
       document.getElementById('editSiteCycle').value = site?.demandCycle || '1';
+      document.getElementById('editSiteLastOutageYm').value = site?.lastOutageYm || '';
+      document.getElementById('editSiteAnnualMonth').value = site?.annualMonth || '';
+      document.getElementById('editSiteLeadInSwitch').value = site?.leadInSwitch || '';
+      document.getElementById('editSiteEmergKw').value = site?.emergKw ?? 0;
+      document.getElementById('editSiteEmergMult').value = String(site?.emergMult ?? 0.25);
+      document.getElementById('editSitePrimeKw').value = site?.primeKw ?? 0;
+      document.getElementById('editSitePrimeMult').value = String(site?.primeMult ?? 0.45);
+      document.getElementById('editSiteSolarKw').value = site?.solarKw ?? 0;
+      document.getElementById('editSiteSolarMult').value = String(site?.solarMult ?? 0.25);
+      document.getElementById('editSiteBatteryKw').value = site?.batteryKw ?? 0;
+      document.getElementById('editSiteBatteryMult').value = String(site?.batteryMult ?? 0.25);
       document.getElementById('editSiteFee').value = site?.fee ?? 25000;
       document.getElementById('editSiteAddress').value = site?.address || '';
       document.getElementById('editSiteLat').value = site?.lat ?? '';
       document.getElementById('editSiteLng').value = site?.lng ?? '';
       document.getElementById('editSiteMemo').value = site?.memo || '';
       document.getElementById('editSitePhone').value = site?.phone || '';
-      document.getElementById('editLastOutageYm').value = site?.lastOutageYm || '';
-      document.getElementById('editAnnualMonth').value = site?.annualMonth || '';
-      document.getElementById('editServiceSwitch').value = site?.serviceSwitch || '';
       document.getElementById('editSiteUrl').value = site?.url || '';
       const statusEl = document.getElementById('geocodeStatusText');
       if (statusEl) statusEl.textContent = '';
@@ -1006,8 +1253,7 @@
             <div class="fuse-result-main">${sum.total.toFixed(2)} 点</div>
             <div class="fuse-spec-grid">
               <div class="fuse-spec-item"><div class="fuse-spec-label">月額手数料 合計</div><div class="fuse-spec-val">${sum.feeSum.toLocaleString()} 円</div></div>
-              <div class="fuse-spec-item"><div class="fuse-spec-label">年額手数料（×12）</div><div class="fuse-spec-val">${(sum.feeSum * 12).toLocaleString()} 円</div></div>
-              <div class="fuse-spec-item" style="grid-column: 1 / -1;"><div class="fuse-spec-label">控除前 / 控除額</div><div class="fuse-spec-val">${sum.rawSum.toFixed(2)} / −${sum.deduct.toFixed(2)}</div></div>
+              <div class="fuse-spec-item"><div class="fuse-spec-label">年額手数料（月額合計 × 12）</div><div class="fuse-spec-val">${(sum.feeSum * 12).toLocaleString()} 円</div></div>
             </div>
           </div>
         `;
@@ -1020,7 +1266,7 @@
       const filtered = pointSites.filter(s => {
         if (!matchesInspectionMonth(s.demandCycle, selectedMonthFilter)) return false;
         if (!q) return true;
-        return [s.name, s.memo, s.address, s.phone, s.lastOutageYm, s.annualMonth, s.serviceSwitch].some(v => String(v || '').toLowerCase().includes(q));
+        return [s.name, s.memo, s.address, s.phone, s.lastOutageYm, s.annualMonth ? s.annualMonth + '月' : '', s.leadInSwitch].some(v => String(v || '').toLowerCase().includes(q));
       });
 
       if (sortKey !== 'default') {
@@ -1050,11 +1296,15 @@
         const c = calcSite(s);
         const gUrl = buildGoogleMapsUrl(s);
         const phone = (s.phone || '').trim();
-        const lastOutageYm = (s.lastOutageYm || '').trim();
-        const annualMonth = (s.annualMonth || '').trim();
-        const serviceSwitch = (s.serviceSwitch || '').trim();
         const fee = Number(s.fee) || 0;
         const unitPrice = c.raw > 0 ? Math.round(fee / c.raw) : 0;
+        const extraBadges = [
+          s.annualMonth ? `年次 ${escapeHtml(s.annualMonth)}月` : '',
+          s.lastOutageYm ? `最終停電 ${escapeHtml(s.lastOutageYm)}` : '',
+          s.leadInSwitch ? `${escapeHtml(s.leadInSwitch)}` : '',
+          Number(s.solarKw) > 0 ? `☀️ ${s.solarKw}kW` : '',
+          Number(s.batteryKw) > 0 ? `🔋 ${s.batteryKw}kW` : ''
+        ].filter(Boolean);
         return `
           <article class="custom-note-card">
             <div class="custom-note-header">
@@ -1063,14 +1313,10 @@
                 <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">
                   ${s.demandKva}kVA / ${getCycleLabel(s.demandCycle)} / <strong>${c.raw.toFixed(2)}点</strong>${unitPrice > 0 ? ` / ${unitPrice.toLocaleString()}円/点` : ''}
                 </div>
+                ${extraBadges.length ? `<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:5px;">${extraBadges.map(b => `<span class="status-pill empty" style="font-size:10.5px; padding:2px 7px;">${b}</span>`).join('')}</div>` : ''}
               </div>
               <button type="button" class="btn btn-primary btn-sm" onclick="openSiteEditModal('${escapeHtml(s.id)}')">✏️ 編集</button>
             </div>
-            ${(lastOutageYm || annualMonth || serviceSwitch) ? `<div style="display:flex; gap:6px; flex-wrap:wrap; font-size:11.5px;">
-              ${lastOutageYm ? `<span class="status-pill empty">🗓️ 最終停電: ${escapeHtml(lastOutageYm)}</span>` : ''}
-              ${annualMonth ? `<span class="status-pill empty">📅 年次月: ${escapeHtml(annualMonth)}</span>` : ''}
-              ${serviceSwitch ? `<span class="status-pill empty">🔌 引込開閉器: ${escapeHtml(serviceSwitch)}</span>` : ''}
-            </div>` : ''}
             ${s.address ? `<div style="font-size:12px; color:var(--text-sub);">📍 ${escapeHtml(s.address)}</div>` : ''}
             ${s.memo ? `<div class="notes-box">${escapeHtml(s.memo)}</div>` : ''}
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1112,9 +1358,8 @@
           const idx = (name) => headers.findIndex(h => h.trim().includes(name));
           const iName = idx('事業場名'), iFee = idx('月額手数料'), iKva = idx('容量'), iCycle = idx('点検月');
           const iMemo = idx('メモ'), iUrl = idx('URL'), iAddr = idx('住所'), iLat = idx('緯度'), iLng = idx('経度'), iPhone = idx('電話');
-          const iLastOutage = idx('最終停電年月') >= 0 ? idx('最終停電年月') : idx('年次点検周期');
-          const iAnnualMonth = idx('年次月');
-          const iSwitch = idx('引込開閉器');
+          const iLastOutage = idx('最終停電'), iAnnualMonth = idx('年次月'), iLeadIn = idx('引込開閉器');
+          const iSolarKw = idx('太陽光'), iBatteryKw = idx('蓄電');
           const cycleFromLabel = (lbl) => {
             const s = String(lbl || '');
             if (s.includes('奇数')) return '2_odd';
@@ -1134,19 +1379,22 @@
               demandCycle: iCycle >= 0 ? cycleFromLabel(cols[iCycle]) : '1',
               emergKw: 0,
               primeKw: 0,
+              solarKw: iSolarKw >= 0 ? (Number(cols[iSolarKw]) || 0) : 0,
+              solarMult: 0.25,
+              batteryKw: iBatteryKw >= 0 ? (Number(cols[iBatteryKw]) || 0) : 0,
+              batteryMult: 0.25,
+              lastOutageYm: iLastOutage >= 0 ? (cols[iLastOutage] || '').trim() : '',
+              annualMonth: iAnnualMonth >= 0 ? String(cols[iAnnualMonth] || '').replace(/[^0-9]/g, '') : '',
+              leadInSwitch: iLeadIn >= 0 ? (cols[iLeadIn] || '').trim() : '',
               memo: iMemo >= 0 ? (cols[iMemo] || '') : '',
               url: iUrl >= 0 ? (cols[iUrl] || '').trim() : '',
               address: iAddr >= 0 ? (cols[iAddr] || '').trim() : '',
               lat: iLat >= 0 ? (cols[iLat] || '').trim() : '',
               lng: iLng >= 0 ? (cols[iLng] || '').trim() : '',
-              phone: iPhone >= 0 ? (cols[iPhone] || '').trim() : '',
-              lastOutageYm: iLastOutage >= 0 ? (cols[iLastOutage] || '').trim() : '',
-              annualMonth: iAnnualMonth >= 0 ? (cols[iAnnualMonth] || '').trim() : '',
-              serviceSwitch: iSwitch >= 0 ? (cols[iSwitch] || '').trim() : ''
+              phone: iPhone >= 0 ? (cols[iPhone] || '').trim() : ''
             };
           }).filter(x => x.name);
 
-          // 住所があり、かつ緯度・経度が未入力の事業場を自動で座標取得（国土地理院API）
           const needGeo = pointSites.filter(s => s.address && (!String(s.lat).trim() || !String(s.lng).trim()));
           let geoCount = 0;
           if (needGeo.length > 0) {
@@ -1208,8 +1456,6 @@
         delete monthlyChecks[selectedMonthFilter][siteId];
       }
       await saveData();
-
-      // 並び替えとピンの色（灰色⇄通常色）を即時反映するためマップビューを再描画
       renderSiteMapView();
     }
 
@@ -1225,7 +1471,6 @@
 
       const showCheck = selectedMonthFilter !== 'all';
       const monthMap = showCheck ? (monthlyChecks[selectedMonthFilter] || {}) : {};
-      // チェック済み（完了）を未チェックより下に表示
       const displaySites = showCheck
         ? [...targetSites].sort((a, b) => Number(Boolean(monthMap[a.id])) - Number(Boolean(monthMap[b.id])))
         : targetSites;
@@ -1352,7 +1597,6 @@
 
       if (!siteMapInstance) {
         siteMapInstance = L.map('siteMapCanvas').setView([34.6430, 134.9975], 10);
-        // OpenStreetMapがReferer/User-Agent制限でブロックされるため国土地理院タイルを使用
         L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', {
           attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">地理院タイル</a>',
           maxZoom: 18
@@ -1367,7 +1611,6 @@
       withCoords.forEach(s => {
         const lat = parseFloat(s.lat);
         const lng = parseFloat(s.lng);
-        const gUrl = buildGoogleMapsUrl(s);
         const isChecked = showCheck && Boolean(monthMap[s.id]);
         const pinColor = isChecked ? '#94a3b8' : getCyclePinColor(s.demandCycle);
         const buildPopupHtml = (curLat, curLng) => {
@@ -1376,9 +1619,6 @@
             <div style="font-size:12.5px; line-height:1.45; min-width:190px; color:#0f172a;">
               <strong>${escapeHtml(s.name)}</strong>${isChecked ? ' <span style="font-size:11px; color:#64748b; font-weight:700;">（完了）</span>' : ''}<br>
               <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:9px; height:9px; border-radius:50%; background:${pinColor}; display:inline-block;"></span>${s.demandKva}kVA / ${getCycleLabel(s.demandCycle)}</span><br>
-              ${(s.lastOutageYm || '').trim() ? `🗓️ 最終停電: ${escapeHtml(s.lastOutageYm)}<br>` : ''}
-              ${(s.annualMonth || '').trim() ? `📅 年次月: ${escapeHtml(s.annualMonth)}<br>` : ''}
-              ${(s.serviceSwitch || '').trim() ? `🔌 引込開閉器: ${escapeHtml(s.serviceSwitch)}<br>` : ''}
               ${s.address ? '📍 ' + escapeHtml(s.address) + '<br>' : ''}
               <div style="font-size:11px; color:#475569; margin-top:2px;">座標: ${Number(curLat).toFixed(6)}, ${Number(curLng).toFixed(6)}<br>${isMapPinDragEnabled ? '（※ピンをドラッグして微調整可）' : '（※移動時は「ピン移動を有効にする」を押してください）'}</div>
               ${s.memo ? `<div style="margin-top:4px; padding:4px; background:#f1f5f9; border-radius:4px;">${escapeHtml(s.memo)}</div>` : ''}
@@ -1501,9 +1741,6 @@
       const name = document.getElementById('ptSiteName').value.trim() || ('新規事業場_' + (pointSites.length + 1));
       const address = (document.getElementById('ptSiteAddress')?.value || '').trim();
       const phone = (document.getElementById('ptSitePhone')?.value || '').trim();
-      const lastOutageYm = (document.getElementById('ptLastOutageYm')?.value || '').trim();
-      const annualMonth = (document.getElementById('ptAnnualMonth')?.value || '').trim();
-      const serviceSwitch = (document.getElementById('ptServiceSwitch')?.value || '').trim();
       const statusEl = document.getElementById('ptGeocodeStatusText');
       let lat = '';
       let lng = '';
@@ -1523,13 +1760,19 @@
         fee: Number(document.getElementById('ptSiteFee')?.value) || 0,
         demandKva: Number(document.getElementById('ptDemandKva')?.value) || 0,
         demandCycle: document.getElementById('ptDemandCycle')?.value || '2_odd',
+        lastOutageYm: (document.getElementById('ptLastOutageYm')?.value || '').trim(),
+        annualMonth: document.getElementById('ptAnnualMonth')?.value || '',
+        leadInSwitch: (document.getElementById('ptLeadInSwitch')?.value || '').trim(),
         emergKw: Number(document.getElementById('ptEmergKw')?.value) || 0,
+        emergMult: Number(document.getElementById('ptEmergMult')?.value) || 0.25,
         primeKw: Number(document.getElementById('ptPrimeKw')?.value) || 0,
+        primeMult: Number(document.getElementById('ptPrimeMult')?.value) || 0.45,
+        solarKw: Number(document.getElementById('ptSolarKw')?.value) || 0,
+        solarMult: Number(document.getElementById('ptSolarMult')?.value) || 0.25,
+        batteryKw: Number(document.getElementById('ptBatteryKw')?.value) || 0,
+        batteryMult: Number(document.getElementById('ptBatteryMult')?.value) || 0.25,
         memo: '',
         phone,
-        lastOutageYm,
-        annualMonth,
-        serviceSwitch,
         url: '',
         address,
         lat,
@@ -1538,11 +1781,13 @@
 
       if (statusEl) statusEl.textContent = '';
       document.getElementById('ptSiteName').value = '';
-      if (document.getElementById('ptSiteAddress')) document.getElementById('ptSiteAddress').value = '';
-      if (document.getElementById('ptSitePhone')) document.getElementById('ptSitePhone').value = '';
       if (document.getElementById('ptLastOutageYm')) document.getElementById('ptLastOutageYm').value = '';
       if (document.getElementById('ptAnnualMonth')) document.getElementById('ptAnnualMonth').value = '';
-      if (document.getElementById('ptServiceSwitch')) document.getElementById('ptServiceSwitch').value = '';
+      if (document.getElementById('ptLeadInSwitch')) document.getElementById('ptLeadInSwitch').value = '';
+      if (document.getElementById('ptSolarKw')) document.getElementById('ptSolarKw').value = '0';
+      if (document.getElementById('ptBatteryKw')) document.getElementById('ptBatteryKw').value = '0';
+      if (document.getElementById('ptSiteAddress')) document.getElementById('ptSiteAddress').value = '';
+      if (document.getElementById('ptSitePhone')) document.getElementById('ptSitePhone').value = '';
 
       await saveData();
       switchFieldNotesTab('list');
@@ -1550,80 +1795,51 @@
       showToast(address && lat ? `➕ 「${name}」を追加しました（座標自動取得済）` : `➕ 「${name}」をリストに追加しました`);
     }
 
-    // 国土地理院 住所検索APIを使って住所から緯度・経度を取得する共通関数
-    async function fetchCoordsByAddress(address) {
-      const q = String(address || '').trim();
-      if (!q) return null;
+    async function exportJsonBackup() {
+      let techDocsData = null;
       try {
-        const res = await fetch(`https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(q)}`);
-        if (!res.ok) return null;
-        const list = await res.json();
-        const coords = Array.isArray(list) && list.length > 0 ? list[0]?.geometry?.coordinates : null;
-        if (!Array.isArray(coords) || coords.length < 2) return null;
-        return {
-          lng: Number(coords[0]),
-          lat: Number(coords[1]),
-          title: list[0]?.properties?.title || q
+        const dbReq = indexedDB.open('HoanKanriMemoTechDocsDB', 1);
+        dbReq.onupgradeneeded = () => {
+          if (!dbReq.result.objectStoreNames.contains('docs')) {
+            dbReq.result.createObjectStore('docs');
+          }
         };
-      } catch (_) {
-        return null;
-      }
-    }
+        const tdb = await new Promise((res, rej) => {
+          dbReq.onsuccess = () => res(dbReq.result);
+          dbReq.onerror = () => rej(dbReq.error);
+        });
+        techDocsData = await new Promise((res, rej) => {
+          const tx = tdb.transaction('docs', 'readonly');
+          const r = tx.objectStore('docs').get('main');
+          r.onsuccess = () => res(r.result || null);
+          r.onerror = () => rej(r.error);
+        });
+      } catch (_) {}
 
-    async function geocodeAddressFromGsi(overwrite) {
-      const addrInput = document.getElementById('editSiteAddress');
-      const latInput = document.getElementById('editSiteLat');
-      const lngInput = document.getElementById('editSiteLng');
-      const statusEl = document.getElementById('geocodeStatusText');
-      const addr = (addrInput?.value || '').trim();
-      if (!addr) {
-        if (overwrite) showToast('⚠️ 先に住所を入力してください');
-        return;
-      }
-      if (!overwrite && (latInput.value.trim() || lngInput.value.trim())) return;
+      const localStorageData = {};
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k !== null) localStorageData[k] = localStorage.getItem(k);
+        }
+      } catch (_) {}
 
-      if (statusEl) statusEl.textContent = '🔍 緯度・経度を検索中...';
-      const geo = await fetchCoordsByAddress(addr);
-      if (!geo) {
-        if (statusEl) statusEl.textContent = '⚠️ 該当する座標が見つからないか、オフライン環境です';
-        if (overwrite) showToast('⚠️ 緯度・経度の取得に失敗しました');
-        return;
-      }
-      latInput.value = geo.lat.toFixed(6);
-      lngInput.value = geo.lng.toFixed(6);
-      if (statusEl) statusEl.textContent = `✅ 取得済：${geo.title} (${geo.lat.toFixed(4)}, ${geo.lng.toFixed(4)})`;
-      showToast('📍 緯度・経度を自動入力しました');
-    }
-
-    function openDataModal() {
-      const infoEl = document.getElementById('storageUsageInfo');
-      if (infoEl) {
-        const sum = calcSummary();
-        const checkMonths = Object.keys(monthlyChecks || {}).filter(m => Object.keys(monthlyChecks[m] || {}).length > 0);
-        infoEl.innerHTML = `
-          <div><strong>保存先：</strong>ブラウザ内 IndexedDB（${escapeHtml(DB_NAME)}）</div>
-          <div><strong>登録事業場数：</strong>${pointSites.length} 件（合計 ${sum.total.toFixed(2)} 点 / 33点未満）</div>
-          <div><strong>月別チェック履歴：</strong>${checkMonths.length > 0 ? checkMonths.map(m => `${m}月(${Object.keys(monthlyChecks[m]).length}件)`).join('・') : 'なし'}</div>
-        `;
-      }
-      document.getElementById('resetConfirmBox')?.classList.remove('open');
-      document.getElementById('dataModal')?.classList.add('open');
-    }
-
-    function exportJsonBackup() {
       const payload = {
-        version: '1.02',
+        version: '1.02-full',
         exportedAt: new Date().toISOString(),
         pointSites,
-        monthlyChecks
+        monthlyChecks,
+        kokujiPdfData,
+        techDocsDB: techDocsData,
+        localStorageData
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = '保安管理メモ_バックアップ_' + new Date().toISOString().slice(0, 10) + '.json';
+      a.download = '保安管理メモ_一括バックアップ_' + new Date().toISOString().slice(0, 10) + '.json';
       a.click();
       URL.revokeObjectURL(a.href);
-      showToast('💾 JSONバックアップを保存しました（事業場＋チェック履歴）');
+      showToast('💾 全アプリ一括JSONバックアップを保存しました');
     }
 
     function importJsonBackup(file) {
@@ -1636,15 +1852,47 @@
           }
           pointSites = data.pointSites;
           monthlyChecks = data.monthlyChecks && typeof data.monthlyChecks === 'object' ? data.monthlyChecks : {};
+          if (data.kokujiPdfData) kokujiPdfData = data.kokujiPdfData;
           await saveData();
+
+          if (data.techDocsDB && typeof data.techDocsDB === 'object') {
+            try {
+              const dbReq = indexedDB.open('HoanKanriMemoTechDocsDB', 1);
+              dbReq.onupgradeneeded = () => {
+                if (!dbReq.result.objectStoreNames.contains('docs')) {
+                  dbReq.result.createObjectStore('docs');
+                }
+              };
+              const tdb = await new Promise((res, rej) => {
+                dbReq.onsuccess = () => res(dbReq.result);
+                dbReq.onerror = () => rej(dbReq.error);
+              });
+              await new Promise((res, rej) => {
+                const tx = tdb.transaction('docs', 'readwrite');
+                tx.objectStore('docs').put(data.techDocsDB, 'main');
+                tx.oncomplete = res;
+                tx.onerror = () => rej(tx.error);
+              });
+            } catch (_) {}
+          }
+
+          if (data.localStorageData && typeof data.localStorageData === 'object') {
+            try {
+              Object.entries(data.localStorageData).forEach(([k, v]) => {
+                localStorage.setItem(k, String(v ?? ''));
+              });
+            } catch (_) {}
+          }
+
           renderHomeMenu();
           if (document.getElementById('mapView')?.style.display === 'flex') {
             renderSiteMapView();
           } else {
             renderCustomMenuView();
           }
+          renderKokujiPdfArea();
           document.getElementById('dataModal')?.classList.remove('open');
-          showToast(`📂 JSONバックアップを復元しました（${pointSites.length}件）`);
+          showToast(`📂 一括JSONバックアップを復元しました（事業場 ${pointSites.length}件）`);
         } catch (err) {
           showToast('⚠️ JSONファイルの読み込みに失敗しました');
         }
@@ -1653,7 +1901,7 @@
     }
 
     function exportCsv() {
-      const headers = ['事業場名', '月額手数料(円)', '需要設備容量(kVA)', '需要設備点検月', '適用点数', 'メモ本文', '関連URL', '住所', '緯度', '経度', '電話番号', '最終停電年月', '年次月', '引込開閉器'];
+      const headers = ['事業場名', '月額手数料(円)', '需要設備容量(kVA)', '需要設備点検月', '太陽光発電所(kW)', '蓄電所(kW)', '最終停電年月', '年次月', '引込開閉器', '適用点数', 'メモ本文', '関連URL', '住所', '緯度', '経度', '電話番号'];
       const esc = (v) => {
         const s = String(v ?? '');
         return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -1665,16 +1913,18 @@
           s.fee || 0,
           s.demandKva || 0,
           getCycleLabel(s.demandCycle),
+          s.solarKw || 0,
+          s.batteryKw || 0,
+          s.lastOutageYm || '',
+          s.annualMonth || '',
+          s.leadInSwitch || '',
           c.raw.toFixed(3),
           s.memo || '',
           s.url || '',
           s.address || '',
           s.lat ?? '',
           s.lng ?? '',
-          s.phone || '',
-          s.lastOutageYm || '',
-          s.annualMonth || '',
-          s.serviceSwitch || ''
+          s.phone || ''
         ].map(esc).join(',');
       });
       const csv = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
@@ -1683,12 +1933,12 @@
       a.download = '持ち点数一覧_' + new Date().toISOString().slice(0, 10) + '.csv';
       a.click();
       URL.revokeObjectURL(a.href);
-      showToast('📤 CSV（14列・最終停電年月/年次月/引込開閉器対応）を出力しました');
+      showToast('📤 CSV（最終停電・年次月・引込開閉器対応）を出力しました');
     }
 
     function exportSwJs() {
       const code = `const CACHE_NAME = 'hoan-kanri-memo-v4';
-const ASSETS = ['./', './index.html', './manifest.json', './technicaldata.html', './calculation.html', './mileage_manager.html', './equipment_ledger.html'];
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './technicaldata.html', './calculation.html', './mileage_manager.html', './equipment_ledger.html'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(CACHE_NAME).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request).then(c => c || caches.match('./index.html')))); });`;
@@ -1697,7 +1947,7 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
       a.download = 'sw.js';
       a.click();
       URL.revokeObjectURL(a.href);
-      showToast('⚙️ sw.js（全5HTMLキャッシュ対応）を書き出しました');
+      showToast('⚙️ sw.js を書き出しました');
     }
 
     function exportPublicIndex() {
@@ -1766,6 +2016,7 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
       setupPwa();
       await loadData();
       renderHomeMenu();
+      renderKokujiPdfArea();
 
       document.getElementById('backHomeBtn').addEventListener('click', () => switchView('home'));
       document.getElementById('homeOpenDataBtn').addEventListener('click', openDataModal);
@@ -1775,6 +2026,15 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
       document.getElementById('mapToListBottomBtn').addEventListener('click', () => switchView('custom'));
       document.querySelectorAll('#fieldNotesTabs .fuse-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchFieldNotesTab(btn.dataset.fnTab));
+      });
+      document.getElementById('kokujiPdfFileInput').addEventListener('change', async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        kokujiPdfData = { name: f.name, dataUrl: await readFileAsDataUrl(f), url: DEFAULT_KOKUJI_URL };
+        await saveData();
+        renderKokujiPdfArea();
+        showToast('📎 告示第249号PDFを添付しました');
+        e.target.value = '';
       });
       document.getElementById('monthFilterSelect').addEventListener('change', (e) => {
         syncMonthFilterUI(e.target.value);
@@ -1825,7 +2085,7 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
         if (f) importCsvFile(f);
         e.target.value = '';
       });
-      ['ptDemandKva', 'ptDemandCycle', 'ptEmergKw', 'ptPrimeKw'].forEach(id => {
+      ['ptDemandKva', 'ptDemandCycle', 'ptEmergKw', 'ptEmergMult', 'ptPrimeKw', 'ptPrimeMult', 'ptSolarKw', 'ptSolarMult', 'ptBatteryKw', 'ptBatteryMult'].forEach(id => {
         document.getElementById(id).addEventListener('input', calcPointsPreview);
         document.getElementById(id).addEventListener('change', calcPointsPreview);
       });
@@ -1877,22 +2137,30 @@ self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.
           name,
           demandKva: Number(document.getElementById('editSiteKva').value) || 0,
           demandCycle: document.getElementById('editSiteCycle').value,
+          lastOutageYm: document.getElementById('editSiteLastOutageYm').value.trim(),
+          annualMonth: document.getElementById('editSiteAnnualMonth').value,
+          leadInSwitch: document.getElementById('editSiteLeadInSwitch').value.trim(),
+          emergKw: Number(document.getElementById('editSiteEmergKw').value) || 0,
+          emergMult: Number(document.getElementById('editSiteEmergMult').value) || 0.25,
+          primeKw: Number(document.getElementById('editSitePrimeKw').value) || 0,
+          primeMult: Number(document.getElementById('editSitePrimeMult').value) || 0.45,
+          solarKw: Number(document.getElementById('editSiteSolarKw').value) || 0,
+          solarMult: Number(document.getElementById('editSiteSolarMult').value) || 0.25,
+          batteryKw: Number(document.getElementById('editSiteBatteryKw').value) || 0,
+          batteryMult: Number(document.getElementById('editSiteBatteryMult').value) || 0.25,
           fee: Number(document.getElementById('editSiteFee').value) || 0,
           address: document.getElementById('editSiteAddress').value.trim(),
           lat: document.getElementById('editSiteLat').value.trim(),
           lng: document.getElementById('editSiteLng').value.trim(),
           memo: document.getElementById('editSiteMemo').value,
           phone: document.getElementById('editSitePhone').value.trim(),
-          lastOutageYm: document.getElementById('editLastOutageYm').value.trim(),
-          annualMonth: document.getElementById('editAnnualMonth').value.trim(),
-          serviceSwitch: document.getElementById('editServiceSwitch').value.trim(),
           url: document.getElementById('editSiteUrl').value.trim()
         };
         if (editingSiteId) {
           const i = pointSites.findIndex(x => x.id === editingSiteId);
           if (i >= 0) pointSites[i] = { ...pointSites[i], ...payload };
         } else {
-          pointSites.push({ id: 'site_' + Date.now(), emergKw: 0, primeKw: 0, ...payload });
+          pointSites.push({ id: 'site_' + Date.now(), ...payload });
         }
         await saveData();
         document.getElementById('siteEditModal').classList.remove('open');
