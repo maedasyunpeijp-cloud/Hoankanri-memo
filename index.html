@@ -157,6 +157,7 @@
     }
     .fuse-result-main { font-size: 24px; font-weight: 900; color: #6ee7b7; line-height: 1.2; }
     .fuse-spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .fuse-spec-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .fuse-spec-item {
       background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border-soft);
       border-radius: var(--radius-sm); padding: 8px 10px; font-size: 12px;
@@ -244,7 +245,7 @@
       border: 1px solid var(--border); background: #0f172a; z-index: 1;
     }
     @media (max-width: 480px) {
-      .form-row-2, .menu-grid, .fuse-spec-grid { grid-template-columns: 1fr; }
+      .form-row-2, .menu-grid, .fuse-spec-grid, .fuse-spec-grid-3 { grid-template-columns: 1fr; }
       #siteMapCanvas { height: 340px; }
     }
   </style>
@@ -1242,6 +1243,7 @@
     function renderCustomMenuView() {
       syncMonthFilterUI(selectedMonthFilter);
       const sum = calcSummary();
+      const totalUnitPrice = sum.total > 0 ? Math.round(sum.feeSum / sum.total) : 0;
       const kpiEl = document.getElementById('pointsSummaryKpi');
       if (kpiEl) {
         kpiEl.innerHTML = `
@@ -1251,9 +1253,10 @@
               <span class="status-pill ${sum.total >= 33 ? 'empty' : 'ready'}">${pointSites.length} 件 / 小規模控除 ${Math.min(sum.smallCnt, 10)} 件</span>
             </div>
             <div class="fuse-result-main">${sum.total.toFixed(2)} 点</div>
-            <div class="fuse-spec-grid">
+            <div class="fuse-spec-grid-3">
               <div class="fuse-spec-item"><div class="fuse-spec-label">月額手数料 合計</div><div class="fuse-spec-val">${sum.feeSum.toLocaleString()} 円</div></div>
               <div class="fuse-spec-item"><div class="fuse-spec-label">年額手数料（月額合計 × 12）</div><div class="fuse-spec-val">${(sum.feeSum * 12).toLocaleString()} 円</div></div>
+              <div class="fuse-spec-item"><div class="fuse-spec-label">合計 円/点（合計手数料 ÷ 合計点数）</div><div class="fuse-spec-val">${sum.total > 0 ? totalUnitPrice.toLocaleString() + ' 円/点' : '—'}</div></div>
             </div>
           </div>
         `;
